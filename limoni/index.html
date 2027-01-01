@@ -30,7 +30,7 @@ button{cursor:pointer;min-height:48px;border:0;border-radius:14px;padding:10px 1
 .small{font-size:15px;color:var(--mute)}
 main{max-width:760px;margin:auto;padding:22px 16px 110px}
 .stack>*+*{margin-top:14px}
-.box{background:var(--card);border-radius:18px;padding:18px}
+.pickh{margin-top:26px!important}.under{margin-top:4px!important}.box{background:var(--card);border-radius:18px;padding:18px}
 /* обложка */
 /* Прокручивается #app, а не страница: в браузерах с плавающей строкой (iOS 26) страница уезжает под неё, а закреплённые слои нет.
    Полоса под строкой браузера красится цветом body, поэтому он меняется вместе с экраном. */
@@ -39,7 +39,7 @@ body:has(.scene),body:has(.intro){background:#0b1a40}
 body:has(dialog[open]){background:color-mix(in srgb,#0a1638 72%,var(--bg))}body:has(.scene):has(dialog[open]){background:#0a1739}
 body:has(.intro) #app{visibility:hidden}
 .cover{display:grid;min-height:100%}
-.cover .art{display:block;width:100%;height:clamp(240px,40vh,460px);object-fit:cover;object-position:50% 62%}
+.cover .art{display:block;width:100%;height:clamp(150px,25vh,460px);object-fit:cover;object-position:50% 62%}
 .cover .in{padding:24px 16px 36px;max-width:600px;width:100%;margin:auto}
 @media(min-width:860px){.cover{grid-template-columns:1fr 1fr}.cover .art{height:100%}.cover .in{padding:40px}}
 .roles{display:grid;gap:12px}
@@ -102,7 +102,7 @@ details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;fo
 nav button{max-width:150px}
 .snd{flex:none;width:48px;min-height:48px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--soft)}
 .snd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cover{position:relative}.cover .snd{position:absolute;top:12px;right:12px;background:#ffd93b;color:#0f1d47}
+.cover{position:relative}.cover .tools{position:absolute;top:12px;right:12px}.tools{display:flex;gap:8px;flex:none}.snd b{font-size:24px;line-height:1}.cover .snd{background:#ffd93b;color:#0f1d47}
 /* места */
 .places{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .place{padding:0;background:var(--card);border-radius:18px;overflow:hidden;display:block;width:100%}
@@ -125,7 +125,7 @@ nav button{max-width:150px}
 @media(prefers-reduced-motion:reduce){.air *,.say{animation:none!important}}
 .glass,.scene .back,.scene .snd,.sfoot button{background:linear-gradient(145deg,#ffffff52,#ffffff14 55%,#ffffff29),#0b1a405c;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid #ffffff59;box-shadow:inset 0 1px 0 #ffffff80,0 6px 20px #0005;color:#fff;text-shadow:0 1px 3px #0009}
 .sbar{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;pointer-events:none}.sbar>*{pointer-events:auto}
-.sbar .ttl{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:24px;min-height:48px;padding:4px 16px}.sbar h2{font-size:22px;line-height:1.1}.sbar #cnt{white-space:nowrap}
+.sbar .ttl{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:24px;min-height:48px;padding:4px 16px}.sbar h2{font-size:22px;line-height:1.1}.sbar #cnt{white-space:nowrap}@media(max-width:480px){.sbar .ttl{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:4px 14px;min-width:0}.sbar h2{font-size:clamp(15px,4.6vw,19px)}.sbar #cnt{font-size:13px;line-height:1.2}}
 .back{width:48px;min-height:48px;padding:0;border-radius:50%;text-align:center;font-size:26px;line-height:1}
 .spot{position:absolute;min-height:0;padding:0;border-radius:50%;transform:translate(-50%,-50%);background:none}
 .spot.ok::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:#ffd93b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%230f1d47' stroke-width='3'/%3E%3C/svg%3E");box-shadow:0 2px 0 #0006}
@@ -182,6 +182,35 @@ nav button{max-width:150px}
 #na-gate .na-n{margin-top:6px;text-decoration:underline;text-underline-offset:3px}
 #na-gate button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(min-width:860px){#na-gate{align-items:center}}
+#na-rules{position:fixed;inset:0;z-index:98;overflow:auto;background:#0b1a40;color:#fff6d6;font:18px/1.45 Onest,system-ui,sans-serif;display:flex}
+#na-rules *,.nt *{box-sizing:border-box}
+#na-rules button,.nt button{min-height:50px;min-width:0;width:auto;margin:0;padding:10px 18px;border:0;border-radius:14px;font:inherit;color:inherit;background:none;text-align:center;cursor:pointer}
+#na-rules .nr-y,.nt .nr-y{background:#ffd93b;color:#0f1d47;font-weight:700}
+#na-rules button:focus-visible,.nt button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.nr{width:100%;max-width:480px;min-height:100%;margin:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 20px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.nr-h{display:flex;justify-content:space-between;align-items:center;min-height:50px}.nr-h button{margin-right:-18px!important;text-decoration:underline;text-underline-offset:3px}
+.nr-d{display:flex;gap:7px}.nr-d i{width:9px;height:9px;border-radius:5px;background:#fff6d640}.nr-d .on{width:26px;background:#ffd93b}
+.nr-p{flex:1 1 220px;min-height:190px;max-height:400px;display:grid;place-items:center;margin:8px 0 20px}
+#na-rules h2{font:400 clamp(30px,9vw,38px)/1.1 "Yeseva One",Georgia,serif;color:#ffd93b;margin:0 0 10px;outline:0;text-wrap:balance}
+#na-rules p{margin:0 0 22px;min-height:5.8em;text-wrap:pretty}
+.nr-b{display:flex;gap:10px}.nr-b .nr-y{flex:1}
+.nr-ph{position:relative;width:100%;height:100%;min-height:190px;border-radius:18px;overflow:hidden}.nr-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nr-ph i{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:3px solid #ffd93b;background:#ffd93b33;animation:nr-pulse 1.8s infinite}
+@keyframes nr-pulse{0%{transform:scale(.5);opacity:0}35%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+.nr-2{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}.nr-2 svg{width:36px;flex:none;fill:none;stroke:#ffd93b;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.nr-tel{margin:0;width:min(36vw,150px);padding:12px 9px 16px;border-radius:24px;background:#fffdf4;color:#0f1d47;box-shadow:0 0 0 5px #050b1e,0 14px 30px #0008;text-align:center}
+.nr-tel img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#a9cbe0}.nr-tel figcaption{margin:10px -7px 0;font-size:clamp(11.5px,3.6vw,15px);line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+.nr-tel .nr-c{margin:10px 0 0;font-size:26px;letter-spacing:.1em;padding:3px 0;background:#ffe98a;border-radius:8px}.nr-c u{text-decoration:none;animation:nr-in .3s both}@keyframes nr-in{from{opacity:0}}
+.nr-talk{display:grid;gap:18px;width:100%}.nr-talk div{display:flex;gap:12px;align-items:center}.nr-talk div+div{flex-direction:row-reverse}
+.nr-talk img{width:84px;height:84px;flex:none;object-fit:cover;border-radius:50%;background:#a9cbe0}.nr-talk q{quotes:none;background:#fffdf4;color:#0f1d47;border-radius:18px;padding:12px 16px;line-height:1.3}
+.nr-f{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:330px}.nr-f img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;background:#a9cbe0}
+.nt{position:fixed;z-index:60;width:min(320px,calc(100vw - 24px));padding:14px 14px 10px;border-radius:16px;background:#0b1a40;color:#fff6d6;font:17px/1.4 Onest,system-ui,sans-serif;box-shadow:0 0 0 1.5px #ffd93b,0 14px 34px #0009}
+.nt p{margin:0 0 8px}.nt div{display:flex;justify-content:space-between;gap:8px}.nt button{min-height:44px;padding:8px 14px}.nt [data-n=off]{padding-left:0;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.nt::after{content:"";position:absolute;left:var(--x);top:-8px;width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg);box-shadow:-1.5px -1.5px 0 #ffd93b}.nt.up::after{top:auto;bottom:-7px;box-shadow:1.5px 1.5px 0 #ffd93b}
+.nt-r{position:fixed;z-index:59;border-radius:16px;box-shadow:0 0 0 3px #ffd93b,0 0 0 6px #0b1a40;pointer-events:none}
+[hidden].nt,[hidden].nt-r{display:none}
+@media(max-height:600px){.nr-p{flex-basis:150px;min-height:150px}#na-rules p{min-height:0}.nr-talk img{width:60px;height:60px}.nr-talk{gap:8px}.nr-f{max-width:220px}.nr-tel{width:100px}}
+@media(prefers-reduced-motion:reduce){.nr-ph i,.nr-c u{animation:none}}
 </style></head><body style="--na-bg:url(img/v3/cover.jpg)">
 <div id="app"></div><dialog id="dlg"></dialog>
 <script type="text/plain" id="g-ru">
@@ -358,6 +387,7 @@ function wire(c,first){cur=c.id;const q=s=>dlg.querySelector(s);if(q('.cam'))cam
    const d=Math.hypot(n[0]-p[0],n[1]-p[1]);for(let k=0;k<=d;k+=12){const a=p[0]+(n[0]-p[0])*k/(d||1),b=p[1]+(n[1]-p[1])*k/(d||1);if(a>0&&b>0&&a<w&&b<H)seen.add((a/w*8|0)+','+(b/H*6|0))}p=n;
    if(seen.size>=26){stop();play('found');buzz([30,50,60]);solved()}};s.onpointerup=s.onpointercancel=stop}}
 
+NA.game='limoni';
 const KEY='limoni-v1',$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
 const fresh=()=>({act:0,at:{},read:[],found:[],done:{},given:{},got:[],hints:[],sus:{},note:{},memo:'',fin:{proof:[]},marks:{}});
 let S={role:null,saves:{}},view='role',tab=1,secret=false,place='pantry';
@@ -371,7 +401,7 @@ const G=()=>S.saves[S.role],R=()=>ROLES[S.role],P=()=>ROLES[S.role=='d'?'s':'d']
 const card=id=>C.find(c=>c.id==id),did=id=>ROLES[card(id).role].l+id.slice(1),mine=a=>C.filter(c=>c.role==S.role&&c.act==a);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const has=id=>G().found.includes(id),left=a=>mine(a).filter(c=>!has(c.id)).length;
-const snd=()=>`<button class="snd" data-a="mute" aria-label="${S.mute?'Включить звук':'Выключить звук'}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.mute?ico.off:ico.on}</svg></button>`;
+const snd=()=>`<span class="tools"><button class="snd" data-a="help" aria-label="Как играть"><b>?</b></button><button class="snd" data-a="mute" aria-label="${S.mute?'Включить звук':'Выключить звук'}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.mute?ico.off:ico.on}</svg></button></span>`;
 const mins=(a,b)=>Math.max(0,Math.round((b-a)/6e4));
 const gotIn=n=>G().got.length>=n;
 
@@ -396,14 +426,13 @@ const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>bl
 const head=a=>`<div class="top"><h2>Акт ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Акт ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
 const V={
  start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="Двор таверны ночью, на столе остатки ужина, один стул опрокинут">${snd()}<div class="in stack"><h1>Последний ужин в «Лимони»</h1><p>${INTRO}</p>
- <p><b>Игра на двоих, около полутора часов.</b> Каждый открывает её на своём телефоне и берёт свою роль. Улики у вас разные.</p>
- <p>Если играешь в одиночку, в конце акта выбери «Открыть без напарника».</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продолжить игру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Проверить звук</button><br><button class="txt" data-a="lang">Язык: русский</button></div></div>`,
+ <p><b>Игра на двоих, около полутора часов.</b></p><h3 class="pickh">Выбери свою роль</h3><p class="under">Напарник возьмёт вторую на своём телефоне.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продолжить игру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Проверить звук</button><br><button class="txt" data-a="lang">Язык: русский</button></div></div>`,
  role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack">
- <div class="box"><p>${g.act?'':INTRO}</p><p>${r.task}</p></div>
+ <div class="box"><p>${r.task}</p></div>
  <div class="box"><h3>Твой секрет</h3>${secret?`<p style="margin-top:10px">${r.secret}</p><p><b>Личная миссия.</b> ${r.mission}</p><button class="alt" data-a="secret">Спрятать</button>`:`<p style="margin:8px 0 12px">Убедись, что напарник не видит экран.</p><button class="alt" data-a="secret">Показать мне</button>`}</div>
- ${g.act?'':`<div class="box"><h3 style="margin-bottom:10px">Правила</h3><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></div><p>Когда оба прочитали роль и секрет, начинайте одновременно.</p><button class="go" data-a="open" data-v="1">Открыть первый акт</button>`}
+ ${g.act?'':`<div class="box stack"><h3>Позови напарника</h3><p>Отправь ему ссылку на игру. Он откроет её у себя и выберет другую роль: ${P().n.toLowerCase()}.</p><button class="alt" data-a="share">Отправить ссылку</button><p class="small" id="shared" role="status"></p></div><p>Когда оба прочитали роль и секрет, начинайте одновременно.</p><button class="go" data-a="open" data-v="1">Открыть первый акт</button>`}
  ${r.walk?`<div class="box"><h3 style="margin-bottom:10px">Дорога пешком от таверны</h3><div class="log">${r.walk.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>`:''}
- ${g.act?`<div class="box"><details><summary>Что случилось</summary><p>${INTRO}</p></details><details><summary>Правила</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
+ ${g.act?`<div class="box"><details><summary>Что случилось</summary><p>${INTRO}</p></details><details><summary>Все правила</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
  <button class="txt" data-a="test">Проверить звук</button><br><button class="txt" data-a="lang">Язык: русский</button><br><button class="txt" data-a="exit">Выйти к выбору роли</button></div>`},
  map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
  return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Всё найдено':`Улики: ${f} из ${my.length}`}</i></span></button>`}).join('')}</div>
@@ -459,6 +488,7 @@ function liven(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
 
 function render(top){
+ NA.tipOff();
  const y=app.scrollTop,x=top?null:$('.stage')&&[$('.stage').scrollLeft,$('.stage').scrollTop];
  const g=S.role&&G();
  if(!g)app.innerHTML=V.start();
@@ -473,6 +503,7 @@ function render(top){
  app.scrollTop=top?0:y;
  liven();
  const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('Картинку можно двигать пальцем.')}
+ setTimeout(tips,300)
 }
 function clock(){const e=$('#clock'),g=G();if(e&&g){const a=Math.min(tab,g.act);e.textContent='В этом акте вы уже '+mins(g.at[a],g.at[a+1]||g.at.end||Date.now())+' мин'}}
 setInterval(()=>S.role&&clock(),2e4);
@@ -485,8 +516,27 @@ const showCode=id=>sheet(`${did(id)}. ${card(id).t}`,`<div class="stack"><p>Пр
 function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a+1]||g.at.end)+' мин':'-';
  return ['Последний ужин в «Лимони», отчёт об игре','Роль на этом телефоне: '+R().n,...[1,2,3].map(a=>`Акт ${a}: ${d(a)}`),'Всего: '+mins(g.at[1],g.at.end)+' мин','Обвинили: '+PEOPLE[f.who].n,'Мотив: '+(f.why||'-'),'Улики: '+(f.proof.map(did).join(', ')||'-'),'Время: '+(f.how||'-'),'Подсказки на этом телефоне: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'не открывали'),'Вспомнили про перевод часов, минута: '+(m.tz||'-'),'Впечатления: '+(m.fb||'-')].join('\n')}
 
+const HOW=()=>{const f=n=>`img/v3/${n}.jpg`,p=NA.pic;return[
+ {pic:p.faces(Object.values(PEOPLE).map(x=>f(x.img))),t:'Найдите убийцу',p:'Хозяина таверны убили, под подозрением шестеро. В конце вы вместе назовёте убийцу. Попытка будет одна.'},
+ {pic:p.phones(f('stavros'),f('dana'),ROLES.d.n,ROLES.s.n),t:'Играйте вдвоём',p:'Каждый открывает игру на своём телефоне и берёт свою роль. Улики у вас разные. Если напарника нет, игра сама откроет тебе его карточки.'},
+ {pic:p.photo(f('lab'),[[17,62],[50,60],[83,60]]),t:'Ищите улики',p:'Открывай места и нажимай на всё подозрительное. Каждая находка станет карточкой. Не видно, где искать? Нажми «Подсветить».'},
+ {pic:p.talk(f('stavros'),f('dana'),'Соседка что-то слышала ночью','А у меня тут странный чек'),t:'Обсуждайте вслух',p:'Рассказывайте друг другу, что нашли. У каждого есть свой секрет, поэтому врать можно, но только словами. Карточки всегда настоящие.'},
+ {pic:p.code(f('stavros'),f('dana'),'5823'),t:'Меняйтесь карточками',p:'В конце акта выбери одну карточку и продиктуй её код. Напарник введёт его у себя и увидит карточку. Потом откроется следующий акт, всего их три.'}]};
+
+function tips(){const g=S.role&&G();if(!g||!g.act||g.fin.done||document.querySelector('#na-rules,#na-gate'))return;const a=Math.min(tab,g.act);
+ if(view=='map'&&g.act==1)NA.tip('map','.place:not(.done)','Выбери любое место и осмотри его.');
+ if(view=='scene')NA.tip('scene','[data-a=light]','Нажимай на предметы и людей на картинке. Не видно, где улика? Нажми сюда.');
+ if(view=='clues'&&!g.solo){
+  if(a==3)NA.tip('ask','[data-a=enter]','Назови напарнику номер карточки, которую хочешь увидеть. Он продиктует её код, введи его здесь.');
+  else if(!left(a)&&a==g.act){if(!g.given[a])NA.tip('swap','[data-a=give]','Сначала обсудите улики вслух. Потом выбери карточку и продиктуй напарнику её код.');
+   else if(!gotIn(a))NA.tip('code','[data-a=enter]','Теперь введи код, который продиктует напарник.');
+   else NA.tip('next','.go[data-a=next]','Обмен закончен. Открывайте следующий акт одновременно.')}}}
+
 const A={
- role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl(BG[Math.min(3,g.act+1)])},
+ help(){play('paper');NA.rules(HOW(),{done:tips})},
+ async share(){const url='https://noalibigames.com/limoni',e=$('#shared');try{if(navigator.share)return await navigator.share({title:document.title,url})}catch(x){if(x.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(url);e.textContent='Ссылка скопирована. Вставь её в сообщение напарнику.'}catch{e.textContent='Ссылка для напарника: '+url}},
+ role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;if(g.act&&NA.tipsFresh())NA.tips(false);tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl(BG[Math.min(3,g.act+1)]);if(!g.act&&!g.how){g.how=1;NA.rules(HOW())}},
  exit(){S.role=null;render(1)},
  secret(){secret=!secret;render()},
  go(v){play('tap');view=v;secret=false;render(1)},
@@ -722,6 +772,7 @@ function wire(c,first){cur=c.id;const q=s=>dlg.querySelector(s);if(q('.cam'))cam
    const d=Math.hypot(n[0]-p[0],n[1]-p[1]);for(let k=0;k<=d;k+=12){const a=p[0]+(n[0]-p[0])*k/(d||1),b=p[1]+(n[1]-p[1])*k/(d||1);if(a>0&&b>0&&a<w&&b<H)seen.add((a/w*8|0)+','+(b/H*6|0))}p=n;
    if(seen.size>=26){stop();play('found');buzz([30,50,60]);solved()}};s.onpointerup=s.onpointercancel=stop}}
 
+NA.game='limoni';
 const KEY='limoni-v1',$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
 const fresh=()=>({act:0,at:{},read:[],found:[],done:{},given:{},got:[],hints:[],sus:{},note:{},memo:'',fin:{proof:[]},marks:{}});
 let S={role:null,saves:{}},view='role',tab=1,secret=false,place='pantry';
@@ -735,7 +786,7 @@ const G=()=>S.saves[S.role],R=()=>ROLES[S.role],P=()=>ROLES[S.role=='d'?'s':'d']
 const card=id=>C.find(c=>c.id==id),did=id=>ROLES[card(id).role].l+id.slice(1),mine=a=>C.filter(c=>c.role==S.role&&c.act==a);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const has=id=>G().found.includes(id),left=a=>mine(a).filter(c=>!has(c.id)).length;
-const snd=()=>`<button class="snd" data-a="mute" aria-label="${S.mute?'Увімкнути звук':'Вимкнути звук'}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.mute?ico.off:ico.on}</svg></button>`;
+const snd=()=>`<span class="tools"><button class="snd" data-a="help" aria-label="Як грати"><b>?</b></button><button class="snd" data-a="mute" aria-label="${S.mute?'Увімкнути звук':'Вимкнути звук'}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.mute?ico.off:ico.on}</svg></button></span>`;
 const mins=(a,b)=>Math.max(0,Math.round((b-a)/6e4));
 const gotIn=n=>G().got.length>=n;
 
@@ -760,14 +811,13 @@ const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>bl
 const head=a=>`<div class="top"><h2>Акт ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Акт ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
 const V={
  start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="Двір таверни вночі, на столі залишки вечері, один стілець перекинутий">${snd()}<div class="in stack"><h1>Остання вечеря в «Лімоні»</h1><p>${INTRO}</p>
- <p><b>Гра на двох, близько півтори години.</b> Кожен відкриває її на своєму телефоні й бере свою роль. Докази у вас різні.</p>
- <p>Якщо граєш на самоті, наприкінці акту вибери «Відкрити без напарника».</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продовжити гру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Перевірити звук</button><br><button class="txt" data-a="lang">Мова: українська</button></div></div>`,
+ <p><b>Гра на двох, близько півтори години.</b></p><h3 class="pickh">Вибери свою роль</h3><p class="under">Напарник візьме другу на своєму телефоні.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продовжити гру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Перевірити звук</button><br><button class="txt" data-a="lang">Мова: українська</button></div></div>`,
  role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack">
- <div class="box"><p>${g.act?'':INTRO}</p><p>${r.task}</p></div>
+ <div class="box"><p>${r.task}</p></div>
  <div class="box"><h3>Твій секрет</h3>${secret?`<p style="margin-top:10px">${r.secret}</p><p><b>Особиста місія.</b> ${r.mission}</p><button class="alt" data-a="secret">Сховати</button>`:`<p style="margin:8px 0 12px">Переконайся, що напарник не бачить екран.</p><button class="alt" data-a="secret">Показати мені</button>`}</div>
- ${g.act?'':`<div class="box"><h3 style="margin-bottom:10px">Правила</h3><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></div><p>Коли обоє прочитали роль і секрет, починайте одночасно.</p><button class="go" data-a="open" data-v="1">Відкрити перший акт</button>`}
+ ${g.act?'':`<div class="box stack"><h3>Поклич напарника</h3><p>Надішли йому посилання на гру. Він відкриє її в себе й вибере іншу роль: ${P().n.toLowerCase()}.</p><button class="alt" data-a="share">Надіслати посилання</button><p class="small" id="shared" role="status"></p></div><p>Коли обоє прочитали роль і секрет, починайте одночасно.</p><button class="go" data-a="open" data-v="1">Відкрити перший акт</button>`}
  ${r.walk?`<div class="box"><h3 style="margin-bottom:10px">Дорога пішки від таверни</h3><div class="log">${r.walk.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>`:''}
- ${g.act?`<div class="box"><details><summary>Що сталося</summary><p>${INTRO}</p></details><details><summary>Правила</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
+ ${g.act?`<div class="box"><details><summary>Що сталося</summary><p>${INTRO}</p></details><details><summary>Усі правила</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
  <button class="txt" data-a="test">Перевірити звук</button><br><button class="txt" data-a="lang">Мова: українська</button><br><button class="txt" data-a="exit">Вийти до вибору ролі</button></div>`},
  map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
  return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Усе знайдено':`Докази: ${f} з ${my.length}`}</i></span></button>`}).join('')}</div>
@@ -823,6 +873,7 @@ function liven(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
 
 function render(top){
+ NA.tipOff();
  const y=app.scrollTop,x=top?null:$('.stage')&&[$('.stage').scrollLeft,$('.stage').scrollTop];
  const g=S.role&&G();
  if(!g)app.innerHTML=V.start();
@@ -837,6 +888,7 @@ function render(top){
  app.scrollTop=top?0:y;
  liven();
  const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('Картинку можна рухати пальцем.')}
+ setTimeout(tips,300)
 }
 function clock(){const e=$('#clock'),g=G();if(e&&g){const a=Math.min(tab,g.act);e.textContent='У цьому акті ви вже '+mins(g.at[a],g.at[a+1]||g.at.end||Date.now())+' хв'}}
 setInterval(()=>S.role&&clock(),2e4);
@@ -849,8 +901,27 @@ const showCode=id=>sheet(`${did(id)}. ${card(id).t}`,`<div class="stack"><p>Пр
 function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a+1]||g.at.end)+' хв':'-';
  return ['Остання вечеря в «Лімоні», звіт про гру','Роль на цьому телефоні: '+R().n,...[1,2,3].map(a=>`Акт ${a}: ${d(a)}`),'Усього: '+mins(g.at[1],g.at.end)+' хв','Звинуватили: '+PEOPLE[f.who].n,'Мотив: '+(f.why||'-'),'Докази: '+(f.proof.map(did).join(', ')||'-'),'Час: '+(f.how||'-'),'Підказки на цьому телефоні: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'не відкривали'),'Згадали про переведення годинників, хвилина: '+(m.tz||'-'),'Враження: '+(m.fb||'-')].join('\n')}
 
+const HOW=()=>{const f=n=>`img/v3/${n}.jpg`,p=NA.pic;return[
+ {pic:p.faces(Object.values(PEOPLE).map(x=>f(x.img))),t:'Знайдіть убивцю',p:'Господаря таверни вбили, під підозрою шестеро. Наприкінці ви разом назвете вбивцю. Спроба буде одна.'},
+ {pic:p.phones(f('stavros'),f('dana'),ROLES.d.n,ROLES.s.n),t:'Грайте вдвох',p:'Кожен відкриває гру на своєму телефоні й бере свою роль. Докази у вас різні. Якщо напарника немає, гра сама відкриє тобі його картки.'},
+ {pic:p.photo(f('lab'),[[17,62],[50,60],[83,60]]),t:'Шукайте докази',p:'Відкривай місця й натискай на все підозріле. Кожна знахідка стане карткою. Не видно, де шукати? Натисни «Підсвітити».'},
+ {pic:p.talk(f('stavros'),f('dana'),'Сусідка щось чула вночі','А в мене тут дивний чек'),t:'Обговорюйте вголос',p:'Розповідайте одне одному, що знайшли. У кожного є свій секрет, тому брехати можна, але тільки словами. Картки завжди справжні.'},
+ {pic:p.code(f('stavros'),f('dana'),'5823'),t:'Обмінюйтеся картками',p:'Наприкінці акту вибери одну картку й продиктуй її код. Напарник введе його в себе й побачить картку. Потім відкриється наступний акт, усього їх три.'}]};
+
+function tips(){const g=S.role&&G();if(!g||!g.act||g.fin.done||document.querySelector('#na-rules,#na-gate'))return;const a=Math.min(tab,g.act);
+ if(view=='map'&&g.act==1)NA.tip('map','.place:not(.done)','Вибери будь-яке місце й оглянь його.');
+ if(view=='scene')NA.tip('scene','[data-a=light]','Натискай на предмети й людей на картинці. Не видно, де доказ? Натисни сюди.');
+ if(view=='clues'&&!g.solo){
+  if(a==3)NA.tip('ask','[data-a=enter]','Назви напарнику номер картки, яку хочеш побачити. Він продиктує її код, введи його тут.');
+  else if(!left(a)&&a==g.act){if(!g.given[a])NA.tip('swap','[data-a=give]','Спочатку обговоріть докази вголос. Потім вибери картку й продиктуй напарнику її код.');
+   else if(!gotIn(a))NA.tip('code','[data-a=enter]','Тепер введи код, який продиктує напарник.');
+   else NA.tip('next','.go[data-a=next]','Обмін завершено. Відкривайте наступний акт одночасно.')}}}
+
 const A={
- role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl(BG[Math.min(3,g.act+1)])},
+ help(){play('paper');NA.rules(HOW(),{done:tips})},
+ async share(){const url='https://noalibigames.com/limoni',e=$('#shared');try{if(navigator.share)return await navigator.share({title:document.title,url})}catch(x){if(x.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(url);e.textContent='Посилання скопійовано. Встав його в повідомлення напарнику.'}catch{e.textContent='Посилання для напарника: '+url}},
+ role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;if(g.act&&NA.tipsFresh())NA.tips(false);tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl(BG[Math.min(3,g.act+1)]);if(!g.act&&!g.how){g.how=1;NA.rules(HOW())}},
  exit(){S.role=null;render(1)},
  secret(){secret=!secret;render()},
  go(v){play('tap');view=v;secret=false;render(1)},
@@ -1086,6 +1157,7 @@ function wire(c,first){cur=c.id;const q=s=>dlg.querySelector(s);if(q('.cam'))cam
    const d=Math.hypot(n[0]-p[0],n[1]-p[1]);for(let k=0;k<=d;k+=12){const a=p[0]+(n[0]-p[0])*k/(d||1),b=p[1]+(n[1]-p[1])*k/(d||1);if(a>0&&b>0&&a<w&&b<H)seen.add((a/w*8|0)+','+(b/H*6|0))}p=n;
    if(seen.size>=26){stop();play('found');buzz([30,50,60]);solved()}};s.onpointerup=s.onpointercancel=stop}}
 
+NA.game='limoni';
 const KEY='limoni-v1',$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
 const fresh=()=>({act:0,at:{},read:[],found:[],done:{},given:{},got:[],hints:[],sus:{},note:{},memo:'',fin:{proof:[]},marks:{}});
 let S={role:null,saves:{}},view='role',tab=1,secret=false,place='pantry';
@@ -1099,7 +1171,7 @@ const G=()=>S.saves[S.role],R=()=>ROLES[S.role],P=()=>ROLES[S.role=='d'?'s':'d']
 const card=id=>C.find(c=>c.id==id),did=id=>ROLES[card(id).role].l+id.slice(1),mine=a=>C.filter(c=>c.role==S.role&&c.act==a);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const has=id=>G().found.includes(id),left=a=>mine(a).filter(c=>!has(c.id)).length;
-const snd=()=>`<button class="snd" data-a="mute" aria-label="${S.mute?'Turn sound on':'Turn sound off'}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.mute?ico.off:ico.on}</svg></button>`;
+const snd=()=>`<span class="tools"><button class="snd" data-a="help" aria-label="How to play"><b>?</b></button><button class="snd" data-a="mute" aria-label="${S.mute?'Turn sound on':'Turn sound off'}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.mute?ico.off:ico.on}</svg></button></span>`;
 const mins=(a,b)=>Math.max(0,Math.round((b-a)/6e4));
 const gotIn=n=>G().got.length>=n;
 
@@ -1124,14 +1196,13 @@ const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>bl
 const head=a=>`<div class="top"><h2>Act ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Act ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
 const V={
  start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="The taverna courtyard at night, leftovers of dinner on the table, one chair knocked over">${snd()}<div class="in stack"><h1>The Last Dinner at Limoni</h1><p>${INTRO}</p>
- <p><b>A game for two, about an hour and a half.</b> Each of you opens it on your own phone and takes a role. You have different clues.</p>
- <p>If you’re playing alone, choose “Open without a partner” at the end of the act.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Continue the game':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Test the sound</button><br><button class="txt" data-a="lang">Language: English</button></div></div>`,
+ <p><b>A game for two, about an hour and a half.</b></p><h3 class="pickh">Choose your role</h3><p class="under">Your partner takes the other one on their own phone.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Continue the game':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Test the sound</button><br><button class="txt" data-a="lang">Language: English</button></div></div>`,
  role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack">
- <div class="box"><p>${g.act?'':INTRO}</p><p>${r.task}</p></div>
+ <div class="box"><p>${r.task}</p></div>
  <div class="box"><h3>Your secret</h3>${secret?`<p style="margin-top:10px">${r.secret}</p><p><b>Personal mission.</b> ${r.mission}</p><button class="alt" data-a="secret">Hide</button>`:`<p style="margin:8px 0 12px">Make sure your partner can’t see the screen.</p><button class="alt" data-a="secret">Show me</button>`}</div>
- ${g.act?'':`<div class="box"><h3 style="margin-bottom:10px">Rules</h3><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></div><p>When you’ve both read your role and secret, start at the same time.</p><button class="go" data-a="open" data-v="1">Open Act 1</button>`}
+ ${g.act?'':`<div class="box stack"><h3>Invite your partner</h3><p>Send them the link to the game. They open it on their phone and choose the other role: ${P().n.toLowerCase()}.</p><button class="alt" data-a="share">Send the link</button><p class="small" id="shared" role="status"></p></div><p>When you’ve both read your role and secret, start at the same time.</p><button class="go" data-a="open" data-v="1">Open Act 1</button>`}
  ${r.walk?`<div class="box"><h3 style="margin-bottom:10px">Walking times from the taverna</h3><div class="log">${r.walk.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>`:''}
- ${g.act?`<div class="box"><details><summary>What happened</summary><p>${INTRO}</p></details><details><summary>Rules</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
+ ${g.act?`<div class="box"><details><summary>What happened</summary><p>${INTRO}</p></details><details><summary>Full rules</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
  <button class="txt" data-a="test">Test the sound</button><br><button class="txt" data-a="lang">Language: English</button><br><button class="txt" data-a="exit">Back to role selection</button></div>`},
  map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
  return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'All found':`Clues: ${f} of ${my.length}`}</i></span></button>`}).join('')}</div>
@@ -1187,6 +1258,7 @@ function liven(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
 
 function render(top){
+ NA.tipOff();
  const y=app.scrollTop,x=top?null:$('.stage')&&[$('.stage').scrollLeft,$('.stage').scrollTop];
  const g=S.role&&G();
  if(!g)app.innerHTML=V.start();
@@ -1201,6 +1273,7 @@ function render(top){
  app.scrollTop=top?0:y;
  liven();
  const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('You can drag the picture with your finger.')}
+ setTimeout(tips,300)
 }
 function clock(){const e=$('#clock'),g=G();if(e&&g){const a=Math.min(tab,g.act);e.textContent='Time in this act: '+mins(g.at[a],g.at[a+1]||g.at.end||Date.now())+' min'}}
 setInterval(()=>S.role&&clock(),2e4);
@@ -1213,8 +1286,27 @@ const showCode=id=>sheet(`${did(id)}. ${card(id).t}`,`<div class="stack"><p>Read
 function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a+1]||g.at.end)+' min':'-';
  return ['The Last Dinner at Limoni, game report','Role on this phone: '+R().n,...[1,2,3].map(a=>`Act ${a}: ${d(a)}`),'Total: '+mins(g.at[1],g.at.end)+' min','Accused: '+PEOPLE[f.who].n,'Motive: '+(f.why||'-'),'Clues: '+(f.proof.map(did).join(', ')||'-'),'Time: '+(f.how||'-'),'Hints on this phone: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'none opened'),'First thought of the clock change, minute: '+(m.tz||'-'),'Impressions: '+(m.fb||'-')].join('\n')}
 
+const HOW=()=>{const f=n=>`img/v3/${n}.jpg`,p=NA.pic;return[
+ {pic:p.faces(Object.values(PEOPLE).map(x=>f(x.img))),t:'Find the killer',p:'The owner of a taverna has been murdered, and there are six suspects. At the end you name the killer together. You only get one try.'},
+ {pic:p.phones(f('stavros'),f('dana'),ROLES.d.n,ROLES.s.n),t:'Play as a pair',p:'Each of you opens the game on your own phone and takes a role. You have different clues. No partner? The game will open their cards for you.'},
+ {pic:p.photo(f('lab'),[[17,62],[50,60],[83,60]]),t:'Look for clues',p:'Open places and tap anything suspicious. Every find becomes a card. Can’t see where to look? Tap “Highlight”.'},
+ {pic:p.talk(f('stavros'),f('dana'),'The neighbour heard something at night','And I’ve got a strange receipt here'),t:'Talk it through',p:'Tell each other what you’ve found. Each of you has a secret, so you may lie, but only out loud. The cards are always genuine.'},
+ {pic:p.code(f('stavros'),f('dana'),'5823'),t:'Swap cards',p:'At the end of an act, choose one card and read out its code. Your partner types it in and sees the card. Then the next act opens. There are three in all.'}]};
+
+function tips(){const g=S.role&&G();if(!g||!g.act||g.fin.done||document.querySelector('#na-rules,#na-gate'))return;const a=Math.min(tab,g.act);
+ if(view=='map'&&g.act==1)NA.tip('map','.place:not(.done)','Choose any place and look around.');
+ if(view=='scene')NA.tip('scene','[data-a=light]','Tap objects and people in the picture. Can’t see the clue? Tap here.');
+ if(view=='clues'&&!g.solo){
+  if(a==3)NA.tip('ask','[data-a=enter]','Tell your partner the number of the card you want to see. They’ll read out its code, enter it here.');
+  else if(!left(a)&&a==g.act){if(!g.given[a])NA.tip('swap','[data-a=give]','First talk about the clues out loud. Then choose a card and read its code to your partner.');
+   else if(!gotIn(a))NA.tip('code','[data-a=enter]','Now enter the code your partner reads out.');
+   else NA.tip('next','.go[data-a=next]','The swap is done. Open the next act at the same time.')}}}
+
 const A={
- role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl(BG[Math.min(3,g.act+1)])},
+ help(){play('paper');NA.rules(HOW(),{done:tips})},
+ async share(){const url='https://noalibigames.com/limoni',e=$('#shared');try{if(navigator.share)return await navigator.share({title:document.title,url})}catch(x){if(x.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(url);e.textContent='Link copied. Paste it into a message to your partner.'}catch{e.textContent='Link for your partner: '+url}},
+ role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;if(g.act&&NA.tipsFresh())NA.tips(false);tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl(BG[Math.min(3,g.act+1)]);if(!g.act&&!g.how){g.how=1;NA.rules(HOW())}},
  exit(){S.role=null;render(1)},
  secret(){secret=!secret;render()},
  go(v){play('tap');view=v;secret=false;render(1)},
@@ -1297,6 +1389,45 @@ const NA=(()=>{
    const same=l==lang;lang=l;adult=true;set('noalibi-lang',l);set('noalibi-18','1');if(change&&!same)return location.reload();end();if(!change)done()};
   draw();document.body.append(o);o.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
  return{start(f){cb=f;lang&&adult?go():open(go)},ask(){open(null,true)},name:l=>T[l][0],get lang(){return lang}}})();
+// Общие правила и подсказки No Alibi. Подключать после gate.js, стили в rules.css.
+// NA.rules(slides,{done}) слайды [{pic:html,t:заголовок,p:текст}] на весь экран. Закрытие любым способом зовёт done.
+// NA.pic.photo(img,[[x%,y%],..]) картинка с мигающими точками; .phones(img1,img2,подпись1,подпись2); .talk(img1,img2,'фраза1','фраза2'); .code(img1,img2,'1234'); .faces([img..])
+// NA.tip(id,селектор,текст) подсказка у элемента, один раз. Звать после каждой перерисовки; NA.tipOff() перед ней. NA.tips(false) выключить все.
+// Показанное хранится в localStorage noalibi-tips-<игра>, имя игры задать: NA.game='limoni'. Прогресс игры не трогает.
+{
+ const T={uk:{next:'Далі',go:'Зрозуміло',skip:'Пропустити',back:'Назад',ok:'Зрозуміло',off:'Без підказок',how:'Як грати'},ru:{next:'Дальше',go:'Понятно',skip:'Пропустить',back:'Назад',ok:'Понятно',off:'Без подсказок',how:'Как играть'},en:{next:'Next',go:'Got it',skip:'Skip',back:'Back',ok:'Got it',off:'No more tips',how:'How to play'}};
+ const t=()=>T[NA.lang]||T.en,key=()=>'noalibi-tips-'+NA.game,mem={};
+ const seen=()=>{try{return JSON.parse(localStorage.getItem(key()))||[]}catch{return mem[key()]||[]}},put=a=>{mem[key()]=a;try{localStorage.setItem(key(),JSON.stringify(a))}catch{}};
+ const im=(s,c='')=>`<img src="${s}" alt="" class="${c}">`;
+ NA.game='game';NA.how=()=>t().how;
+ NA.pic={photo:(s,d=[])=>`<div class="nr-ph">${im(s)}${d.map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:${i*.5}s"></i>`).join('')}</div>`,
+  phones:(a,b,x,y)=>`<div class="nr-2">${[[a,x],[b,y]].map(([s,l])=>`<figure class="nr-tel">${im(s)}<figcaption>${l}</figcaption></figure>`).join('')}</div>`,
+  talk:(a,b,x,y)=>`<div class="nr-talk"><div>${im(a)}<q>${x}</q></div><div>${im(b)}<q>${y}</q></div></div>`,
+  code:(a,b,c)=>`<div class="nr-2"><figure class="nr-tel">${im(a)}<figcaption class="nr-c">${c}</figcaption></figure><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12H36M27 3l10 9-10 9"/></svg><figure class="nr-tel">${im(b)}<figcaption class="nr-c">${[...c].map((d,i)=>`<u style="animation-delay:${.4+i*.35}s">${d}</u>`).join('')}</figcaption></figure></div>`,
+  faces:a=>`<div class="nr-f">${a.map(s=>im(s)).join('')}</div>`};
+ NA.rules=(S,{done}={})=>{NA.tipOff();document.getElementById('na-rules')?.remove();let n=0;const o=document.createElement('div'),last=document.activeElement;o.id='na-rules';o.lang=NA.lang;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','nr-t');
+  const rest=[...document.body.children].filter(e=>!/SCRIPT|STYLE/.test(e.tagName)&&!e.inert);rest.forEach(e=>e.inert=true);
+  const end=()=>{removeEventListener('keydown',k);rest.forEach(e=>e.inert=false);o.remove();last?.isConnected&&last.focus({preventScroll:true});done?.()};
+  const go=d=>{if(n+d<0)return;if(n+d>=S.length)return end();n+=d;draw()};
+  const draw=()=>{const s=S[n],l=n==S.length-1;o.innerHTML=`<div class="nr"><div class="nr-h"><span class="nr-d" role="img" aria-label="${n+1} / ${S.length}">${S.map((_,i)=>`<i class="${i==n?'on':''}"></i>`).join('')}</span>${l?'':`<button data-n="x">${t().skip}</button>`}</div><div class="nr-p" aria-hidden="true">${s.pic}</div><h2 id="nr-t" tabindex="-1">${s.t}</h2><p>${s.p}</p><div class="nr-b">${n?`<button data-n="-1">${t().back}</button>`:''}<button class="nr-y" data-n="1">${l?t().go:t().next}</button></div></div>`;o.scrollTop=0;o.querySelector('h2').focus({preventScroll:true})};
+  const k=e=>{if(e.key=='Escape')end();else if(e.key=='ArrowRight'&&n<S.length-1)go(1);else if(e.key=='ArrowLeft')go(-1)};
+  o.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-n]');if(b)b.dataset.n=='x'?end():go(+b.dataset.n)};
+  let x0;o.ontouchstart=e=>{x0=e.touches[0].clientX};o.ontouchend=e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60&&!(d<0&&n==S.length-1))go(d<0?1:-1)};
+  addEventListener('keydown',k);document.body.append(o);draw()};
+ let tip;
+ NA.tips=on=>{put(on?[]:['*'])};NA.tipsFresh=()=>{try{return !localStorage.getItem(key())}catch{return !mem[key()]}};
+ NA.tipOff=()=>{if(!tip)return;put([...seen(),tip.id]);tip.end();tip=null};
+ NA.tip=(id,sel,text)=>{const s=seen();if(tip||s.includes('*')||s.includes(id)||document.getElementById('na-rules')||!document.querySelector(sel))return false;
+  const b=document.createElement('div'),r=document.createElement('div');b.className='nt';r.className='nt-r';b.setAttribute('role','status');b.lang=NA.lang;
+  b.innerHTML=`<p>${text}</p><div><button data-n="off">${t().off}</button><button class="nr-y" data-n="ok">${t().ok}</button></div>`;
+  const place=()=>{const e=document.querySelector(sel);if(!e||document.querySelector('dialog[open],.intro')){b.hidden=r.hidden=true;return}b.hidden=r.hidden=false;const q=e.getBoundingClientRect(),W=innerWidth,H=innerHeight,h=b.offsetHeight,w=b.offsetWidth,up=q.top-h-16>70||q.bottom+h+16>H;
+   r.style.cssText=`left:${q.left-5}px;top:${q.top-5}px;width:${q.width+10}px;height:${q.height+10}px`;
+   const x=Math.max(12,Math.min(W-w-12,q.left+q.width/2-w/2));b.style.left=x+'px';b.style.top=Math.max(8,Math.min(H-h-8,up?q.top-h-16:q.bottom+16))+'px';b.classList.toggle('up',up);b.style.setProperty('--x',Math.max(18,Math.min(w-18,q.left+q.width/2-x))+'px')};
+  const iv=setInterval(place,250);addEventListener('scroll',place,true);addEventListener('resize',place);
+  tip={id,end(){clearInterval(iv);removeEventListener('scroll',place,true);removeEventListener('resize',place);b.remove();r.remove()}};
+  b.onclick=e=>{e.stopPropagation();const k=e.target.closest('[data-n]')?.dataset.n;if(!k)return;NA.tipOff();if(k=='off')NA.tips(false)};
+  document.body.append(r,b);const e=document.querySelector(sel),q=e.getBoundingClientRect(),at=document.elementFromPoint(q.left+q.width/2,q.bottom-4);if(!at||!e.contains(at)&&!b.contains(at))e.scrollIntoView({block:'center'});place();return true};
+}
 
 NA.start(l=>{window.IDL=l=='en'?['D','S']:['Д','С'];document.title={"ru": "Последний ужин в «Лимони»", "uk": "Остання вечеря в «Лімоні»", "en": "The Last Dinner at Limoni"}[l];
 const s=document.createElement('script');s.textContent=document.getElementById('g-'+l).textContent;document.body.append(s)});
