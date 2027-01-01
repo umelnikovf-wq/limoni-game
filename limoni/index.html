@@ -30,6 +30,8 @@ button{cursor:pointer;min-height:48px;border:0;border-radius:14px;padding:10px 1
 .small{font-size:15px;color:var(--mute)}
 main{max-width:760px;margin:auto;padding:22px 16px 110px}
 .stack>*+*{margin-top:14px}
+.step{display:flex;gap:12px;padding:14px;border-radius:16px;background:var(--soft)}.step>b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:var(--onblue)}.step>div{flex:1;min-width:0}.step h4{margin:4px 0 6px;font:700 19px/1.25 Onest,system-ui,sans-serif}.step p{margin:0 0 10px}.step p:last-child{margin:0}.step.ok>b{font-size:0}.step.ok>b::before{content:"✓";font-size:20px}
+.cf label{display:block;font-weight:700;margin-bottom:6px}.cf div{display:flex;gap:8px}.cf input{flex:1;min-width:0;width:100%;font-size:28px;font-weight:700;letter-spacing:.2em;text-align:center;padding:8px}.cf .go{width:auto;flex:none;padding:10px 16px}.cf .err{margin:10px 0 0!important}.cf .err:empty{display:none}#swap,.step{scroll-margin-top:12px}.step .code,.mine .code{font-size:48px;margin:4px 0 8px}.mine{margin-top:18px;padding:14px;border-radius:16px;background:var(--soft);text-align:center}.mine span{font-weight:700}.mine p{margin:0}
 .pickh{margin-top:26px!important}.under{margin-top:4px!important}.box{background:var(--card);border-radius:18px;padding:18px}
 /* обложка */
 /* Прокручивается #app, а не страница: в браузерах с плавающей строкой (iOS 26) страница уезжает под неё, а закреплённые слои нет.
@@ -424,6 +426,13 @@ const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>bl
 
 
 const head=a=>`<div class="top"><h2>Акт ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Акт ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
+
+const codeForm=()=>`<form class="cf"><label for="code">Код с телефона напарника</label><div><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><button class="go">Ввести</button></div><p class="err" role="alert"></p></form>`;
+const swapBox=(a,n)=>{const g=G(),y=g.given[a],k=g.got[a-1],L=P().n.toLowerCase();
+ return `<div class="box stack" id="swap"><h3>Обменяйтесь карточками</h3><p>Каждый отдаёт другому одну свою карточку. Отправлять ничего не нужно: читаете друг другу код вслух.</p>
+ <div class="step ${y?'ok':''}"><b>1</b><div><h4>Отдай свою</h4>${y?`<p>Прочитай напарнику вслух этот код, пусть он введёт его у себя:</p><div class="code">${card(y).code}</div><p class="small">${did(y)}. ${card(y).t}</p>`:n?`<p>Сначала найди все улики. Осталось: ${n}.</p>`:`<p>Выбери, какую улику показать напарнику. Поменять потом нельзя.</p><button class="go" data-a="give" data-v="${a}">Выбрать карточку</button>`}</div></div>
+ <div class="step ${k?'ok':''}"><b>2</b><div><h4>Получи его карточку</h4>${k?`<p>Получена: ${did(k)}. ${card(k).t}</p>`:`<p>Напарник (${L}) прочитает тебе свой код. Введи его сюда:</p>${codeForm()}`}</div></div>
+ ${g.act==a?y&&k&&!n?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:`<button class="txt" data-a="next" data-v="${a+1}">Напарника нет рядом</button>`:''}</div>`};
 const V={
  start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="Двор таверны ночью, на столе остатки ужина, один стул опрокинут">${snd()}<div class="in stack"><h1>Последний ужин в «Лимони»</h1><p>${INTRO}</p>
  <p><b>Игра на двоих, около полутора часов.</b></p><h3 class="pickh">Выбери свою роль</h3><p class="under">Напарник возьмёт вторую на своём телефоне.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продолжить игру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Проверить звук</button><br><button class="txt" data-a="lang">Язык: русский</button></div></div>`,
@@ -436,7 +445,7 @@ const V={
  <button class="txt" data-a="test">Проверить звук</button><br><button class="txt" data-a="lang">Язык: русский</button><br><button class="txt" data-a="exit">Выйти к выбору роли</button></div>`},
  map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
  return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Всё найдено':`Улики: ${f} из ${my.length}`}</i></span></button>`}).join('')}</div>
- ${n?`<p class="left">Осмотри все места. Осталось улик: ${n}.</p>`:`<p class="left">Все улики этого акта у тебя.</p>${a<3&&a==g.act?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">Посмотреть улики</button>`}</div>`},
+ ${n?`<p class="left">Осмотри все места. Осталось улик: ${n}.</p>`:`<p class="left">Все улики этого акта у тебя.</p>${a<3&&a==g.act?g.solo||g.given[a]&&gotIn(a)?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:`<button class="go" data-a="swap">К обмену карточками</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">Посмотреть улики</button>`}</div>`},
  scene:()=>{const g=G(),p=PLACES[place],mineAt=s=>s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),all=p.s.flatMap(mineAt);
  return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Назад к местам">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} из ${all.length}</span></div>${snd()}</div>
  <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v3/${place}-s.jpg)"><img src="img/v3/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Осмотреть: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
@@ -447,11 +456,8 @@ const V={
  return head(a)+`<div class="stack"><div class="clues">${mine(a).filter(c=>has(c.id)).map(c=>item(c,1)).join('')}</div>
  ${n?`<p>Ещё не найдено улик: ${n}.</p><button class="go" data-a="go" data-v="map">Осмотреть места</button>`:''}
  ${ACTS[a][1][S.role]?`<p><b>Обсудите:</b> ${ACTS[a][1][S.role]}</p>`:''}
- ${g.solo?(a<3?(g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:''):`<p>Ты играешь без напарника, поэтому все его карточки уже у тебя.</p><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Назвать убийцу</button>`):a<3?`<div class="box stack"><h3>Обмен карточками</h3>
-  ${given?`<p>Ты отдаёшь карточку ${did(given)}.</p><button class="alt" data-a="code" data-v="${given}">Показать её код</button>`:n?'<p>Сначала найди все улики акта, потом выберешь одну для напарника.</p>':`<p>Выбери одну свою карточку для напарника. Поменять потом нельзя.</p><button class="alt" data-a="give" data-v="${a}">Выбрать карточку</button>`}
-  ${gotIn(a)?`<p>Карточка напарника получена.</p>`:`<button class="alt" data-a="enter">Ввести код напарника</button>`}
-  ${g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:''}</div>`
- :`<div class="box stack"><h3>Запросы по номеру</h3><p>Проси у напарника любую карточку от ${P().l}1 до ${P().l}${C.filter(c=>c.role!=S.role).length}. У тебя тоже могут попросить любую: открой её и покажи код.</p><button class="alt" data-a="enter">Ввести код напарника</button><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Мы готовы назвать убийцу</button></div>`}
+ ${g.solo?(a<3?(g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:''):`<p>Ты играешь без напарника, поэтому все его карточки уже у тебя.</p><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Назвать убийцу</button>`):a<3?swapBox(a,n):`<div class="box stack" id="swap"><h3>Спроси карточку напарника</h3><p>Назови ему номер, любой от ${P().l}1 до ${P().l}${C.filter(c=>c.role!=S.role).length}. Он прочитает тебе код, отказать нельзя.</p>${codeForm()}
+  <h3>Просят твою?</h3><p>Открой её в списке выше и прочитай код внизу карточки.</p></div><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Мы готовы назвать убийцу</button>`}
  ${got.length?`<h3 style="margin-top:26px">От напарника</h3><div class="clues">${got.map(c=>item(c,0)).join('')}</div>`:''}
  <button class="txt" data-a="hints">Мы застряли, нужна подсказка</button></div>`},
  people:()=>{const g=G();return `<div class="top"><h2>Подозреваемые</h2></div><div class="stack"><p>Эти заметки видишь только ты.</p>${Object.entries(PEOPLE).map(([k,p])=>`<div class="box per">${face(p)}<div><h3>${p.n}</h3>${p.r}</div><div class="seg">${[['sus','Подозреваю'],['ok','Чист'],['lie','Врёт']].map(([v,t])=>`<button data-a="sus" data-k="${k}" data-v="${v}" aria-pressed="${g.sus[k]==v}">${k=='maria'||k=='sofia'||k=='eleni'?t.replace('Чист','Чиста'):t}</button>`).join('')}</div><textarea id="n-${k}" data-f="note.${k}" rows="2" aria-label="Заметка: ${p.n}" placeholder="Заметка"></textarea></div>`).join('')}
@@ -510,8 +516,8 @@ setInterval(()=>S.role&&clock(),2e4);
 const sheet=(t,h)=>{dlg.innerHTML=`<div class="d"><div class="dh"><h2>${t}</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;haptics(dlg)};
 const ask=(t,p,yes,a,v='')=>sheet(t,`<div class="stack"><p>${p}</p><button class="go" data-a="${a}" data-v="${v}">${yes}</button><button class="alt" data-a="close">Отмена</button></div>`);
 const show=(id,first)=>{const c=card(id),own=c.role==S.role,g=G();
- sheet(`${did(id)}. ${c.t}`,body(c,first)+(own&&(g.act==3||g.given[c.act]==id)?`<button class="alt" style="margin-top:18px" data-a="code" data-v="${id}">Показать код для напарника</button>`:''));wire(c,first)};
-const showCode=id=>sheet(`${did(id)}. ${card(id).t}`,`<div class="stack"><p>Продиктуй напарнику код или покажи этот экран.</p><div class="code">${card(id).code}</div></div>`);
+ sheet(`${did(id)}. ${c.t}`,body(c,first)+(own&&(g.act==3||g.given[c.act]==id)?`<div class="mine"><span>Код для напарника</span><div class="code">${c.code}</div><p class="small">Прочитай его вслух. Напарник введёт эти цифры у себя на вкладке «Улики».</p></div>`:''));wire(c,first)};
+const showCode=id=>sheet('Прочитай код вслух',`<div class="stack"><div class="code">${card(id).code}</div><p>Напарник введёт эти цифры у себя: вкладка «Улики», поле «Код с телефона напарника». И у него откроется твоя карточка ${did(id)}.</p><button class="go" data-a="swap">Готово, теперь его код</button></div>`);
 
 function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a+1]||g.at.end)+' мин':'-';
  return ['Последний ужин в «Лимони», отчёт об игре','Роль на этом телефоне: '+R().n,...[1,2,3].map(a=>`Акт ${a}: ${d(a)}`),'Всего: '+mins(g.at[1],g.at.end)+' мин','Обвинили: '+PEOPLE[f.who].n,'Мотив: '+(f.why||'-'),'Улики: '+(f.proof.map(did).join(', ')||'-'),'Время: '+(f.how||'-'),'Подсказки на этом телефоне: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'не открывали'),'Вспомнили про перевод часов, минута: '+(m.tz||'-'),'Впечатления: '+(m.fb||'-')].join('\n')}
@@ -521,16 +527,11 @@ const HOW=()=>{const f=n=>`img/v3/${n}.jpg`,p=NA.pic;return[
  {pic:p.phones(f('stavros'),f('dana'),ROLES.d.n,ROLES.s.n),t:'Играйте вдвоём',p:'Каждый открывает игру на своём телефоне и берёт свою роль. Улики у вас разные. Если напарника нет, игра сама откроет тебе его карточки.'},
  {pic:p.photo(f('lab'),[[17,62],[50,60],[83,60]]),t:'Ищите улики',p:'Открывай места и нажимай на всё подозрительное. Каждая находка станет карточкой. Не видно, где искать? Нажми «Подсветить».'},
  {pic:p.talk(f('stavros'),f('dana'),'Соседка что-то слышала ночью','А у меня тут странный чек'),t:'Обсуждайте вслух',p:'Рассказывайте друг другу, что нашли. У каждого есть свой секрет, поэтому врать можно, но только словами. Карточки всегда настоящие.'},
- {pic:p.code(f('stavros'),f('dana'),'5823'),t:'Меняйтесь карточками',p:'В конце акта выбери одну карточку и продиктуй её код. Напарник введёт его у себя и увидит карточку. Потом откроется следующий акт, всего их три.'}]};
+ {pic:p.code(f('stavros'),f('dana'),'5823'),t:'Меняйтесь карточками',p:'В конце акта каждый отдаёт одну карточку. Ты читаешь вслух её код, напарник набирает эти цифры у себя и видит карточку. Потом наоборот. И открываете следующий акт.'}]};
 
 function tips(){const g=S.role&&G();if(!g||!g.act||g.fin.done||document.querySelector('#na-rules,#na-gate'))return;const a=Math.min(tab,g.act);
  if(view=='map'&&g.act==1)NA.tip('map','.place:not(.done)','Выбери любое место и осмотри его.');
- if(view=='scene')NA.tip('scene','[data-a=light]','Нажимай на предметы и людей на картинке. Не видно, где улика? Нажми сюда.');
- if(view=='clues'&&!g.solo){
-  if(a==3)NA.tip('ask','[data-a=enter]','Назови напарнику номер карточки, которую хочешь увидеть. Он продиктует её код, введи его здесь.');
-  else if(!left(a)&&a==g.act){if(!g.given[a])NA.tip('swap','[data-a=give]','Сначала обсудите улики вслух. Потом выбери карточку и продиктуй напарнику её код.');
-   else if(!gotIn(a))NA.tip('code','[data-a=enter]','Теперь введи код, который продиктует напарник.');
-   else NA.tip('next','.go[data-a=next]','Обмен закончен. Открывайте следующий акт одновременно.')}}}
+ if(view=='scene')NA.tip('scene','[data-a=light]','Нажимай на предметы и людей на картинке. Не видно, где улика? Нажми сюда.');}
 
 const A={
  help(){play('paper');NA.rules(HOW(),{done:tips})},
@@ -544,8 +545,9 @@ const A={
  next(v){const g=G(),a=g.act,n=left(a),y=!!g.given[a],k=gotIn(a);v=+v;if(v>a+1)return sheet(`Акт ${v}`,`<p>Сначала откройте акт ${a+1}.</p>`);
   if(!n&&(g.solo||y&&k))return A.open(v);
   sheet(`Как открыть акт ${v}`,`<div class="stack"><ul class="todo3"><li class="${n?'':'y'}">${n?`Найди все улики. Осталось: ${n}.`:'Все улики найдены.'}</li>${g.solo?'':`<li class="${y?'y':''}">${y?`Карточка ${did(g.given[a])} отдана.`:'Отдай напарнику одну свою карточку.'}</li><li class="${k?'y':''}">${k?'Карточка напарника получена.':'Введи код карточки, которую отдаёт напарник.'}</li>`}</ul>
-  ${n?`<button class="go" data-a="find">Искать улики</button>`:y?`<button class="go" data-a="enter">Ввести код напарника</button>`:`<button class="go" data-a="give" data-v="${a}">Выбрать карточку</button>`}
+  ${n?`<button class="go" data-a="find">Искать улики</button>`:`<button class="go" data-a="swap">К обмену карточками</button>`}
   <p>${g.solo?'Или открой акт сразу, оставшиеся улики добавятся сами.':'Напарника рядом нет? Открой акт сразу: недостающие улики и карточки напарника добавятся сами.'}</p><button class="alt" data-a="alone" data-v="${v}">${g.solo?'Открыть сразу':'Открыть без напарника'}</button></div>`)},
+ swap(){if(dlg.open)dlg.close();tab=G().act;view='clues';render(1);(G().given[tab]&&$('#swap .step:not(.ok)')||$('#swap'))?.scrollIntoView()},
  find(){dlg.close();tab=G().act;view='map';render(1)},
  alone(v){const g=G();g.solo=true;for(const c of mine(g.act))if(!has(c.id))g.found.push(c.id);dlg.close();A.open(v)},
  open(v){const g=G();v=+v;if(v!=g.act+1)return;g.act=v;g.at[v]=Date.now();tab=v;if(g.solo)for(const c of C)if(c.role!=S.role&&(c.act<v||v==3)&&!g.got.includes(c.id))g.got.push(c.id);view='map';render(1);intro(v)},
@@ -565,11 +567,9 @@ const A={
  test(){if(S.mute)A.mute();const t0=ctx?.currentTime;play('win');sheet('Проверка звука',`<div class="stack"><p>Сейчас должна играть мелодия.</p><p><b>Тихо?</b> Прибавь громкость кнопкой сбоку, пока мелодия играет, и проверь, не включён ли беззвучный режим.</p><button class="go" data-a="test">Сыграть ещё раз</button><p class="small" id="diag"></p></div>`);
   setTimeout(()=>{const e=$('#diag');if(e)e.textContent=`Если всё равно тихо, пришли эту строку: ${ctx?ctx.state:'нет аудио'}, ${ctx&&ctx.currentTime>t0?'идёт':'стоит'}, файлов ${Object.keys(buf).length} из ${SND.length}, режим ${navigator.audioSession?.type||'нет'}, фон ${hush?hush.paused?'стоит':'идёт':'нет'}.`},900)},
  lang(){save();NA.ask()},
- code(v){showCode(v)},
  give(v){sheet('Какую карточку отдать?',`<div class="clues">${C.filter(c=>c.role==S.role&&has(c.id)&&c.act<=+v&&!Object.values(G().given).includes(c.id)).map(c=>`<button class="clue" style="background:var(--soft)" data-a="give1" data-k="${v}" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}</span></button>`).join('')}</div>`)},
  give1(v,k){ask(`Отдать ${did(v)}?`,`${card(v).t}. Напарник увидит её целиком, поменять выбор нельзя.`,'Отдать и показать код','give2',k+'|'+v)},
  give2(v){const[a,id]=v.split('|');G().given[a]=id;play('found');buzz(40);render();showCode(id)},
- enter(){sheet('Код напарника',`<form id="cf"><label for="code">Четыре цифры с его экрана</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" id="err" role="alert"></p><button class="go">Получить карточку</button></form>`);$('#code').focus()},
  hints(){const g=G();sheet('Подсказки',`<p>Открывайте по одной и только вместе.</p><div class="stack">${HINTS.map(([a,t,x],i)=>a>g.act?'':g.hints.includes(i)?`<div><b>${t}</b><p>${x}</p></div>`:i&&HINTS[i-1][0]==a&&!g.hints.includes(i-1)?'':`<button class="alt" data-a="hint" data-v="${i}">${t}</button>`).join('')}</div>`)},
  hint(v){G().hints.push(+v);A.hints()},
  sus(v,k){const s=G().sus;s[k]=s[k]==v?null:v;render()},
@@ -588,10 +588,11 @@ const act=e=>{if(e.target==dlg)return dlg.close();const b=e.target.closest('[dat
  if(!dlg.open&&at.v&&at.a!='spot')app.querySelector(`[data-a="${at.a}"][data-v="${at.v}"]${at.k?`[data-k="${at.k}"]`:''}`)?.focus({preventScroll:true})};
 document.addEventListener('click',e=>{wake();if(live?.isConnected&&live.paused&&live.src)live.play().catch(()=>{});IOS?setTimeout(act,0,e):act(e)}); 
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[a,b]=f.split('.'),g=G();b?g[a][b]=e.target.value:g[a]=e.target.value;save()});
-document.addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim(),c=C.find(c=>c.code==v),g=G(),err=t=>{$('#err').textContent=t;play('miss');buzz([40,60,40]);shake($('#cf'))};
+document.addEventListener('input',e=>{if(e.target.id=='code'){e.target.value=e.target.value.replace(/\D/g,'');if(e.target.value.length==4)e.target.form.requestSubmit?.()}});
+document.addEventListener('submit',e=>{e.preventDefault();const F=e.target,v=F.querySelector('input').value.trim(),c=C.find(c=>c.code==v),g=G(),err=t=>{F.querySelector('.err').textContent=t;F.querySelector('input').select();play('miss');buzz([40,60,40]);shake(F)};
  if(!c)return err('Такого кода нет. Проверь цифры.');
- if(c.role==S.role)return err('Это код твоей карточки. Нужен код напарника.');
- if(c.act>g.act)return err(`Эта карточка из акта ${c.act}. Сначала откройте его вместе.`);
+ if(c.role==S.role)return err('Это твой код, его вводит напарник у себя. Тебе нужны цифры с его экрана.');
+ if(c.act>g.act)return err(`Эта карточка из акта ${c.act}. Сначала откройте этот акт вместе.`);
  if(g.got.includes(c.id))return err('Эта карточка у тебя уже есть.');
  g.got.push(c.id);save();render();play('found');buzz([30,50,60]);show(c.id,1)});
 dlg.addEventListener('close',()=>{timers.forEach(clearTimeout);timers=[];dlg.innerHTML=''});
@@ -809,6 +810,13 @@ const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>bl
 
 
 const head=a=>`<div class="top"><h2>Акт ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Акт ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
+
+const codeForm=()=>`<form class="cf"><label for="code">Код з телефона напарника</label><div><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><button class="go">Ввести</button></div><p class="err" role="alert"></p></form>`;
+const swapBox=(a,n)=>{const g=G(),y=g.given[a],k=g.got[a-1],L=P().n.toLowerCase();
+ return `<div class="box stack" id="swap"><h3>Обміняйтеся картками</h3><p>Кожен віддає іншому одну свою картку. Надсилати нічого не треба: читаєте одне одному код уголос.</p>
+ <div class="step ${y?'ok':''}"><b>1</b><div><h4>Віддай свою</h4>${y?`<p>Прочитай напарнику вголос цей код, нехай він введе його в себе:</p><div class="code">${card(y).code}</div><p class="small">${did(y)}. ${card(y).t}</p>`:n?`<p>Спочатку знайди всі докази. Залишилося: ${n}.</p>`:`<p>Вибери, який доказ показати напарнику. Змінити потім не можна.</p><button class="go" data-a="give" data-v="${a}">Вибрати картку</button>`}</div></div>
+ <div class="step ${k?'ok':''}"><b>2</b><div><h4>Отримай його картку</h4>${k?`<p>Отримано: ${did(k)}. ${card(k).t}</p>`:`<p>Напарник (${L}) прочитає тобі свій код. Введи його сюди:</p>${codeForm()}`}</div></div>
+ ${g.act==a?y&&k&&!n?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:`<button class="txt" data-a="next" data-v="${a+1}">Напарника немає поруч</button>`:''}</div>`};
 const V={
  start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="Двір таверни вночі, на столі залишки вечері, один стілець перекинутий">${snd()}<div class="in stack"><h1>Остання вечеря в «Лімоні»</h1><p>${INTRO}</p>
  <p><b>Гра на двох, близько півтори години.</b></p><h3 class="pickh">Вибери свою роль</h3><p class="under">Напарник візьме другу на своєму телефоні.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продовжити гру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Перевірити звук</button><br><button class="txt" data-a="lang">Мова: українська</button></div></div>`,
@@ -821,7 +829,7 @@ const V={
  <button class="txt" data-a="test">Перевірити звук</button><br><button class="txt" data-a="lang">Мова: українська</button><br><button class="txt" data-a="exit">Вийти до вибору ролі</button></div>`},
  map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
  return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Усе знайдено':`Докази: ${f} з ${my.length}`}</i></span></button>`}).join('')}</div>
- ${n?`<p class="left">Оглянь усі місця. Залишилося доказів: ${n}.</p>`:`<p class="left">Усі докази цього акту в тебе.</p>${a<3&&a==g.act?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">Переглянути докази</button>`}</div>`},
+ ${n?`<p class="left">Оглянь усі місця. Залишилося доказів: ${n}.</p>`:`<p class="left">Усі докази цього акту в тебе.</p>${a<3&&a==g.act?g.solo||g.given[a]&&gotIn(a)?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:`<button class="go" data-a="swap">До обміну картками</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">Переглянути докази</button>`}</div>`},
  scene:()=>{const g=G(),p=PLACES[place],mineAt=s=>s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),all=p.s.flatMap(mineAt);
  return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Назад до місць">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} з ${all.length}</span></div>${snd()}</div>
  <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v3/${place}-s.jpg)"><img src="img/v3/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Оглянути: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
@@ -832,11 +840,8 @@ const V={
  return head(a)+`<div class="stack"><div class="clues">${mine(a).filter(c=>has(c.id)).map(c=>item(c,1)).join('')}</div>
  ${n?`<p>Ще не знайдено доказів: ${n}.</p><button class="go" data-a="go" data-v="map">Оглянути місця</button>`:''}
  ${ACTS[a][1][S.role]?`<p><b>Обговоріть:</b> ${ACTS[a][1][S.role]}</p>`:''}
- ${g.solo?(a<3?(g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:''):`<p>Ти граєш без напарника, тому всі його картки вже в тебе.</p><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Назвати вбивцю</button>`):a<3?`<div class="box stack"><h3>Обмін картками</h3>
-  ${given?`<p>Ти віддаєш картку ${did(given)}.</p><button class="alt" data-a="code" data-v="${given}">Показати її код</button>`:n?'<p>Спочатку знайди всі докази акту, потім вибереш один для напарника.</p>':`<p>Вибери одну свою картку для напарника. Змінити потім не можна.</p><button class="alt" data-a="give" data-v="${a}">Вибрати картку</button>`}
-  ${gotIn(a)?`<p>Картку напарника отримано.</p>`:`<button class="alt" data-a="enter">Ввести код напарника</button>`}
-  ${g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:''}</div>`
- :`<div class="box stack"><h3>Запити за номером</h3><p>Проси в напарника будь-яку картку від ${P().l}1 до ${P().l}${C.filter(c=>c.role!=S.role).length}. У тебе теж можуть попросити будь-яку: відкрий її й покажи код.</p><button class="alt" data-a="enter">Ввести код напарника</button><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Ми готові назвати вбивцю</button></div>`}
+ ${g.solo?(a<3?(g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:''):`<p>Ти граєш без напарника, тому всі його картки вже в тебе.</p><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Назвати вбивцю</button>`):a<3?swapBox(a,n):`<div class="box stack" id="swap"><h3>Попроси картку напарника</h3><p>Назви йому номер, будь-який від ${P().l}1 до ${P().l}${C.filter(c=>c.role!=S.role).length}. Він прочитає тобі код, відмовити не можна.</p>${codeForm()}
+  <h3>Просять твою?</h3><p>Відкрий її в списку вище й прочитай код унизу картки.</p></div><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Ми готові назвати вбивцю</button>`}
  ${got.length?`<h3 style="margin-top:26px">Від напарника</h3><div class="clues">${got.map(c=>item(c,0)).join('')}</div>`:''}
  <button class="txt" data-a="hints">Ми застрягли, потрібна підказка</button></div>`},
  people:()=>{const g=G();return `<div class="top"><h2>Підозрювані</h2></div><div class="stack"><p>Ці нотатки бачиш тільки ти.</p>${Object.entries(PEOPLE).map(([k,p])=>`<div class="box per">${face(p)}<div><h3>${p.n}</h3>${p.r}</div><div class="seg">${[['sus','Підозрюю'],['ok','Чистий'],['lie','Бреше']].map(([v,t])=>`<button data-a="sus" data-k="${k}" data-v="${v}" aria-pressed="${g.sus[k]==v}">${k=='maria'||k=='sofia'||k=='eleni'?t.replace('Чистий','Чиста'):t}</button>`).join('')}</div><textarea id="n-${k}" data-f="note.${k}" rows="2" aria-label="Нотатка: ${p.n}" placeholder="Нотатка"></textarea></div>`).join('')}
@@ -895,8 +900,8 @@ setInterval(()=>S.role&&clock(),2e4);
 const sheet=(t,h)=>{dlg.innerHTML=`<div class="d"><div class="dh"><h2>${t}</h2><button class="x" data-a="close" aria-label="Закрити">×</button></div>${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;haptics(dlg)};
 const ask=(t,p,yes,a,v='')=>sheet(t,`<div class="stack"><p>${p}</p><button class="go" data-a="${a}" data-v="${v}">${yes}</button><button class="alt" data-a="close">Скасувати</button></div>`);
 const show=(id,first)=>{const c=card(id),own=c.role==S.role,g=G();
- sheet(`${did(id)}. ${c.t}`,body(c,first)+(own&&(g.act==3||g.given[c.act]==id)?`<button class="alt" style="margin-top:18px" data-a="code" data-v="${id}">Показати код для напарника</button>`:''));wire(c,first)};
-const showCode=id=>sheet(`${did(id)}. ${card(id).t}`,`<div class="stack"><p>Продиктуй напарнику код або покажи цей екран.</p><div class="code">${card(id).code}</div></div>`);
+ sheet(`${did(id)}. ${c.t}`,body(c,first)+(own&&(g.act==3||g.given[c.act]==id)?`<div class="mine"><span>Код для напарника</span><div class="code">${c.code}</div><p class="small">Прочитай його вголос. Напарник введе ці цифри в себе на вкладці «Докази».</p></div>`:''));wire(c,first)};
+const showCode=id=>sheet('Прочитай код уголос',`<div class="stack"><div class="code">${card(id).code}</div><p>Напарник введе ці цифри в себе: вкладка «Докази», поле «Код з телефона напарника». І в нього відкриється твоя картка ${did(id)}.</p><button class="go" data-a="swap">Готово, тепер його код</button></div>`);
 
 function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a+1]||g.at.end)+' хв':'-';
  return ['Остання вечеря в «Лімоні», звіт про гру','Роль на цьому телефоні: '+R().n,...[1,2,3].map(a=>`Акт ${a}: ${d(a)}`),'Усього: '+mins(g.at[1],g.at.end)+' хв','Звинуватили: '+PEOPLE[f.who].n,'Мотив: '+(f.why||'-'),'Докази: '+(f.proof.map(did).join(', ')||'-'),'Час: '+(f.how||'-'),'Підказки на цьому телефоні: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'не відкривали'),'Згадали про переведення годинників, хвилина: '+(m.tz||'-'),'Враження: '+(m.fb||'-')].join('\n')}
@@ -906,16 +911,11 @@ const HOW=()=>{const f=n=>`img/v3/${n}.jpg`,p=NA.pic;return[
  {pic:p.phones(f('stavros'),f('dana'),ROLES.d.n,ROLES.s.n),t:'Грайте вдвох',p:'Кожен відкриває гру на своєму телефоні й бере свою роль. Докази у вас різні. Якщо напарника немає, гра сама відкриє тобі його картки.'},
  {pic:p.photo(f('lab'),[[17,62],[50,60],[83,60]]),t:'Шукайте докази',p:'Відкривай місця й натискай на все підозріле. Кожна знахідка стане карткою. Не видно, де шукати? Натисни «Підсвітити».'},
  {pic:p.talk(f('stavros'),f('dana'),'Сусідка щось чула вночі','А в мене тут дивний чек'),t:'Обговорюйте вголос',p:'Розповідайте одне одному, що знайшли. У кожного є свій секрет, тому брехати можна, але тільки словами. Картки завжди справжні.'},
- {pic:p.code(f('stavros'),f('dana'),'5823'),t:'Обмінюйтеся картками',p:'Наприкінці акту вибери одну картку й продиктуй її код. Напарник введе його в себе й побачить картку. Потім відкриється наступний акт, усього їх три.'}]};
+ {pic:p.code(f('stavros'),f('dana'),'5823'),t:'Обмінюйтеся картками',p:'Наприкінці акту кожен віддає одну картку. Ти читаєш уголос її код, напарник набирає ці цифри в себе й бачить картку. Потім навпаки. І відкриваєте наступний акт.'}]};
 
 function tips(){const g=S.role&&G();if(!g||!g.act||g.fin.done||document.querySelector('#na-rules,#na-gate'))return;const a=Math.min(tab,g.act);
  if(view=='map'&&g.act==1)NA.tip('map','.place:not(.done)','Вибери будь-яке місце й оглянь його.');
- if(view=='scene')NA.tip('scene','[data-a=light]','Натискай на предмети й людей на картинці. Не видно, де доказ? Натисни сюди.');
- if(view=='clues'&&!g.solo){
-  if(a==3)NA.tip('ask','[data-a=enter]','Назви напарнику номер картки, яку хочеш побачити. Він продиктує її код, введи його тут.');
-  else if(!left(a)&&a==g.act){if(!g.given[a])NA.tip('swap','[data-a=give]','Спочатку обговоріть докази вголос. Потім вибери картку й продиктуй напарнику її код.');
-   else if(!gotIn(a))NA.tip('code','[data-a=enter]','Тепер введи код, який продиктує напарник.');
-   else NA.tip('next','.go[data-a=next]','Обмін завершено. Відкривайте наступний акт одночасно.')}}}
+ if(view=='scene')NA.tip('scene','[data-a=light]','Натискай на предмети й людей на картинці. Не видно, де доказ? Натисни сюди.');}
 
 const A={
  help(){play('paper');NA.rules(HOW(),{done:tips})},
@@ -929,8 +929,9 @@ const A={
  next(v){const g=G(),a=g.act,n=left(a),y=!!g.given[a],k=gotIn(a);v=+v;if(v>a+1)return sheet(`Акт ${v}`,`<p>Спочатку відкрийте акт ${a+1}.</p>`);
   if(!n&&(g.solo||y&&k))return A.open(v);
   sheet(`Як відкрити акт ${v}`,`<div class="stack"><ul class="todo3"><li class="${n?'':'y'}">${n?`Знайди всі докази. Залишилося: ${n}.`:'Усі докази знайдено.'}</li>${g.solo?'':`<li class="${y?'y':''}">${y?`Картка ${did(g.given[a])} віддана.`:'Віддай напарнику одну свою картку.'}</li><li class="${k?'y':''}">${k?'Картку напарника отримано.':'Введи код картки, яку віддає напарник.'}</li>`}</ul>
-  ${n?`<button class="go" data-a="find">Шукати докази</button>`:y?`<button class="go" data-a="enter">Ввести код напарника</button>`:`<button class="go" data-a="give" data-v="${a}">Вибрати картку</button>`}
+  ${n?`<button class="go" data-a="find">Шукати докази</button>`:`<button class="go" data-a="swap">До обміну картками</button>`}
   <p>${g.solo?'Або відкрий акт одразу, решта доказів додасться сама.':'Напарника поруч немає? Відкрий акт одразу: докази, яких бракує, і картки напарника додадуться самі.'}</p><button class="alt" data-a="alone" data-v="${v}">${g.solo?'Відкрити одразу':'Відкрити без напарника'}</button></div>`)},
+ swap(){if(dlg.open)dlg.close();tab=G().act;view='clues';render(1);(G().given[tab]&&$('#swap .step:not(.ok)')||$('#swap'))?.scrollIntoView()},
  find(){dlg.close();tab=G().act;view='map';render(1)},
  alone(v){const g=G();g.solo=true;for(const c of mine(g.act))if(!has(c.id))g.found.push(c.id);dlg.close();A.open(v)},
  open(v){const g=G();v=+v;if(v!=g.act+1)return;g.act=v;g.at[v]=Date.now();tab=v;if(g.solo)for(const c of C)if(c.role!=S.role&&(c.act<v||v==3)&&!g.got.includes(c.id))g.got.push(c.id);view='map';render(1);intro(v)},
@@ -950,11 +951,9 @@ const A={
  test(){if(S.mute)A.mute();const t0=ctx?.currentTime;play('win');sheet('Перевірка звуку',`<div class="stack"><p>Зараз має грати мелодія.</p><p><b>Тихо?</b> Додай гучність кнопкою збоку, поки мелодія грає, і перевір, чи не ввімкнено беззвучний режим.</p><button class="go" data-a="test">Зіграти ще раз</button><p class="small" id="diag"></p></div>`);
   setTimeout(()=>{const e=$('#diag');if(e)e.textContent=`Якщо все одно тихо, надішли цей рядок: ${ctx?ctx.state:'немає аудіо'}, ${ctx&&ctx.currentTime>t0?'іде':'стоїть'}, файлів ${Object.keys(buf).length} з ${SND.length}, режим ${navigator.audioSession?.type||'немає'}, фон ${hush?hush.paused?'стоїть':'іде':'немає'}.`},900)},
  lang(){save();NA.ask()},
- code(v){showCode(v)},
  give(v){sheet('Яку картку віддати?',`<div class="clues">${C.filter(c=>c.role==S.role&&has(c.id)&&c.act<=+v&&!Object.values(G().given).includes(c.id)).map(c=>`<button class="clue" style="background:var(--soft)" data-a="give1" data-k="${v}" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}</span></button>`).join('')}</div>`)},
  give1(v,k){ask(`Віддати ${did(v)}?`,`${card(v).t}. Напарник побачить її цілком, змінити вибір не можна.`,'Віддати й показати код','give2',k+'|'+v)},
  give2(v){const[a,id]=v.split('|');G().given[a]=id;play('found');buzz(40);render();showCode(id)},
- enter(){sheet('Код напарника',`<form id="cf"><label for="code">Чотири цифри з його екрана</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" id="err" role="alert"></p><button class="go">Отримати картку</button></form>`);$('#code').focus()},
  hints(){const g=G();sheet('Підказки',`<p>Відкривайте по одній і тільки разом.</p><div class="stack">${HINTS.map(([a,t,x],i)=>a>g.act?'':g.hints.includes(i)?`<div><b>${t}</b><p>${x}</p></div>`:i&&HINTS[i-1][0]==a&&!g.hints.includes(i-1)?'':`<button class="alt" data-a="hint" data-v="${i}">${t}</button>`).join('')}</div>`)},
  hint(v){G().hints.push(+v);A.hints()},
  sus(v,k){const s=G().sus;s[k]=s[k]==v?null:v;render()},
@@ -973,10 +972,11 @@ const act=e=>{if(e.target==dlg)return dlg.close();const b=e.target.closest('[dat
  if(!dlg.open&&at.v&&at.a!='spot')app.querySelector(`[data-a="${at.a}"][data-v="${at.v}"]${at.k?`[data-k="${at.k}"]`:''}`)?.focus({preventScroll:true})};
 document.addEventListener('click',e=>{wake();if(live?.isConnected&&live.paused&&live.src)live.play().catch(()=>{});IOS?setTimeout(act,0,e):act(e)}); 
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[a,b]=f.split('.'),g=G();b?g[a][b]=e.target.value:g[a]=e.target.value;save()});
-document.addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim(),c=C.find(c=>c.code==v),g=G(),err=t=>{$('#err').textContent=t;play('miss');buzz([40,60,40]);shake($('#cf'))};
+document.addEventListener('input',e=>{if(e.target.id=='code'){e.target.value=e.target.value.replace(/\D/g,'');if(e.target.value.length==4)e.target.form.requestSubmit?.()}});
+document.addEventListener('submit',e=>{e.preventDefault();const F=e.target,v=F.querySelector('input').value.trim(),c=C.find(c=>c.code==v),g=G(),err=t=>{F.querySelector('.err').textContent=t;F.querySelector('input').select();play('miss');buzz([40,60,40]);shake(F)};
  if(!c)return err('Такого коду немає. Перевір цифри.');
- if(c.role==S.role)return err('Це код твоєї картки. Потрібен код напарника.');
- if(c.act>g.act)return err(`Ця картка з акту ${c.act}. Спочатку відкрийте його разом.`);
+ if(c.role==S.role)return err('Це твій код, його вводить напарник у себе. Тобі потрібні цифри з його екрана.');
+ if(c.act>g.act)return err(`Ця картка з акту ${c.act}. Спочатку відкрийте цей акт разом.`);
  if(g.got.includes(c.id))return err('Ця картка в тебе вже є.');
  g.got.push(c.id);save();render();play('found');buzz([30,50,60]);show(c.id,1)});
 dlg.addEventListener('close',()=>{timers.forEach(clearTimeout);timers=[];dlg.innerHTML=''});
@@ -1194,6 +1194,13 @@ const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>bl
 
 
 const head=a=>`<div class="top"><h2>Act ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Act ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
+
+const codeForm=()=>`<form class="cf"><label for="code">Code from your partner’s phone</label><div><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><button class="go">Enter</button></div><p class="err" role="alert"></p></form>`;
+const swapBox=(a,n)=>{const g=G(),y=g.given[a],k=g.got[a-1],L=P().n.toLowerCase();
+ return `<div class="box stack" id="swap"><h3>Swap cards</h3><p>Each of you gives the other one card. There is nothing to send: you just read a code out loud to each other.</p>
+ <div class="step ${y?'ok':''}"><b>1</b><div><h4>Give yours</h4>${y?`<p>Read this code out loud so your partner can enter it on their phone:</p><div class="code">${card(y).code}</div><p class="small">${did(y)}. ${card(y).t}</p>`:n?`<p>First find all the clues. Left: ${n}.</p>`:`<p>Choose which clue to show your partner. You can’t change it later.</p><button class="go" data-a="give" data-v="${a}">Choose a card</button>`}</div></div>
+ <div class="step ${k?'ok':''}"><b>2</b><div><h4>Get your partner’s card</h4>${k?`<p>Received: ${did(k)}. ${card(k).t}</p>`:`<p>Your partner (${L}) will read you their code. Enter it here:</p>${codeForm()}`}</div></div>
+ ${g.act==a?y&&k&&!n?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:`<button class="txt" data-a="next" data-v="${a+1}">My partner isn’t here</button>`:''}</div>`};
 const V={
  start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="The taverna courtyard at night, leftovers of dinner on the table, one chair knocked over">${snd()}<div class="in stack"><h1>The Last Dinner at Limoni</h1><p>${INTRO}</p>
  <p><b>A game for two, about an hour and a half.</b></p><h3 class="pickh">Choose your role</h3><p class="under">Your partner takes the other one on their own phone.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Continue the game':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Test the sound</button><br><button class="txt" data-a="lang">Language: English</button></div></div>`,
@@ -1206,7 +1213,7 @@ const V={
  <button class="txt" data-a="test">Test the sound</button><br><button class="txt" data-a="lang">Language: English</button><br><button class="txt" data-a="exit">Back to role selection</button></div>`},
  map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
  return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'All found':`Clues: ${f} of ${my.length}`}</i></span></button>`}).join('')}</div>
- ${n?`<p class="left">Explore all the places. Clues left: ${n}.</p>`:`<p class="left">You have all the clues of this act.</p>${a<3&&a==g.act?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">View clues</button>`}</div>`},
+ ${n?`<p class="left">Explore all the places. Clues left: ${n}.</p>`:`<p class="left">You have all the clues of this act.</p>${a<3&&a==g.act?g.solo||g.given[a]&&gotIn(a)?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:`<button class="go" data-a="swap">Go to the card swap</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">View clues</button>`}</div>`},
  scene:()=>{const g=G(),p=PLACES[place],mineAt=s=>s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),all=p.s.flatMap(mineAt);
  return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Back to places">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} of ${all.length}</span></div>${snd()}</div>
  <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v3/${place}-s.jpg)"><img src="img/v3/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Examine: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
@@ -1217,11 +1224,8 @@ const V={
  return head(a)+`<div class="stack"><div class="clues">${mine(a).filter(c=>has(c.id)).map(c=>item(c,1)).join('')}</div>
  ${n?`<p>Clues not found yet: ${n}.</p><button class="go" data-a="go" data-v="map">Explore the places</button>`:''}
  ${ACTS[a][1][S.role]?`<p><b>Discuss:</b> ${ACTS[a][1][S.role]}</p>`:''}
- ${g.solo?(a<3?(g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:''):`<p>You’re playing without a partner, so you already have all their cards.</p><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Name the killer</button>`):a<3?`<div class="box stack"><h3>Card exchange</h3>
-  ${given?`<p>You are giving away card ${did(given)}.</p><button class="alt" data-a="code" data-v="${given}">Show its code</button>`:n?'<p>First find all the clues of this act, then you’ll choose one for your partner.</p>':`<p>Choose one of your cards for your partner. You can’t change it later.</p><button class="alt" data-a="give" data-v="${a}">Choose a card</button>`}
-  ${gotIn(a)?`<p>You have received your partner’s card.</p>`:`<button class="alt" data-a="enter">Enter your partner’s code</button>`}
-  ${g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:''}</div>`
- :`<div class="box stack"><h3>Requests by number</h3><p>Ask your partner for any card from ${P().l}1 to ${P().l}${C.filter(c=>c.role!=S.role).length}. They can ask you for any of yours too: open it and show the code.</p><button class="alt" data-a="enter">Enter your partner’s code</button><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>We’re ready to name the killer</button></div>`}
+ ${g.solo?(a<3?(g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:''):`<p>You’re playing without a partner, so you already have all their cards.</p><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Name the killer</button>`):a<3?swapBox(a,n):`<div class="box stack" id="swap"><h3>Ask for your partner’s card</h3><p>Tell them a number, any from ${P().l}1 to ${P().l}${C.filter(c=>c.role!=S.role).length}. They read you the code, and they can’t refuse.</p>${codeForm()}
+  <h3>Asked for yours?</h3><p>Open it in the list above and read out the code at the bottom of the card.</p></div><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>We’re ready to name the killer</button>`}
  ${got.length?`<h3 style="margin-top:26px">From your partner</h3><div class="clues">${got.map(c=>item(c,0)).join('')}</div>`:''}
  <button class="txt" data-a="hints">We’re stuck, we need a hint</button></div>`},
  people:()=>{const g=G();return `<div class="top"><h2>Suspects</h2></div><div class="stack"><p>Only you can see these notes.</p>${Object.entries(PEOPLE).map(([k,p])=>`<div class="box per">${face(p)}<div><h3>${p.n}</h3>${p.r}</div><div class="seg">${[['sus','Suspect'],['ok','Clear'],['lie','Lying']].map(([v,t])=>`<button data-a="sus" data-k="${k}" data-v="${v}" aria-pressed="${g.sus[k]==v}">${k=='maria'||k=='sofia'||k=='eleni'?t.replace('Clear','Clear'):t}</button>`).join('')}</div><textarea id="n-${k}" data-f="note.${k}" rows="2" aria-label="Note: ${p.n}" placeholder="Note"></textarea></div>`).join('')}
@@ -1280,8 +1284,8 @@ setInterval(()=>S.role&&clock(),2e4);
 const sheet=(t,h)=>{dlg.innerHTML=`<div class="d"><div class="dh"><h2>${t}</h2><button class="x" data-a="close" aria-label="Close">×</button></div>${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;haptics(dlg)};
 const ask=(t,p,yes,a,v='')=>sheet(t,`<div class="stack"><p>${p}</p><button class="go" data-a="${a}" data-v="${v}">${yes}</button><button class="alt" data-a="close">Cancel</button></div>`);
 const show=(id,first)=>{const c=card(id),own=c.role==S.role,g=G();
- sheet(`${did(id)}. ${c.t}`,body(c,first)+(own&&(g.act==3||g.given[c.act]==id)?`<button class="alt" style="margin-top:18px" data-a="code" data-v="${id}">Show the code to your partner</button>`:''));wire(c,first)};
-const showCode=id=>sheet(`${did(id)}. ${card(id).t}`,`<div class="stack"><p>Read the code out to your partner or show them this screen.</p><div class="code">${card(id).code}</div></div>`);
+ sheet(`${did(id)}. ${c.t}`,body(c,first)+(own&&(g.act==3||g.given[c.act]==id)?`<div class="mine"><span>Code for your partner</span><div class="code">${c.code}</div><p class="small">Read it out loud. Your partner enters these digits on their phone, in the “Clues” tab.</p></div>`:''));wire(c,first)};
+const showCode=id=>sheet('Read the code out loud',`<div class="stack"><div class="code">${card(id).code}</div><p>Your partner enters these digits on their phone: “Clues” tab, “Code from your partner’s phone” field. That opens your card ${did(id)}.</p><button class="go" data-a="swap">Done, now their code</button></div>`);
 
 function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a+1]||g.at.end)+' min':'-';
  return ['The Last Dinner at Limoni, game report','Role on this phone: '+R().n,...[1,2,3].map(a=>`Act ${a}: ${d(a)}`),'Total: '+mins(g.at[1],g.at.end)+' min','Accused: '+PEOPLE[f.who].n,'Motive: '+(f.why||'-'),'Clues: '+(f.proof.map(did).join(', ')||'-'),'Time: '+(f.how||'-'),'Hints on this phone: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'none opened'),'First thought of the clock change, minute: '+(m.tz||'-'),'Impressions: '+(m.fb||'-')].join('\n')}
@@ -1291,16 +1295,11 @@ const HOW=()=>{const f=n=>`img/v3/${n}.jpg`,p=NA.pic;return[
  {pic:p.phones(f('stavros'),f('dana'),ROLES.d.n,ROLES.s.n),t:'Play as a pair',p:'Each of you opens the game on your own phone and takes a role. You have different clues. No partner? The game will open their cards for you.'},
  {pic:p.photo(f('lab'),[[17,62],[50,60],[83,60]]),t:'Look for clues',p:'Open places and tap anything suspicious. Every find becomes a card. Can’t see where to look? Tap “Highlight”.'},
  {pic:p.talk(f('stavros'),f('dana'),'The neighbour heard something at night','And I’ve got a strange receipt here'),t:'Talk it through',p:'Tell each other what you’ve found. Each of you has a secret, so you may lie, but only out loud. The cards are always genuine.'},
- {pic:p.code(f('stavros'),f('dana'),'5823'),t:'Swap cards',p:'At the end of an act, choose one card and read out its code. Your partner types it in and sees the card. Then the next act opens. There are three in all.'}]};
+ {pic:p.code(f('stavros'),f('dana'),'5823'),t:'Swap cards',p:'At the end of an act, each of you gives one card. You read out its code, your partner types those digits and sees the card. Then the other way round. After that you open the next act.'}]};
 
 function tips(){const g=S.role&&G();if(!g||!g.act||g.fin.done||document.querySelector('#na-rules,#na-gate'))return;const a=Math.min(tab,g.act);
  if(view=='map'&&g.act==1)NA.tip('map','.place:not(.done)','Choose any place and look around.');
- if(view=='scene')NA.tip('scene','[data-a=light]','Tap objects and people in the picture. Can’t see the clue? Tap here.');
- if(view=='clues'&&!g.solo){
-  if(a==3)NA.tip('ask','[data-a=enter]','Tell your partner the number of the card you want to see. They’ll read out its code, enter it here.');
-  else if(!left(a)&&a==g.act){if(!g.given[a])NA.tip('swap','[data-a=give]','First talk about the clues out loud. Then choose a card and read its code to your partner.');
-   else if(!gotIn(a))NA.tip('code','[data-a=enter]','Now enter the code your partner reads out.');
-   else NA.tip('next','.go[data-a=next]','The swap is done. Open the next act at the same time.')}}}
+ if(view=='scene')NA.tip('scene','[data-a=light]','Tap objects and people in the picture. Can’t see the clue? Tap here.');}
 
 const A={
  help(){play('paper');NA.rules(HOW(),{done:tips})},
@@ -1314,8 +1313,9 @@ const A={
  next(v){const g=G(),a=g.act,n=left(a),y=!!g.given[a],k=gotIn(a);v=+v;if(v>a+1)return sheet(`Act ${v}`,`<p>First open Act ${a+1}.</p>`);
   if(!n&&(g.solo||y&&k))return A.open(v);
   sheet(`How to open Act ${v}`,`<div class="stack"><ul class="todo3"><li class="${n?'':'y'}">${n?`Find all the clues. Left: ${n}.`:'All clues found.'}</li>${g.solo?'':`<li class="${y?'y':''}">${y?`Card ${did(g.given[a])} given away.`:'Give your partner one of your cards.'}</li><li class="${k?'y':''}">${k?'You have received your partner’s card.':'Enter the code of the card your partner gives you.'}</li>`}</ul>
-  ${n?`<button class="go" data-a="find">Look for clues</button>`:y?`<button class="go" data-a="enter">Enter your partner’s code</button>`:`<button class="go" data-a="give" data-v="${a}">Choose a card</button>`}
+  ${n?`<button class="go" data-a="find">Look for clues</button>`:`<button class="go" data-a="swap">Go to the card swap</button>`}
   <p>${g.solo?'Or open the act now, the remaining clues will be added automatically.':'No partner around? Open the act now: missing clues and your partner’s cards will be added automatically.'}</p><button class="alt" data-a="alone" data-v="${v}">${g.solo?'Open now':'Open without a partner'}</button></div>`)},
+ swap(){if(dlg.open)dlg.close();tab=G().act;view='clues';render(1);(G().given[tab]&&$('#swap .step:not(.ok)')||$('#swap'))?.scrollIntoView()},
  find(){dlg.close();tab=G().act;view='map';render(1)},
  alone(v){const g=G();g.solo=true;for(const c of mine(g.act))if(!has(c.id))g.found.push(c.id);dlg.close();A.open(v)},
  open(v){const g=G();v=+v;if(v!=g.act+1)return;g.act=v;g.at[v]=Date.now();tab=v;if(g.solo)for(const c of C)if(c.role!=S.role&&(c.act<v||v==3)&&!g.got.includes(c.id))g.got.push(c.id);view='map';render(1);intro(v)},
@@ -1335,11 +1335,9 @@ const A={
  test(){if(S.mute)A.mute();const t0=ctx?.currentTime;play('win');sheet('Sound test',`<div class="stack"><p>A melody should be playing now.</p><p><b>Silent?</b> Turn up the volume with the side button while the melody is playing, and check that silent mode is off.</p><button class="go" data-a="test">Play again</button><p class="small" id="diag"></p></div>`);
   setTimeout(()=>{const e=$('#diag');if(e)e.textContent=`If it’s still silent, send us this line: ${ctx?ctx.state:'no audio'}, ${ctx&&ctx.currentTime>t0?'running':'stopped'}, files ${Object.keys(buf).length} of ${SND.length}, mode ${navigator.audioSession?.type||'none'}, background ${hush?hush.paused?'stopped':'running':'none'}.`},900)},
  lang(){save();NA.ask()},
- code(v){showCode(v)},
  give(v){sheet('Which card will you give?',`<div class="clues">${C.filter(c=>c.role==S.role&&has(c.id)&&c.act<=+v&&!Object.values(G().given).includes(c.id)).map(c=>`<button class="clue" style="background:var(--soft)" data-a="give1" data-k="${v}" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}</span></button>`).join('')}</div>`)},
  give1(v,k){ask(`Give away ${did(v)}?`,`${card(v).t}. Your partner will see the whole card, and you can’t change your choice.`,'Give and show the code','give2',k+'|'+v)},
  give2(v){const[a,id]=v.split('|');G().given[a]=id;play('found');buzz(40);render();showCode(id)},
- enter(){sheet('Partner’s code',`<form id="cf"><label for="code">Four digits from their screen</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" id="err" role="alert"></p><button class="go">Get the card</button></form>`);$('#code').focus()},
  hints(){const g=G();sheet('Hints',`<p>Open them one at a time, and only together.</p><div class="stack">${HINTS.map(([a,t,x],i)=>a>g.act?'':g.hints.includes(i)?`<div><b>${t}</b><p>${x}</p></div>`:i&&HINTS[i-1][0]==a&&!g.hints.includes(i-1)?'':`<button class="alt" data-a="hint" data-v="${i}">${t}</button>`).join('')}</div>`)},
  hint(v){G().hints.push(+v);A.hints()},
  sus(v,k){const s=G().sus;s[k]=s[k]==v?null:v;render()},
@@ -1358,9 +1356,10 @@ const act=e=>{if(e.target==dlg)return dlg.close();const b=e.target.closest('[dat
  if(!dlg.open&&at.v&&at.a!='spot')app.querySelector(`[data-a="${at.a}"][data-v="${at.v}"]${at.k?`[data-k="${at.k}"]`:''}`)?.focus({preventScroll:true})};
 document.addEventListener('click',e=>{wake();if(live?.isConnected&&live.paused&&live.src)live.play().catch(()=>{});IOS?setTimeout(act,0,e):act(e)}); 
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[a,b]=f.split('.'),g=G();b?g[a][b]=e.target.value:g[a]=e.target.value;save()});
-document.addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim(),c=C.find(c=>c.code==v),g=G(),err=t=>{$('#err').textContent=t;play('miss');buzz([40,60,40]);shake($('#cf'))};
+document.addEventListener('input',e=>{if(e.target.id=='code'){e.target.value=e.target.value.replace(/\D/g,'');if(e.target.value.length==4)e.target.form.requestSubmit?.()}});
+document.addEventListener('submit',e=>{e.preventDefault();const F=e.target,v=F.querySelector('input').value.trim(),c=C.find(c=>c.code==v),g=G(),err=t=>{F.querySelector('.err').textContent=t;F.querySelector('input').select();play('miss');buzz([40,60,40]);shake(F)};
  if(!c)return err('No such code. Check the digits.');
- if(c.role==S.role)return err('That’s the code of your own card. You need your partner’s code.');
+ if(c.role==S.role)return err('That’s your own code, your partner enters it on their phone. You need the digits from their screen.');
  if(c.act>g.act)return err(`This card is from Act ${c.act}. Open that act together first.`);
  if(g.got.includes(c.id))return err('You already have this card.');
  g.got.push(c.id);save();render();play('found');buzz([30,50,60]);show(c.id,1)});
