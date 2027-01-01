@@ -108,6 +108,7 @@ nav button{max-width:150px}
 /* места */
 .places{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .place{padding:0;background:var(--card);border-radius:18px;overflow:hidden;display:block;width:100%}
+.place{position:relative}.place video{position:absolute;left:0;top:0;width:100%;aspect-ratio:4/3;object-fit:cover;opacity:0;transition:opacity .5s;pointer-events:none}.place video.on{opacity:1}
 .place img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .place span{display:block;padding:10px 12px 12px;font-weight:700;line-height:1.25}.place i{display:block;font-style:normal;font-weight:400;font-size:15px;color:var(--mute)}
 .stack .left{margin:16px 0!important}.place.done i{color:var(--ink)}
@@ -371,7 +372,7 @@ function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;cons
 const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
 
 
-const vids={},vurl=n=>vids[n]??=fetch(`video/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/${n}.mp4`);
+const vids={},vurl=n=>vids[n]??=fetch(`video/v4/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v4/${n}.mp4`);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
  return[o,()=>{app.inert=false;o.remove()}]}
@@ -519,7 +520,15 @@ function liven(){
  if(live?.dataset.k!=k){live?.pause();const v=live=document.createElement('video');v.dataset.k=k;v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
  pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
+
+const thumbs={},eye=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:i})=>{i&&v.isConnected?v.play().catch(()=>{}):v.pause()}));
+function tiles(){
+ if(still)return;
+ app.querySelectorAll('.place').forEach(b=>{const k=b.dataset.v;let v=thumbs[k];
+  if(!v){v=thumbs[k]=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k+'-s').then(u=>{v.src=u;if(v.isConnected)v.play().catch(()=>{})});eye.observe(v)}
+  b.querySelector('img').after(v);if(v.src)v.play().catch(()=>{})})
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)app.querySelectorAll('.place video').forEach(v=>v.play().catch(()=>{}));if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
 
 function render(top){
  NA.tipOff();
@@ -535,7 +544,7 @@ function render(top){
  }
  haptics(app);amb(g&&view=='scene'?PLACES[place].amb:null);
  app.scrollTop=top?0:y;
- liven();
+ liven();tiles();
  const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('Картинку можно двигать пальцем.')}
  setTimeout(tips,300)
 }
@@ -785,7 +794,7 @@ function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;cons
 const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
 
 
-const vids={},vurl=n=>vids[n]??=fetch(`video/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/${n}.mp4`);
+const vids={},vurl=n=>vids[n]??=fetch(`video/v4/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v4/${n}.mp4`);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
  return[o,()=>{app.inert=false;o.remove()}]}
@@ -933,7 +942,15 @@ function liven(){
  if(live?.dataset.k!=k){live?.pause();const v=live=document.createElement('video');v.dataset.k=k;v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
  pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
+
+const thumbs={},eye=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:i})=>{i&&v.isConnected?v.play().catch(()=>{}):v.pause()}));
+function tiles(){
+ if(still)return;
+ app.querySelectorAll('.place').forEach(b=>{const k=b.dataset.v;let v=thumbs[k];
+  if(!v){v=thumbs[k]=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k+'-s').then(u=>{v.src=u;if(v.isConnected)v.play().catch(()=>{})});eye.observe(v)}
+  b.querySelector('img').after(v);if(v.src)v.play().catch(()=>{})})
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)app.querySelectorAll('.place video').forEach(v=>v.play().catch(()=>{}));if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
 
 function render(top){
  NA.tipOff();
@@ -949,7 +966,7 @@ function render(top){
  }
  haptics(app);amb(g&&view=='scene'?PLACES[place].amb:null);
  app.scrollTop=top?0:y;
- liven();
+ liven();tiles();
  const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('Картинку можна рухати пальцем.')}
  setTimeout(tips,300)
 }
@@ -1199,7 +1216,7 @@ function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;cons
 const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
 
 
-const vids={},vurl=n=>vids[n]??=fetch(`video/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/${n}.mp4`);
+const vids={},vurl=n=>vids[n]??=fetch(`video/v4/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v4/${n}.mp4`);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
  return[o,()=>{app.inert=false;o.remove()}]}
@@ -1347,7 +1364,15 @@ function liven(){
  if(live?.dataset.k!=k){live?.pause();const v=live=document.createElement('video');v.dataset.k=k;v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
  pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
+
+const thumbs={},eye=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:i})=>{i&&v.isConnected?v.play().catch(()=>{}):v.pause()}));
+function tiles(){
+ if(still)return;
+ app.querySelectorAll('.place').forEach(b=>{const k=b.dataset.v;let v=thumbs[k];
+  if(!v){v=thumbs[k]=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k+'-s').then(u=>{v.src=u;if(v.isConnected)v.play().catch(()=>{})});eye.observe(v)}
+  b.querySelector('img').after(v);if(v.src)v.play().catch(()=>{})})
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)app.querySelectorAll('.place video').forEach(v=>v.play().catch(()=>{}));if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
 
 function render(top){
  NA.tipOff();
@@ -1363,7 +1388,7 @@ function render(top){
  }
  haptics(app);amb(g&&view=='scene'?PLACES[place].amb:null);
  app.scrollTop=top?0:y;
- liven();
+ liven();tiles();
  const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('You can drag the picture with your finger.')}
  setTimeout(tips,300)
 }
