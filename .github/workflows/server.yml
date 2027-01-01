@@ -1,0 +1,21 @@
+# Раз в день проверяет сервер комнат. Бесплатный проект Supabase без запросов засыпает, этот запрос держит его включённым.
+name: server
+on:
+  schedule: [{cron: '23 5 * * *'}]
+  workflow_dispatch:
+  push: {paths: ['.github/workflows/server.yml']}
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          A=https://bjglwvsyzivvcsrlbtrp.supabase.co/rest/v1/rpc; K=sb_publishable_Y8Hlx01CwtawK1IjCVPmJQ_UVL82EwO
+          call(){ curl -sS --fail-with-body --retry 5 --retry-all-errors --retry-delay 10 -H "apikey: $K" -H 'Content-Type: application/json' -H 'Origin: https://noalibigames.com' -d "$2" "$A/$1"; }
+          curl -sS -i -X OPTIONS -H 'Origin: https://noalibigames.com' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: apikey,content-type' "$A/na_peek" | grep -i 'access-control-allow'
+          R=$(call na_create '{"p_game":"limoni","p_n":2,"p_role":"d"}'); ROOM=$(jq -er .room <<<"$R"); T1=$(jq -er .token <<<"$R")
+          T2=$(call na_join "{\"p_room\":\"$ROOM\",\"p_role\":\"s\"}" | jq -er .token)
+          call na_sync "{\"p_token\":\"$T1\",\"p_after\":0,\"p_out\":[{\"k\":\"give1\",\"kind\":\"give\",\"d\":{\"a\":1,\"ids\":[\"Д1\"]}}],\"p_st\":{\"act\":1,\"found\":[\"Д1\"]}}" >/dev/null
+          call na_sync "{\"p_token\":\"$T2\",\"p_after\":0,\"p_out\":[],\"p_st\":null}" | jq -e '.ev[0].d.ids[0]=="Д1"'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $K" -H 'Accept-Profile: na' "${A%/rpc}/rooms"); echo "таблицы напрямую: $code"; test "$code" -ge 400
