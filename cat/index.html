@@ -169,6 +169,20 @@ nav button{max-width:150px}
 .tip{font-size:15px;color:var(--mute);margin-bottom:8px}
 [data-hap]{position:absolute;inset:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}[data-hap] input{position:absolute;width:1px;height:1px;margin:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#na-gate{position:fixed;inset:0;z-index:99;display:flex;align-items:flex-end;justify-content:center;overflow:auto;background:#2e0822;isolation:isolate;color:#fff6d6;font:18px/1.45 Onest,system-ui,sans-serif}
+#na-gate::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#2e082233,#2e0822f2 64%),var(--na-bg) 50% 30%/cover}
+#na-gate>div{width:100%;max-width:440px;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+#na-gate .na-b{display:block;font:400 clamp(52px,16vw,72px)/1 "Yeseva One",Georgia,serif;color:#ffd93b;margin-bottom:26px}
+#na-gate p{margin:0 0 18px}
+#na-gate button{display:block;text-align:center;width:100%;min-height:54px;margin:0;padding:12px 16px;border:0;border-radius:14px;font:inherit;color:inherit;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#na-gate .na-l{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
+#na-gate .na-l button{padding:12px 2px;font-size:clamp(14px,4.1vw,16px);background:#5a1740cc;box-shadow:inset 0 0 0 1.5px #fff6d64d}
+#na-gate .na-l button[aria-pressed=true]{background:#fff6d6;color:#3a0d2b;font-weight:700}
+#na-gate .na-y{background:#ffd93b;color:#3a0d2b;font-weight:700}
+#na-gate .na-n{margin-top:6px;text-decoration:underline;text-underline-offset:3px}
+#na-gate button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(min-width:860px){#na-gate{align-items:center}}
+
 /* девичник */
 .ttl0{display:flex;gap:16px;align-items:center}.ttl0 img{width:96px;height:96px;border-radius:50%;flex:none}.ttl0 h1{font-size:clamp(32px,8.6vw,50px)}
 .num5{display:flex;gap:8px}.num5 button{flex:1;text-align:center;font-weight:700;font-size:22px;background:var(--card);padding:8px 0}.num5 [aria-pressed=true]{background:var(--blue);color:var(--onblue)}
@@ -185,23 +199,14 @@ nav button{max-width:150px}
 .slip.back{color:#a8124f}.pic{object-fit:cover}
 
 .scr img{display:block;width:100%}.pic.fin{width:100%;border-radius:14px;margin-bottom:14px}.act .in p{margin:0 0 14px}.act video.bg{object-fit:cover}
-.scr img{aspect-ratio:3/2;object-fit:cover}.hero .art,img.art{object-position:50% 42%}
-.cover .art{object-position:50% 38%}
+.scr img{aspect-ratio:3/2;object-fit:cover}
 
-#na-gate{position:fixed;inset:0;z-index:99;display:flex;align-items:flex-end;justify-content:center;overflow:auto;background:#2e0822;isolation:isolate;color:#fff6d6;font:18px/1.45 Onest,system-ui,sans-serif}
-#na-gate::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#2e082233,#2e0822f2 64%),var(--na-bg) 50% 30%/cover}
-#na-gate>div{width:100%;max-width:440px;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px))}
-#na-gate .na-b{display:block;font:400 clamp(52px,16vw,72px)/1 "Yeseva One",Georgia,serif;color:#ffd93b;margin-bottom:26px}
-#na-gate p{margin:0 0 18px}
-#na-gate button{display:block;text-align:center;width:100%;min-height:54px;margin:0;padding:12px 16px;border:0;border-radius:14px;font:inherit;color:inherit;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#na-gate .na-l{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
-#na-gate .na-l button{padding:12px 2px;font-size:clamp(14px,4.1vw,16px);background:#5a1740cc;box-shadow:inset 0 0 0 1.5px #fff6d64d}
-#na-gate .na-l button[aria-pressed=true]{background:#fff6d6;color:#3a0d2b;font-weight:700}
-#na-gate .na-y{background:#ffd93b;color:#3a0d2b;font-weight:700}
-#na-gate .na-n{margin-top:6px;text-decoration:underline;text-underline-offset:3px}
-#na-gate button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media(min-width:860px){#na-gate{align-items:center}}
-</style></head><body style="--na-bg:url(img/v1/cover.jpg)">
+/* обложка 4:3 целиком, без обрезки фигур */
+.cover .art{position:relative;height:auto;aspect-ratio:4/3;overflow:hidden}.cover .art>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cover .art>video{opacity:0;transition:opacity .6s}.cover .art>video.on{opacity:1}
+@media(min-width:860px){.cover{grid-template-columns:1.15fr 1fr}.cover .art{height:auto;align-self:start;position:sticky;top:max(24px,calc(50vh - 22vw));margin:24px 0 24px 32px;border-radius:20px}}
+#na-gate::before{background:linear-gradient(#2e082200 0,#2e082200 52vw,#2e0822 74vw),var(--na-bg) 50% 0/100% auto no-repeat,#2e0822}
+@media(min-width:860px){#na-gate{justify-content:flex-end;padding-right:5vw}#na-gate>div{max-width:400px}#na-gate::before{background:var(--na-bg) 4vw 50%/min(56vw,120vh) auto no-repeat,#2e0822}}
+</style></head><body style="--na-bg:url(img/v1/cover-wide.jpg)">
 <div id="app"></div><dialog id="dlg"></dialog>
 <script>
 // Общий вход No Alibi: язык и 18+. Вставляется сборкой во все страницы. Ключи общие для всех игр домена:
@@ -502,7 +507,7 @@ const rules=n=>[_('В игре четыре акта примерно по 25 м
 const ol=a=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 const pics=(k,f)=>`<img src="img/v1/${k}${f?'':'-s'}.jpg" alt="" draggable="false">`;
 const V={
- start:()=>`<div class="cover"><img class="art" src="img/v1/cover.jpg" alt="${_('Кот сидит на торте, шесть женщин смотрят на него')}">${snd()}<div class="in stack"><div class="ttl0"><img src="img/v1/graf.jpg" alt=""><h1>${_('Кот, кольца и чей-то муж')}</h1></div><p>${INTRO}</p>
+ start:()=>`<div class="cover"><div class="art"><img src="img/v1/cover-wide.jpg" alt="${_('Кот сидит на торте, шесть женщин смотрят на него')}"></div>${snd()}<div class="in stack"><div class="ttl0"><img src="img/v1/graf.jpg" alt=""><h1>${_('Кот, кольца и чей-то муж')}</h1></div><p>${INTRO}</p>
  <p><b>${_('Детективная комедия, около двух часов.')}</b> ${_('Каждая открывает игру на своём телефоне и берёт свою роль. Улики у всех разные.')}</p>
  <p class="small">${_('Выберите один язык на всю компанию: имена и номера карточек в переводах немного отличаются.')}</p><h3>${_('Сколько вас?')}</h3><div class="num5">${[2,3,4,5,6].map(n=>`<button data-a="count" data-v="${n}" aria-pressed="${S.n==n}">${n}</button>`).join('')}</div>
  <h3>${_('Кем ты будешь?')}</h3><div class="roles">${ORDER.slice(0,S.n).map(k=>{const r=ROLES[k],g=S.saves[k];return `<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${g?`${_('Продолжить, игра на {0}',g.n)}`:r.r}</span></button>`}).join('')}</div><button class="txt" data-a="test">${_('Проверить звук')}</button><br><button class="txt" data-a="lang">${_('Язык')}: ${NA.name(LANG)}</button></div></div>`,
@@ -552,7 +557,7 @@ const V={
  <button class="txt" data-a="reset">${_('Начать заново')}</button></div>`}};
 
 let live; // один и тот же <video> переживает перерисовку, картинка под ним равна первому кадру
-function liven(){const pic=app.querySelector('.pic3'),k=pic&&!still?place:null;if(!k){live?.pause();return}
+function liven(){const pic=app.querySelector('.pic3,.cover .art'),k=pic&&!still?pic.className=='art'?'cover-wide':place:null;if(!k){live?.pause();return}
  if(live?.dataset.k!=k){live?.pause();const e=live=document.createElement('video');e.dataset.k=k;e.muted=e.loop=e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('aria-hidden','true');e.onplaying=()=>e.classList.add('on');vurl(k).then(u=>{e.src=u;if(live==e)e.play().catch(()=>{})}).catch(()=>{})}
  pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
