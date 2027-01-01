@@ -71,6 +71,8 @@ const NA=(()=>{
 
 const L={uk:['Детективні ігри для компанії','Остання вечеря в «Лімоні»','Господаря таверни знайшли мертвим у замкненій коморі. Гра на двох, близько півтори години, з двох телефонів.','Грати'],
 en:['Detective games to play together','The Last Dinner at Limoni','The owner of a taverna was found dead in a locked pantry. A game for two, about an hour and a half, on two phones.','Play']};
+// GitHub Pages держит страницы в кэше 10 минут: заранее обновляем страницы игр, чтобы по кнопке не открылась старая
+document.querySelectorAll('a.play').forEach(a=>fetch(a.href,{cache:'reload'}).catch(()=>{}));
 NA.start(l=>{if(L[l]){document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L[l][e.dataset.t]);document.title='No Alibi. '+L[l][0]}
 const b=document.querySelector('.lg');b.textContent=NA.name(l);b.lang=l;b.onclick=()=>NA.ask();
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('video').forEach(v=>v.play().catch(()=>{}))});
