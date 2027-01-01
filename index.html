@@ -134,6 +134,11 @@ nav button{max-width:150px}
 .say{margin:0;border-radius:27px;min-height:54px;padding:8px 18px;display:grid;align-items:center;line-height:1.3;font-size:16px;pointer-events:none;animation:say 5s forwards}@keyframes say{0%{opacity:0}6%,85%{opacity:1}to{opacity:0}}
 .sfoot .row{flex:none;margin-left:auto}.sfoot button{padding:0 22px;text-align:center;font-weight:700;min-height:54px;border-radius:27px}.sfoot .go{background:linear-gradient(145deg,#ffe883e6,#ffd93bcc);color:#0f1d47;text-shadow:none}
 .shake{animation:shake .35s}@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+/* разбор времени в финале */
+.tl{position:relative;height:30px;border-radius:8px;background:var(--soft);margin-bottom:10px;overflow:hidden}.tl>b{position:absolute;inset:5px auto 5px 0;border-radius:6px;background:var(--blue);display:flex}.tl.bad>b{background:var(--red)}
+.tl .again{position:absolute;inset:0 auto 0 50%;width:16.667%;background:light-dark(#ffb800,#e08e00)}.tl em{position:absolute;inset:2px auto 2px;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #0f1d47}
+.tl.six>b u{flex:1;text-decoration:none;text-align:center;color:var(--onblue);font-size:14px;line-height:20px}.tl.six>b u+u{border-left:2px solid var(--soft)}
+.tl.ax{overflow:visible;height:26px;margin:0 0 4px;background:none}.tl.ax span{position:absolute;padding-left:3px;font-size:12.5px;font-variant-numeric:tabular-nums;line-height:26px}.tl.ax .again{border-radius:6px 6px 0 0}.tl.ax span:nth-of-type(3),.tl.ax span:nth-of-type(4){font-weight:700}.tl.ax span:nth-of-type(4){color:#0f1d47}
 /* заставка */
 .intro{position:fixed;inset:0;z-index:9;background:#0b1a40;color:#fff;display:grid;align-items:end;overflow:hidden}
 .intro .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -191,7 +196,7 @@ const ACTS={1:['Кто где был',{d:'у кого алиби на 3:40 ес�
 const C=[ // id, акт, код, заголовок, блоки
 ['Д1',1,'4172','Осмотр кладовки',[['p','Дверь заперта снаружи. Тело нашли в 8:05, когда жена привезла ключ. Окон нет.'],['p','Ключи есть у троих: у Андреаса, у Марии и у Никоса. Ключ Андреаса лежал у него в кармане. Был и четвёртый, у повара. Он уверяет, что сдал его летом, но расписки нет.'],['p','На полу осколки бутылки и блокнот Андреаса. Одна страница вырвана, причём аккуратно.']]],
 ['Д2',1,'6835','Показания Никоса, брата',[['q','nikos','После ужина я ушёл к себе на лодку, на марину. Был там с полуночи и до утра. Под утро вышел покурить у ворот, где-то в 3:35. Там камера, проверьте. Про продажу? Ну, неприятно. Но это его решение.']]],
-['Д3',1,'2916','Кадр с камеры у ворот марины',[['cam'],['p','Время на кадре: 25.10, 03:35:12. Часы камеры синхронизируются через интернет, в настройки никто не заходил.'],['p','На кадре Никос, лицо видно хорошо. Идёт быстро, куртка застёгнута до горла. Правая рука обмотана светлой тканью.']]],
+['Д3',1,'2916','Кадр с камеры у ворот марины',[['cam'],['p','Время на кадре: 25.10, 03:35:12. Часы камеры синхронизируются через интернет, в настройки никто не заходил.'],['p','На кадре Никос, лицо видно хорошо. Идёт быстро, куртка застёгнута. Правая рука обмотана светлой тканью.']]],
 ['Д4',1,'7348','Показания кирии Элени, соседки',[['q','eleni','Я после операции на колене, из дома не выхожу, сплю плохо. Слышу, в таверне грохот! Смотрю на стенные часы: 3:40. Потом тихо. Сделала себе чай, посидела минут двадцать. Взяла телефон, думаю, позвоню сыну. А на телефоне 3:05. Ну, думаю, всё, Элени, совсем старая стала.'],['p','Пометка патрульного: свидетельница путается во времени.']]],
 ['Д5',1,'5061','Показания Виктора Лейна, покупателя',[['q','viktor','После ужина я вернулся в отель. В одиннадцать уже спал. Ночью никуда не выходил. Мне эта смерть совсем не нужна, у меня сделка в понедельник.']]],
 ['Д6',2,'8427','Электронный замок отеля',[['p','Номер Виктора Лейна.'],['log',[['Дверь открыли картой','02:48'],['Следующий раз','08:10']]],['p','Замок записывает только вход по карте. Когда дверь открывают изнутри, записи нет.'],['p','После вопроса о замке Виктор поправился:'],['q','viktor','Хорошо, я заходил в таверну в 2:15. Хотел сбить цену. Он отказал, в половине третьего я ушёл. Он был жив.']]],
@@ -238,7 +243,7 @@ const HINTS=[[1,'Акт 1, застряли','Сравните время на �
 [2,'Акт 2, застряли','Кладовку заперли снаружи, а ключ Андреаса остался внутри. У кого ещё могли быть ключи и у кого из них надёжное алиби?'],
 [2,'Акт 2, подсказка 2','Посмотрите в лупу на руки на фото с ужина (С8). Потом сравните их с кадром с камеры на марине (Д3).'],
 [3,'Акт 3, подсказка 1','Кирия Элени ничего не путает. Поверьте каждому её слову.'],
-[3,'Акт 3, подсказка 2','За сколько часов заплатили Костасу (Д7)? Сколько говорили София и её подруга (С12)? Сравните с временем начала и конца.'],
+[3,'Акт 3, подсказка 2','Это не ошибки в карточках. Костас работал с 1:00 до 6:00, а заплатили ему за шесть часов (Д7). София звонила с 3:36 до 3:46, а проговорили они больше часа (С12). Оба раза потерялось одно и то же. Что именно?'],
 [3,'Акт 3, подсказка 3, почти ответ','Посмотрите на дату в чеке и на кадре с камеры. Это последние выходные октября. Какие часы меняют время сами, а какие нет?']];
 const END={killer:'nikos',proof:['Д1','Д3','Д8','Д9','Д10','Д11','С8','С10','С11','С13'],
  text:[['Убийца Никос.','Он заложил свою половину таверны и подделал подпись брата. В понедельник нотариус проверил бы документы, и всё бы вскрылось.'],
@@ -247,13 +252,20 @@ const END={killer:'nikos',proof:['Д1','Д3','Д8','Д9','Д10','Д11','С8','С
  ['Время.','В ту ночь в 4:00 часы перевели на 3:00, поэтому время с 3:00 до 4:00 было дважды. Механические часы Андреаса остановились в первые 3:40. Камера сама перешла на зимнее время и сняла Никоса во вторые 3:35, через 55 минут после убийства. Его не было на марине не 33 минуты, а 1 час 33 минуты.']],
  before:['2:15–2:30, Виктор торгуется с Андреасом и уходит.','2:50–3:10, София ссорится с отцом.','3:02, Никос выходит с марины.','3:14, София уезжает на такси, Никос подходит к таверне.','3:40, ссора в кладовке, Андреас падает, часы останавливаются. Никос порезал ладонь бутылкой.','До 4:00 Никос убирает следы.'],
  after:['3:05, Элени смотрит в телефон, в таверне ещё горит свет.','Около 3:20 Никос запирает кладовку и уходит.','3:35, камера снимает его у ворот марины.','7:10, он звонит детективу.','8:05, находят тело.']};
+// Наглядный разбор времени для финала. Положение на шкале: сколько часов прошло с 1:00 на самом деле, всего шесть
+const TWICE=(()=>{const x=v=>(v/6*100).toFixed(2)+'%',bar=(a,b,c='',h='')=>`<div class="tl ${c}" aria-hidden="true"><i class="again"></i><b style="left:${x(a)};width:${x(b-a)}">${h}</b>`;
+ return `<div class="box stack twice"><h3>Почему не сходились часы</h3><p>В ту ночь после 3:59 снова наступило 3:00. Один час прошёл дважды, он отмечен жёлтым. На часах его не видно, поэтому в карточках будто бы ошибки.</p>
+ <div class="tl ax" aria-hidden="true"><i class="again"></i>${['1:00','2:00','3:00','3:00','4:00','5:00'].map((h,i)=>`<span style="left:${x(i)}">${h}</span>`).join('')}</div>
+ <div>${bar(0,6,'six',[1,2,3,4,5,6].map(n=>`<u>${n}</u>`).join(''))}</div><p><b>Костасу заплатили за 6 часов, а не за 5.</b> По табелю он работал с 1:00 до 6:00, но час с 3:00 до 4:00 отработал два раза. Программа посчитала верно: 6 × 12 € = 72 €.</p></div>
+ <div>${bar(2.6,3.767)}</div><p><b>София говорила 1 час 10 минут, а не 10 минут.</b> Она позвонила в первые 3:36, а закончила во вторые 3:46. Поэтому подруга и помнит, что они проговорили больше часа.</p></div>
+ <div>${bar(2.033,3.583,'bad')}<em style="left:${x(2.667)}"></em></div><p><b>Никоса не было 1 час 33 минуты, а не 33 минуты.</b> Он вышел с марины в 3:02, а вернулся во вторые 3:35. Белая метка показывает первые 3:40, когда остановились часы Андреаса. Никос ещё был в таверне.</p></div></div>`})();
 const INTRO='Лимассол, старый город. Вечером Андреас Христу, 61 год, собрал близких в своей таверне «Лимони» и объявил, что в понедельник продаёт её. Утром его нашли мёртвым в кладовке.';
 const RULES=['В игре три акта примерно по 30 минут. Следующий акт открывайте одновременно.','Осматривай места и нажимай на всё подозрительное: так находятся улики. Не получается найти, нажми «Подсветить».','Рассказывай об уликах своими словами. Врать можно, но только на словах: сами карточки всегда настоящие.','В конце первого и второго акта отдай напарнику одну карточку на выбор. У неё есть код: напарник вводит его у себя, и карточка появляется в его телефоне.','В третьем акте напарник может попросить любую карточку по номеру, и отказать нельзя. Свою роль и секрет показывать не нужно никогда.','Обвините не того, проиграете оба.'];
 </script>
 <script>
 {
 // ---------- рисунки ----------
-const face=p=>`<img class="face" src="img/v2/${p.img}.jpg" alt="" width="260" height="260">`;
+const face=p=>`<img class="face" src="img/v3/${p.img}.jpg" alt="" width="260" height="260">`;
 const ART={
  watch:()=>`<svg class="pic" viewBox="0 0 400 240" role="img" aria-label="Разбитые наручные часы, стрелки на 3:40"><path d="M0 0H400V240H0Z" fill="#b9ad98"/><path d="M0 170L400 130V240H0Z" fill="#9c8f79"/><path d="M164-10H236L230 60H170Z M170 180H230L236 250H164Z" fill="#6b3b1e"/><circle cx="207" cy="128" r="82" fill="#0003"/><circle cx="200" cy="120" r="82" fill="#c9a24a"/><circle cx="200" cy="120" r="70" fill="#fbf5e2"/>${Array.from({length:12},(_,i)=>`<path d="M200 56V${i%3?64:70}" stroke="#33291c" stroke-width="${i%3?2:5}" transform="rotate(${i*30} 200 120)"/>`).join('')}<path d="M200 120V82" stroke="#33291c" stroke-width="7" stroke-linecap="round" transform="rotate(110 200 120)"/><path d="M200 120V66" stroke="#33291c" stroke-width="4" stroke-linecap="round" transform="rotate(240 200 120)"/><circle cx="200" cy="120" r="5" fill="#d22c1f"/><path d="M232 88L200 52M232 88L268 106M232 88L246 66 262 74M232 88L212 112 176 104M232 88L236 130 262 150M212 112L206 150 184 184" stroke="#5f6b73" stroke-width="2" fill="none"/><path d="M232 88L246 66 262 74 268 106Z" fill="#fff9"/></svg>`};
 const ico={map:'<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/>',on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9c1.500 2 1.500 4 0 6M19 6c3 4 3 8 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',role:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',clues:'<path d="M4 5h11v15H4zM8 2h12v15"/><path d="M7 10h5M7 14h5"/>',people:'<circle cx="8" cy="9" r="3.500"/><circle cx="17" cy="10" r="2.500"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M15 15c4-1 7 1 7 5"/>',end:'<path d="M5 22V3M5 4h13l-3 4.500 3 4.500H5"/>'};
@@ -297,11 +309,12 @@ const vids={},vurl=n=>vids[n]??=fetch(`video/${n}.mp4`).then(r=>r.ok?r.blob():Pr
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
  return[o,()=>{app.inert=false;o.remove()}]}
-async function intro(a){const bg={1:'cover',2:'hall',3:'pantry'}[a];play('door');buzz([60,80,120]);
- const[o,end]=overlay('',`<video class="bg" muted playsinline poster="img/v2/${bg}.jpg"></video><div class="in"><b>Акт ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">К расследованию</button></div>`);
+const BG={1:'cover',2:'hall',3:'pantry'}; // заставка акта = живая петля места
+async function intro(a){const bg=BG[a];play('door');buzz([60,80,120]);
+ const[o,end]=overlay('',`<video class="bg" muted loop playsinline poster="img/v3/${bg}.jpg"></video><div class="in"><b>Акт ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">К расследованию</button></div>`);
  o.querySelector('button').focus();amb({1:'street',2:'hall',3:'cellar'}[a]);o.querySelector('button').onclick=()=>{amb(null);end();play('tap')};
- if(!still){const v=o.querySelector('video');v.src=await vurl('act'+a);v.play().catch(()=>{})}if(a<3)vurl('act'+(a+1))}
-async function camPlay(){const v=dlg.querySelector('.cam video');if(!v)return;if(!v.src){v.src=await vurl('cctv');v.onended=()=>v.load()}v.currentTime=0;v.play().catch(()=>{})}
+ if(!still){const v=o.querySelector('video');v.src=await vurl(bg);v.play().catch(()=>{})}if(a<3)vurl(BG[a+1])}
+async function camPlay(){const v=dlg.querySelector('.cam video');if(!v)return;if(!v.src){v.src=await vurl('cctv2');v.onended=()=>v.load()}v.currentTime=0;v.play().catch(()=>{})}
 function rewind(win){const[o,end]=overlay('wind',`<div class="in"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#c9a24a"/><circle cx="100" cy="100" r="84" fill="#fbf5e2"/>${Array.from({length:12},(_,i)=>`<path d="M100 22V${i%3?32:40}" stroke="#33291c" stroke-width="${i%3?2:5}" transform="rotate(${i*30} 100 100)"/>`).join('')}<path id="hh" d="M100 100V56" stroke="#33291c" stroke-width="8" stroke-linecap="round"/><path id="mh" d="M100 100V34" stroke="#33291c" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#d22c1f"/></svg><h2>&nbsp;</h2><button class="go" hidden>Узнать, правы ли вы</button></div>`);
  const set=m=>{o.querySelector('#mh').setAttribute('transform',`rotate(${m*6%360} 100 100)`);o.querySelector('#hh').setAttribute('transform',`rotate(${m/2} 100 100)`)},b=o.querySelector('button'),T=still?1:4200;let t0;
  b.onclick=()=>{end();play(win?'win':'lose');buzz(win?[60,60,60,60,200]:[300]);if(!win)shake(app.querySelector('.verdict'))};
@@ -316,7 +329,7 @@ function wire(c,first){cur=c.id;const q=s=>dlg.querySelector(s);if(q('.cam'))cam
  if(q('.dna'))dna(G().done[c.id]);
  const h=q('.hold');if(h){let k=0,on,t,raf;const step=n=>{k=Math.max(0,Math.min(1,k+(on?1:-2)*(n-t)/1800));t=n;h.style.setProperty('--k',k);if(k>=1){stopLoop(.1);play('found');buzz([30,40,120]);return solved()}if(on||k>0)raf=requestAnimationFrame(step)};
   h.onpointerdown=e=>{on=1;h.setPointerCapture(e.pointerId);t=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step);play('buzz');buzz(30)};h.onpointerup=h.onpointercancel=()=>{on=0};h.oncontextmenu=e=>e.preventDefault()}
- const l=q('.loupe');if(l){const i=l.querySelector('i'),z=2.6,mv=(x,y)=>{const r=l.getBoundingClientRect();x=Math.max(0,Math.min(r.width,x-r.x));y=Math.max(0,Math.min(r.height,y-r.y));i.style.cssText=`left:${x}px;top:${y}px;background-image:url(img/v2/dinner.jpg);background-size:${r.width*z}px ${r.height*z}px;background-position:${69-x*z}px ${69-y*z}px`};
+ const l=q('.loupe');if(l){const i=l.querySelector('i'),z=2.6,mv=(x,y)=>{const r=l.getBoundingClientRect();x=Math.max(0,Math.min(r.width,x-r.x));y=Math.max(0,Math.min(r.height,y-r.y));i.style.cssText=`left:${x}px;top:${y}px;background-image:url(img/v3/dinner.jpg);background-size:${r.width*z}px ${r.height*z}px;background-position:${69-x*z}px ${69-y*z}px`};
   l.onpointermove=l.onpointerdown=e=>mv(e.clientX,e.clientY);requestAnimationFrame(()=>{const r=l.getBoundingClientRect();mv(r.x+r.width*.3,r.y+r.height*.3)})}
  const s=q('.scr canvas');if(s){const box=s.parentNode,r=box.getBoundingClientRect(),w=s.width=Math.round(r.width),H=s.height=Math.round(r.height),x=s.getContext('2d'),dust=box.dataset.g=='dust';
   x.fillStyle=dust?'#8d8472':'#fff6cf';x.fillRect(0,0,w,H);for(let n=0;n<(dust?2600:500);n++){x.fillStyle=dust?`rgba(${Math.random()<.5?'60,52,40':'190,178,150'},.35)`:'rgba(120,100,50,.12)';x.fillRect(Math.random()*w,Math.random()*H,2+Math.random()*3,1+Math.random()*2)}
@@ -348,8 +361,8 @@ const gotIn=n=>G().got.length>=n;
 const block=([k,a,b],i,first)=>({p:()=>`<p>${a}</p>`,q:()=>`<div class="who">${face(PEOPLE[a])}<span>${PEOPLE[a].n}</span></div><p class="q">«${b}»</p>`,
  log:()=>`<div class="log">${a.map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>`,
  chat:()=>a.map(([w,t,m],n)=>`<div class="msg" ${first?`style="animation-delay:${n*.8+.3}s"`:''}><small>${w}, ${t}</small>${m}</div>`).join(''),
- cam:()=>`<div class="cam"><video muted playsinline poster="img/v2/cctv.jpg" aria-label="Никос идёт от ворот, правая рука замотана"></video><p><span>25.10 03:35:12</span><span>Марина, ворота</span></p><button data-a="replay">Повторить</button></div>`,
- photo:()=>`<div class="loupe"><img src="img/v2/dinner.jpg" alt="Фото с ужина: пятеро за столом поднимают бокалы"><i></i></div><p class="tip">Води пальцем по фото, чтобы рассмотреть.</p>`,
+ cam:()=>`<div class="cam"><video muted playsinline poster="img/v3/cctv.jpg" aria-label="Никос идёт от ворот, правая рука замотана"></video><p><span>25.10 03:35:12</span><span>Марина, ворота</span></p><button data-a="replay">Повторить</button></div>`,
+ photo:()=>`<div class="loupe"><img src="img/v3/dinner.jpg" alt="Фото с ужина: пятеро за столом поднимают бокалы"><i></i></div><p class="tip">Води пальцем по фото, чтобы рассмотреть.</p>`,
  wipe:()=>`<div class="scr" data-g="dust">${ART.watch()}<canvas></canvas></div>`,
  rub:()=>`<div class="scr" data-g="paper"><div class="pad">«${a}»</div><canvas></canvas></div>`,
  slip:()=>`<button class="slip" data-a="flip" aria-label="Перевернуть чек"><span class="f"><b>Таверна «Лимони»</b><br>стол 4<hr>24.10.2026, 23:40<hr>Два кофе, одна зивания</span><span class="bk" hidden>${a}</span></button>`,
@@ -365,7 +378,7 @@ const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>bl
 // ---------- экраны ----------
 const head=a=>`<div class="top"><h2>Акт ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Акт ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
 const V={
- start:()=>`<div class="cover"><img class="art" src="img/v2/cover.jpg" alt="Двор таверны утром, на столе остатки ужина">${snd()}<div class="in stack"><h1>Последний ужин в «Лимони»</h1><p>${INTRO}</p>
+ start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="Двор таверны ночью, на столе остатки ужина, один стул опрокинут">${snd()}<div class="in stack"><h1>Последний ужин в «Лимони»</h1><p>${INTRO}</p>
  <p><b>Игра на двоих, около полутора часов.</b> Каждый открывает её на своём телефоне и берёт свою роль. Улики у вас разные.</p>
  <p>Если играешь в одиночку, в конце акта выбери «Открыть без напарника».</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продолжить игру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Проверить звук</button></div></div>`,
  role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack">
@@ -376,11 +389,11 @@ const V={
  ${g.act?`<div class="box"><details><summary>Что случилось</summary><p>${INTRO}</p></details><details><summary>Правила</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
  <button class="txt" data-a="test">Проверить звук</button><br><button class="txt" data-a="exit">Выйти к выбору роли</button></div>`},
  map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
- return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v2/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Всё найдено':`Улики: ${f} из ${my.length}`}</i></span></button>`}).join('')}</div>
+ return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Всё найдено':`Улики: ${f} из ${my.length}`}</i></span></button>`}).join('')}</div>
  ${n?`<p class="left">Осмотри все места. Осталось улик: ${n}.</p>`:`<p class="left">Все улики этого акта у тебя.</p>${a<3&&a==g.act?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">Посмотреть улики</button>`}</div>`},
  scene:()=>{const g=G(),p=PLACES[place],mineAt=s=>s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),all=p.s.flatMap(mineAt);
  return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Назад к местам">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} из ${all.length}</span></div>${snd()}</div>
- <div class="blur" style="background-image:url(img/v2/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v2/${place}-s.jpg)"><img src="img/v2/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Осмотреть: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
+ <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v3/${place}-s.jpg)"><img src="img/v3/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Осмотреть: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
  <div class="sfoot"><p class="say glass" id="say" role="status">${all.every(has)?'Здесь всё найдено.':'Нажимай на подозрительное.'}</p><div class="row">${all.every(has)?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?'К другим местам':'Посмотреть улики'}</button>`:`<button data-a="light">Подсветить</button>`}</div></div></div>`},
  clues:()=>{const g=G(),a=Math.min(tab,g.act),given=g.given[a],n=left(a);
  const item=(c,own)=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${c.id}</span><span>${c.t}${g.given[c.act]==c.id&&own?'<i>отдана напарнику</i>':''}</span></button>`;
@@ -411,7 +424,7 @@ const V={
  const team=win?1+!!m.why+good+!!m.how:0,pt=r=>win?(!m['known_'+r])+(!!m['known_'+(r=='d'?'s':'d')]):0;
  return `<div class="stack"><div class="verdict ${win?'':'bad'}">${face(PEOPLE[f.who])}<h2>${win?'Дело раскрыто':'Вы обвинили не того'}</h2><p>${win?'Это действительно сделал Никос.':`${PEOPLE[f.who].n} здесь ни при чём. Проиграли оба, убийца на свободе.`}</p></div>
  <div class="box"><h3 style="margin-bottom:12px">Разгадка</h3>${END.text.map(([a,b])=>`<p><b>${a}</b> ${b}</p>`).join('')}
- <details><summary>Как всё было, по порядку</summary><p>До перевода часов:</p><ol>${END.before.map(x=>`<li>${x}</li>`).join('')}</ol><p style="margin-top:12px">После перевода, 4:00 снова становится 3:00:</p><ol>${END.after.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>
+ <details><summary>Как всё было, по порядку</summary><p>До перевода часов:</p><ol>${END.before.map(x=>`<li>${x}</li>`).join('')}</ol><p style="margin-top:12px">После перевода, 4:00 снова становится 3:00:</p><ol>${END.after.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>${TWICE}
  <div class="box stack"><h3>Секреты игроков</h3>${Object.values(ROLES).map(r=>`<p><b>${r.n}.</b> ${r.truth}</p>`).join('')}</div>
  ${win?`<div class="box stack"><h3>Сверьте честно</h3><p>Ваш мотив: ${f.why?esc(f.why):'не записан'}</p>${tick('why','Мотив назвали верно')}<p>Ваше объяснение времени: ${f.how?esc(f.how):'не записано'}</p>${tick('how','Время объяснили верно')}${tick('known_d','Секрет детектива угадан')}${tick('known_s','Секрет судмедэксперта угадан')}
  <div class="pts"><div><span class="num">${team}/4</span>вместе</div><div><span class="num">${pt('d')}/2</span>детектив</div><div><span class="num">${pt('s')}/2</span>эксперт</div></div><p class="small">Улики: ${good?'засчитаны, хотя бы две верные':'не засчитаны, верных меньше двух'}.</p></div>`:''}
@@ -456,7 +469,7 @@ function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a
  return ['Последний ужин в «Лимони», отчёт об игре','Роль на этом телефоне: '+R().n,...[1,2,3].map(a=>`Акт ${a}: ${d(a)}`),'Всего: '+mins(g.at[1],g.at.end)+' мин','Обвинили: '+PEOPLE[f.who].n,'Мотив: '+(f.why||'-'),'Улики: '+(f.proof.join(', ')||'-'),'Время: '+(f.how||'-'),'Подсказки на этом телефоне: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'не открывали'),'Вспомнили про перевод часов, минута: '+(m.tz||'-'),'Впечатления: '+(m.fb||'-')].join('\n')}
 
 const A={
- role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl('act'+Math.min(3,g.act+1))},
+ role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl(BG[Math.min(3,g.act+1)])},
  exit(){S.role=null;render(1)},
  secret(){secret=!secret;render()},
  go(v){play('tap');view=v;secret=false;render(1)},
