@@ -19,14 +19,15 @@ h1,h2,p{margin:0}h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;li
 header{position:absolute;z-index:2;inset:0 0 auto;padding:calc(22px + env(safe-area-inset-top,0px)) 22px 60px;background:linear-gradient(#07102ae6,#07102a00)}
 h1{font-size:30px;color:#ffd93b}header p{font-size:16px;max-width:34ch}
 /* Одна игра = один плакат на весь экран. Новая игра: скопировать <section> */
-.game{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;scroll-snap-align:start}
+.game{position:relative;min-height:88vh;min-height:88svh;display:flex;align-items:flex-end;overflow:hidden;scroll-snap-align:start}
 .game>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.game>.up{top:-15%}
 .game::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(#07102a00,#07102af0 72%)}
 .in{position:relative;z-index:1;width:100%;max-width:560px;padding:22px 22px calc(30px + env(safe-area-inset-bottom,0px))}
 h2{font-size:clamp(40px,11.5vw,64px);margin-bottom:12px}.in p{margin-bottom:20px;max-width:36ch}
 .play{display:block;background:#ffd93b;color:#0f1d47;text-decoration:none;text-align:center;font-weight:700;border-radius:14px;padding:16px 24px}
 .play:hover{background:#ffe569}.play:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media(min-width:860px){.game{align-items:center}.game>video{left:auto;width:min(56.25vh,50vw);right:8vw}.game::after{display:none}.in{margin-left:8vw;max-width:min(520px,36vw)}header{padding-left:calc(8vw + 22px);background:none}h1{font-size:38px}.play{display:inline-block;min-width:240px}}
+@media(min-width:860px){.game{align-items:center}.game>video{left:auto;width:min(56.25vh,50vw);right:8vw}.game>.up{top:0}.game::after{display:none}.in{margin-left:8vw;max-width:min(520px,36vw)}header{padding-left:calc(8vw + 22px);background:none}h1{font-size:38px}.play{display:inline-block;min-width:240px}}
 #na-gate{position:fixed;inset:0;z-index:99;display:flex;align-items:flex-end;justify-content:center;overflow:auto;background:#07102a;isolation:isolate;color:#fff6d6;font:18px/1.45 Onest,system-ui,sans-serif}
 #na-gate::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#07102a33,#07102af2 64%),var(--na-bg) 50% 30%/cover}
 #na-gate>div{width:100%;max-width:440px;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px))}
@@ -47,6 +48,8 @@ h2{font-size:clamp(40px,11.5vw,64px);margin-bottom:12px}.in p{margin-bottom:20px
 <main>
 <section class="game"><video muted loop playsinline poster="limoni/img/v3/cover.jpg" src="limoni/video/cover.mp4" aria-hidden="true"></video>
 <div class="in"><h2 data-t="1">Последний ужин в «Лимони»</h2><p data-t="2">Хозяина таверны нашли мёртвым в запертой кладовке. Игра на двоих, около полутора часов, с двух телефонов.</p><a class="play" href="limoni/" data-t="3">Играть</a></div></section>
+<section class="game"><video muted loop playsinline class="up" poster="cat/img/v1/cover.jpg" src="cat/video/cover.mp4" aria-hidden="true"></video>
+<div class="in"><h2 data-t="4">Кот, кольца и чей-то муж</h2><p data-t="5">Утро после девичника. Пропал кот, который должен был нести кольца на свадьбе. Детективная комедия для компании от 2 до 6, около двух часов.</p><a class="play" href="cat/" data-t="3">Играть</a></div></section>
 </main>
 <script>
 // Общий вход No Alibi: язык и 18+. Вставляется сборкой во все страницы. Ключи общие для всех игр домена:
@@ -70,8 +73,8 @@ const NA=(()=>{
   draw();document.body.append(o);o.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
  return{start(f){cb=f;lang&&adult?go():open(go)},ask(){open(null,true)},name:l=>T[l][0],get lang(){return lang}}})();
 
-const L={uk:['Детективні ігри для компанії','Остання вечеря в «Лімоні»','Господаря таверни знайшли мертвим у замкненій коморі. Гра на двох, близько півтори години, з двох телефонів.','Грати'],
-en:['Detective games to play together','The Last Dinner at Limoni','The owner of a taverna was found dead in a locked pantry. A game for two, about an hour and a half, on two phones.','Play']};
+const L={uk:['Детективні ігри для компанії','Остання вечеря в «Лімоні»','Господаря таверни знайшли мертвим у замкненій коморі. Гра на двох, близько півтори години, з двох телефонів.','Грати','Кіт, каблучки і чийсь чоловік','Ранок після дівич-вечора. Зник кіт, який мав нести каблучки на весіллі. Детективна комедія для компанії від 2 до 6, близько двох годин.'],
+en:['Detective games to play together','The Last Dinner at Limoni','The owner of a taverna was found dead in a locked pantry. A game for two, about an hour and a half, on two phones.','Play','The Cat, the Rings and Somebody’s Husband','The morning after a hen party. The cat who was meant to carry the wedding rings is gone. A mystery comedy for 2 to 6 players, about two hours.']};
 // GitHub Pages держит страницы в кэше 10 минут: заранее обновляем страницы игр, чтобы по кнопке не открылась старая
 document.querySelectorAll('a.play').forEach(a=>fetch(a.href,{cache:'reload'}).catch(()=>{}));
 NA.start(l=>{if(L[l]){document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L[l][e.dataset.t]);document.title='No Alibi. '+L[l][0]}
