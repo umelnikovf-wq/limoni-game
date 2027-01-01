@@ -11,7 +11,7 @@
 --soft:light-dark(#ffe98a,#17306b);--mute:light-dark(#4a5170,#c3cdec);--line:light-dark(#0f1d4733,#fff6d633)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Onest",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}.num,.code{font-weight:700;line-height:1.1}
 h1{font-size:clamp(36px,10vw,56px)}h2{font-size:30px}h3{font-size:22px}
@@ -28,7 +28,13 @@ main{max-width:760px;margin:auto;padding:22px 16px 110px}
 .stack>*+*{margin-top:14px}
 .box{background:var(--card);border-radius:18px;padding:18px}
 /* обложка */
-#app{height:100%}.cover{display:grid;min-height:100%}
+/* Прокручивается #app, а не страница: в браузерах с плавающей строкой (iOS 26) страница уезжает под неё, а закреплённые слои нет.
+   Полоса под строкой браузера красится цветом body, поэтому он меняется вместе с экраном. */
+#app{position:fixed;inset:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg)}
+body:has(.scene),body:has(.intro){background:#0b1a40}
+body:has(dialog[open]){background:color-mix(in srgb,#0a1638 72%,var(--bg))}body:has(.scene):has(dialog[open]){background:#0a1739}
+body:has(.intro) #app{visibility:hidden}
+.cover{display:grid;min-height:100%}
 .cover .art{display:block;width:100%;height:clamp(240px,40vh,460px);object-fit:cover;object-position:50% 62%}
 .cover .in{padding:24px 16px 36px;max-width:600px;width:100%;margin:auto}
 @media(min-width:860px){.cover{grid-template-columns:1fr 1fr}.cover .art{height:100%}.cover .in{padding:40px}}
@@ -99,12 +105,24 @@ nav button{max-width:150px}
 .place img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .place span{display:block;padding:10px 12px 12px;font-weight:700;line-height:1.25}.place i{display:block;font-style:normal;font-weight:400;font-size:15px;color:var(--mute)}
 .stack .left{margin:16px 0!important}.place.done i{color:var(--ink)}
-.scene{position:fixed;inset:0;z-index:5;background:#0b1a40;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;user-select:none;-webkit-user-select:none}
-.sbar{display:flex;align-items:center;gap:10px;padding:8px 12px}.sbar h2{font-size:24px;flex:1}.sbar .snd,.sbar .back{background:#ffffff22;color:#fff}
-.back{width:48px;padding:0;border-radius:50%;text-align:center;font-size:26px;line-height:1}
-.stage{display:grid;place-items:center;overflow:hidden;container-type:size}
-.pic3{position:relative;width:min(100cqw,75cqh);aspect-ratio:3/4;background:#1b2f66;overflow:hidden;touch-action:manipulation}
-.pic3>img{display:block;width:100%;height:100%;-webkit-user-drag:none}
+.scene{position:fixed;inset:0;z-index:5;background:#0b1a40;color:#fff;user-select:none;-webkit-user-select:none;overflow:hidden}
+/* Картинка на весь экран. На узком экране лишняя ширина листается пальцем, на широком картинка стоит целиком на размытом фоне. --r: ширина/высота картинки */
+.stage{position:absolute;inset:0;container-type:size;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex}.stage::-webkit-scrollbar{display:none}
+.blur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(24px) brightness(.55)}
+.pic3{position:relative;flex:none;margin:auto;width:max(100cqw,var(--r)*100cqh);aspect-ratio:var(--r);background-size:100% 100%;touch-action:pan-x pan-y}
+@container (min-aspect-ratio:4/5){.pic3{width:calc(var(--r)*100cqh)}}
+.pic3>img,.pic3>video{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none}.pic3>video{object-fit:fill;opacity:0;transition:opacity .6s;pointer-events:none}.pic3>video.on{opacity:1}
+/* Живой воздух: тени по краям, ползущая дымка и пылинки в свете. Нажатия проходят насквозь */
+.air{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 75% 62% at 50% 48%,#0000 55%,#060b1fa6)}
+.air i{position:absolute;left:-60%;width:220%;height:46%;bottom:-6%;background:radial-gradient(ellipse 30% 42% at 22% 60%,#c9d6ff2b,#0000),radial-gradient(ellipse 26% 34% at 58% 70%,#c9d6ff24,#0000),radial-gradient(ellipse 30% 38% at 86% 55%,#c9d6ff29,#0000);animation:fog 26s ease-in-out infinite alternate}
+.air i+i{bottom:14%;opacity:.7;animation-duration:38s;animation-direction:alternate-reverse}
+.air b{position:absolute;inset:0 -200px -240px 0;background:radial-gradient(circle 1.6px at 18% 30%,#ffe9b0cc,#0000),radial-gradient(circle 1.2px at 64% 18%,#ffe9b0b3,#0000),radial-gradient(circle 2px at 82% 62%,#ffe9b099,#0000),radial-gradient(circle 1.4px at 38% 78%,#ffe9b0b3,#0000);background-size:190px 230px;animation:dust 24s linear infinite;opacity:.6}
+@keyframes fog{to{transform:translateX(24%)}}@keyframes dust{to{transform:translate(-190px,-230px)}}
+@media(prefers-reduced-motion:reduce){.air *,.say{animation:none!important}}
+.glass,.scene .back,.scene .snd,.sfoot button{background:linear-gradient(145deg,#ffffff52,#ffffff14 55%,#ffffff29),#0b1a405c;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid #ffffff59;box-shadow:inset 0 1px 0 #ffffff80,0 6px 20px #0005;color:#fff;text-shadow:0 1px 3px #0009}
+.sbar{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;pointer-events:none}.sbar>*{pointer-events:auto}
+.sbar .ttl{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:24px;min-height:48px;padding:4px 16px}.sbar h2{font-size:22px;line-height:1.1}.sbar #cnt{white-space:nowrap}
+.back{width:48px;min-height:48px;padding:0;border-radius:50%;text-align:center;font-size:26px;line-height:1}
 .spot{position:absolute;min-height:0;padding:0;border-radius:50%;transform:translate(-50%,-50%);background:none}
 .spot.ok::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:#ffd93b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%230f1d47' stroke-width='3'/%3E%3C/svg%3E");box-shadow:0 2px 0 #0006}
 .hint .spot.todo::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:4px solid #ffd93b;box-shadow:0 0 0 3px #0f1d47aa,inset 0 0 24px #ffd93b99;animation:pulse .8s ease-in-out 3 alternate}
@@ -112,14 +130,15 @@ nav button{max-width:150px}
 .rip{position:absolute;width:56px;height:56px;margin:-28px;border-radius:50%;border:3px solid #fff;pointer-events:none;animation:rip .5s ease-out forwards}
 .rip.hit{border-color:#ffd93b;border-width:8px;animation-duration:.7s}
 @keyframes rip{from{transform:scale(.2);opacity:1}to{transform:scale(1.5);opacity:0}}
-.sfoot{padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;max-width:620px;width:100%;margin:auto}
-.say{min-height:3em;margin:0;display:grid;align-items:center;text-align:center}
-.sfoot .row{display:flex;gap:10px}.sfoot button{flex:1;text-align:center;font-weight:700;background:#ffffff22}.sfoot .go{background:#ffd93b;color:#0f1d47}
+.sfoot{position:absolute;z-index:2;inset:auto 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;justify-content:space-between;max-width:620px;margin:auto;pointer-events:none}.sfoot>*{pointer-events:auto}
+.say{margin:0;border-radius:27px;min-height:54px;padding:8px 18px;display:grid;align-items:center;line-height:1.3;font-size:16px;pointer-events:none;animation:say 5s forwards}@keyframes say{0%{opacity:0}6%,85%{opacity:1}to{opacity:0}}
+.sfoot .row{flex:none;margin-left:auto}.sfoot button{padding:0 22px;text-align:center;font-weight:700;min-height:54px;border-radius:27px}.sfoot .go{background:linear-gradient(145deg,#ffe883e6,#ffd93bcc);color:#0f1d47;text-shadow:none}
 .shake{animation:shake .35s}@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 /* заставка */
 .intro{position:fixed;inset:0;z-index:9;background:#0b1a40;color:#fff;display:grid;align-items:end;overflow:hidden}
 .intro .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .intro::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(#0b1a4000,#0b1a40e6 65%)}
+.intro::before{content:"";position:absolute;inset:0 0 auto;height:110px;z-index:1;background:linear-gradient(#0b1a40,#0b1a4000)}.wind::before{display:none}
 .intro .in{position:relative;z-index:1;padding:20px 20px calc(28px + env(safe-area-inset-bottom,0px));max-width:560px;width:100%;margin:0 auto}
 .intro h2{font-size:clamp(38px,11vw,60px);margin-bottom:18px}.intro b{font-size:20px;font-weight:500}
 .intro .go{background:#ffd93b;color:#0f1d47}
@@ -204,16 +223,16 @@ const C=[ // id, акт, код, заголовок, блоки
 ].map(([id,act,code,t,b])=>({id,act,code,t,b,role:id[0]=='Д'?'d':'s'}));
 // Места. Точка: x%, y%, ширина%, высота%, что это, какие карточки прячет, что сказать, если улики тут (пока) нет
 const PLACES={
-pantry:{n:'Кладовка',amb:'cellar',s:[[57,49,15,15,'дверь с замком',['Д1'],'Дверь заперта на ключ. Замок осматривает детектив.'],[50,91,74,10,'каменная ступень',['С1'],'Каменная ступень. Её осматривает судмедэксперт.'],
- [66,81,27,12,'блокнот',['Д14'],{d:'Блокнот Андреаса. Одной страницы не хватает. К нему ещё вернёмся.',s:'Блокнот Андреаса. Ты знаешь, какой страницы в нём не хватает.'}],[34,79,24,11,'осколки',[],'Осколки зелёной бутылки. Их заберёт лаборатория.'],[87,68,26,15,'лимоны',[],'Ящик лимонов. Пахнет летом.'],[91,47,18,16,'вино',[],'Домашнее вино. Пыльное.']]},
-hall:{n:'Зал таверны',amb:'hall',s:[[19,64,25,30,'Мария',['С4'],'Мария уже всё рассказала. Спроси напарника.'],[85,52,19,34,'Костас',['С5'],'Костас уже всё рассказал. Спроси напарника.'],[60,50,13,20,'София',['Д12'],'София смотрит в сторону и пока не хочет говорить.'],[72,53,12,9,'фотоаппарат',['С8'],'Фотоаппарат Марии. Снимки ещё не распечатали.'],[67,24,17,14,'травы',[],'Чеснок, перец и орегано.']]},
-marina:{n:'Марина',amb:'sea',s:[[33,9,20,14,'камера',['Д3'],'Камера смотрит на ворота. Записи у детектива.'],[29,56,11,13,'считыватель карт',['Д10'],'Считыватель карт. Журнал входов обещали прислать позже.'],[72,60,26,42,'Никос',['Д2','Д11','С11'],'Никос молчит и смотрит на воду.'],[62,89,24,13,'кот',[],'Кот всё видел. Но не расскажет.'],[41,80,20,11,'канат',[],'Просто канат.']]},
-street:{n:'Дом напротив',amb:'street',s:[[27,56,20,20,'кирия Элени',['Д4','Д13'],'Кирия Элени машет тебе рукой.'],[73,76,16,9,'кот',[],'Спит. Ему всё равно.'],[54,74,24,20,'велосипед',[],'Старый велосипед. Шины спущены.'],[90,13,18,16,'бельё',[],'Бельё высохло ещё вчера.']]},
-hotel:{n:'Номер в отеле',amb:'sea',s:[[9,55,14,17,'электронный замок',['Д6','Д16'],'Электронный замок. Данные запросили, ждём.'],[80,64,32,50,'Виктор Лейн',['Д5'],'Виктор улыбается и молчит.'],[32,55,22,15,'чемодан',[],'Чемодан собран наполовину.'],[68,36,36,22,'окно',[],'Окно глухое, не открывается.'],[59,63,14,9,'бумаги',[],'Реклама экскурсий и стакан виски.']]},
-bakery:{n:'Пекарня',amb:'bakery',s:[[92,42,16,13,'планшет на стене',['Д7'],''],[27,40,22,18,'печь',[],'Печь горячая. Хлеб пекут всю ночь.'],[80,30,24,16,'кулури',[],'Кулури с кунжутом. Есть хочется ужасно.'],[67,83,20,20,'мешок муки',[],'Мука. Теперь и на рукаве.']]},
-home:{n:'Дом Марии',amb:'street',s:[[33,40,13,12,'пульт сигнализации',['Д8'],''],[80,59,26,16,'фотографии',['Д15'],'Семейные фото в рамках.'],[56,58,13,8,'ключи',[],'Ключи от дома и от машины.'],[78,33,22,28,'зеркало',[],'Старое зеркало в резной раме.'],[50,41,20,26,'вешалка',[],'Шляпа, куртки, пляжная сумка.']]},
-office:{n:'Твой кабинет',amb:'street',s:[[62,65,18,11,'конверт с печатью',['Д9'],''],[83,60,14,10,'телефон',[],'Телефон молчит. А сегодня в 7:10 звонил.'],[19,38,30,32,'доска',[],'Доска с прошлыми делами.'],[31,64,22,26,'пиджак',[],'Твой пиджак.']]},
-lab:{n:'Лаборатория',amb:'lab',s:[[18,78,27,22,'часы в пакете',['С2','С6'],''],[50,77,30,24,'рубашка',['С3'],''],[82,77,28,22,'осколки',['С7','С14'],'Осколки бутылки. Анализ ещё идёт.'],[28,57,18,14,'чёрный телефон',['С9'],'Телефон Андреаса. Его ещё не разблокировали.'],[50,57,15,14,'розовый телефон',['С12'],'Телефон Софии. Данные пока не пришли.'],[73,57,18,14,'синий телефон',['С13'],'Телефон Никоса. Данные пока не пришли.'],[34,36,25,26,'микроскоп',['С10'],'Микроскоп. Анализ ДНК ещё не готов.'],[64,44,26,14,'папка',['С15'],'Пустая папка для отчёта.']]}};
+pantry:{n:'Кладовка',r:.5625,v:1,amb:'cellar',s:[[61,52.5,15,12,'дверь с замком',['Д1'],'Дверь заперта на ключ. Замок осматривает детектив.'],[50,70.5,46,8,'каменная ступень',['С1'],'Каменная ступень. Её осматривает судмедэксперт.'],
+ [70,79,26,8,'блокнот',['Д14'],{d:'Блокнот Андреаса. Одной страницы не хватает. К нему ещё вернёмся.',s:'Блокнот Андреаса. Ты знаешь, какой страницы в нём не хватает.'}],[24,77.5,30,9,'осколки',[],'Осколки зелёной бутылки. Их заберёт лаборатория.'],[87,70.5,26,10,'лимоны',[],'Ящик лимонов. Пахнет летом.'],[90,42,20,12,'вино',[],'Домашнее вино. Пыльное.']]},
+hall:{n:'Зал таверны',r:.5625,v:1,amb:'hall',s:[[16,58,28,26,'Мария',['С4'],'Мария уже всё рассказала. Спроси напарника.'],[85,59,28,40,'Костас',['С5'],'Костас уже всё рассказал. Спроси напарника.'],[46,57,14,21,'София',['Д12'],'София смотрит в сторону и пока не хочет говорить.'],[64,54,14,8,'фотоаппарат',['С8'],'Фотоаппарат Марии. Снимки ещё не распечатали.'],[27,17,34,16,'травы',[],'Чеснок, перец и орегано.']]},
+marina:{n:'Марина',r:.5625,v:1,amb:'sea',s:[[19,16,24,11,'камера',['Д3'],'Камера смотрит на ворота. Записи у детектива.'],[7.5,49,14,9,'считыватель карт',['Д10'],'Считыватель карт. Журнал входов обещали прислать позже.'],[69,55,38,38,'Никос',['Д2','Д11','С11'],'Никос молчит и смотрит на воду.'],[85,74,22,16,'кот',[],'Кот всё видел. Но не расскажет.'],[14,76,30,10,'канат',[],'Просто канат.']]},
+street:{n:'Дом напротив',r:.5625,v:1,amb:'street',s:[[25,55.5,26,17,'кирия Элени',['Д4','Д13'],'Кирия Элени машет тебе рукой.'],[88,69,19,8,'кот',[],'Спит. Ему всё равно.'],[51.5,68.5,20,19,'велосипед',[],'Старый велосипед. Шины спущены.'],[74,23.5,36,13,'бельё',[],'Бельё высохло ещё вчера.']]},
+hotel:{n:'Номер в отеле',r:.5625,v:1,amb:'sea',s:[[8.5,50.5,14,13,'электронный замок',['Д6','Д16'],'Электронный замок. Данные запросили, ждём.'],[80,56,36,36,'Виктор Лейн',['Д5'],'Виктор улыбается и молчит.'],[21,53,17,11,'чемодан',[],'Чемодан собран наполовину.'],[46,38,42,20,'окно',[],'Окно глухое, не открывается.'],[41,62,28,8,'бумаги',[],'Реклама экскурсий и стакан виски.']]},
+bakery:{n:'Пекарня',r:.5625,v:1,amb:'bakery',s:[[87,51,16,8,'планшет на стене',['Д7'],''],[30,51,28,14,'печь',[],'Печь горячая. Хлеб пекут всю ночь.'],[85,31,30,9,'кулури',[],'Кулури с кунжутом. Есть хочется ужасно.'],[89,74,22,15,'мешок муки',[],'Мука. Теперь и на рукаве.']]},
+home:{n:'Дом Марии',r:.5625,v:1,amb:'street',s:[[34,45,12,8,'пульт сигнализации',['Д8'],''],[85,57.8,18,8.5,'фотографии',['Д15'],'Семейные фото в рамках.'],[75,61.8,13,6,'ключи',[],'Ключи от дома и от машины.'],[88,38,18,32,'зеркало',[],'Старое зеркало в резной раме.'],[53,46.5,18,17,'вешалка',[],'Шляпа, куртки, пляжная сумка.']]},
+office:{n:'Твой кабинет',r:.5625,v:1,amb:'street',s:[[48,75.5,36,9,'конверт с печатью',['Д9'],''],[86,76,28,18,'телефон',[],'Телефон молчит. А сегодня в 7:10 звонил.'],[26,43,38,32,'доска',[],'Доска с прошлыми делами.'],[83,62,30,16,'пиджак',[],'Твой пиджак.']]},
+lab:{n:'Лаборатория',r:.5625,v:1,amb:'lab',s:[[17,67.5,29,15,'часы в пакете',['С2','С6'],''],[50,66.5,30,17,'рубашка',['С3'],''],[83,65.5,30,17,'осколки',['С7','С14'],'Осколки бутылки. Анализ ещё идёт.'],[31,53.5,15,8,'чёрный телефон',['С9'],'Телефон Андреаса. Его ещё не разблокировали.'],[50,53.5,14,8,'розовый телефон',['С12'],'Телефон Софии. Данные пока не пришли.'],[69,53.5,15,8,'синий телефон',['С13'],'Телефон Никоса. Данные пока не пришли.'],[33,39,19,19,'микроскоп',['С10'],'Микроскоп. Анализ ДНК ещё не готов.'],[63.5,45.5,26,8,'папка',['С15'],'Пустая папка для отчёта.']]}};
 const placeOf=id=>Object.keys(PLACES).find(k=>PLACES[k].s.some(s=>s[5].includes(id)));
 const HINTS=[[1,'Акт 1, застряли','Сравните время на разных часах в ваших карточках. Пока просто выпишите его рядом.'],
 [2,'Акт 2, застряли','Кладовку заперли снаружи, а ключ Андреаса остался внутри. У кого ещё могли быть ключи и у кого из них надёжное алиби?'],
@@ -234,7 +253,7 @@ const RULES=['В игре три акта примерно по 30 минут. �
 <script>
 {
 // ---------- рисунки ----------
-const face=p=>`<img class="face" src="img/${p.img}.jpg" alt="" width="260" height="260">`;
+const face=p=>`<img class="face" src="img/v2/${p.img}.jpg" alt="" width="260" height="260">`;
 const ART={
  watch:()=>`<svg class="pic" viewBox="0 0 400 240" role="img" aria-label="Разбитые наручные часы, стрелки на 3:40"><path d="M0 0H400V240H0Z" fill="#b9ad98"/><path d="M0 170L400 130V240H0Z" fill="#9c8f79"/><path d="M164-10H236L230 60H170Z M170 180H230L236 250H164Z" fill="#6b3b1e"/><circle cx="207" cy="128" r="82" fill="#0003"/><circle cx="200" cy="120" r="82" fill="#c9a24a"/><circle cx="200" cy="120" r="70" fill="#fbf5e2"/>${Array.from({length:12},(_,i)=>`<path d="M200 56V${i%3?64:70}" stroke="#33291c" stroke-width="${i%3?2:5}" transform="rotate(${i*30} 200 120)"/>`).join('')}<path d="M200 120V82" stroke="#33291c" stroke-width="7" stroke-linecap="round" transform="rotate(110 200 120)"/><path d="M200 120V66" stroke="#33291c" stroke-width="4" stroke-linecap="round" transform="rotate(240 200 120)"/><circle cx="200" cy="120" r="5" fill="#d22c1f"/><path d="M232 88L200 52M232 88L268 106M232 88L246 66 262 74M232 88L212 112 176 104M232 88L236 130 262 150M212 112L206 150 184 184" stroke="#5f6b73" stroke-width="2" fill="none"/><path d="M232 88L246 66 262 74 268 106Z" fill="#fff9"/></svg>`};
 const ico={map:'<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/>',on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9c1.500 2 1.500 4 0 6M19 6c3 4 3 8 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',role:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',clues:'<path d="M4 5h11v15H4zM8 2h12v15"/><path d="M7 10h5M7 14h5"/>',people:'<circle cx="8" cy="9" r="3.500"/><circle cx="17" cy="10" r="2.500"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M15 15c4-1 7 1 7 5"/>',end:'<path d="M5 22V3M5 4h13l-3 4.500 3 4.500H5"/>'};
@@ -271,7 +290,7 @@ function haptics(root){if(IOS)root.querySelectorAll('.go,.alt,.spot,.place,.slip
 const shake=e=>{if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')};
 function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;const r=p.getBoundingClientRect(),t=e.target.closest('.spot')?.getBoundingClientRect(),x=e.clientX||(t?t.x+t.width/2:r.x+r.width/2),y=e.clientY||(t?t.y+t.height/2:r.y+r.height/2);
  const d=document.createElement('div');d.className='rip'+(hit?' hit':'');d.style.left=x-r.x+'px';d.style.top=y-r.y+'px';(hit?setTimeout(()=>document.querySelector('.pic3')?.append(d),0):p.append(d));setTimeout(()=>d.remove(),800);if(!hit&&!navigator.vibrate)shake(p)}
-const say=t=>{const e=document.querySelector('#say');if(e)e.textContent=t};
+const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
 
 // ---------- видео и заставки ----------
 const vids={},vurl=n=>vids[n]??=fetch(`video/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/${n}.mp4`);
@@ -279,7 +298,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
  return[o,()=>{app.inert=false;o.remove()}]}
 async function intro(a){const bg={1:'cover',2:'hall',3:'pantry'}[a];play('door');buzz([60,80,120]);
- const[o,end]=overlay('',`<video class="bg" muted playsinline poster="img/${bg}.jpg"></video><div class="in"><b>Акт ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">К расследованию</button></div>`);
+ const[o,end]=overlay('',`<video class="bg" muted playsinline poster="img/v2/${bg}.jpg"></video><div class="in"><b>Акт ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">К расследованию</button></div>`);
  o.querySelector('button').focus();amb({1:'street',2:'hall',3:'cellar'}[a]);o.querySelector('button').onclick=()=>{amb(null);end();play('tap')};
  if(!still){const v=o.querySelector('video');v.src=await vurl('act'+a);v.play().catch(()=>{})}if(a<3)vurl('act'+(a+1))}
 async function camPlay(){const v=dlg.querySelector('.cam video');if(!v)return;if(!v.src){v.src=await vurl('cctv');v.onended=()=>v.load()}v.currentTime=0;v.play().catch(()=>{})}
@@ -297,7 +316,7 @@ function wire(c,first){cur=c.id;const q=s=>dlg.querySelector(s);if(q('.cam'))cam
  if(q('.dna'))dna(G().done[c.id]);
  const h=q('.hold');if(h){let k=0,on,t,raf;const step=n=>{k=Math.max(0,Math.min(1,k+(on?1:-2)*(n-t)/1800));t=n;h.style.setProperty('--k',k);if(k>=1){stopLoop(.1);play('found');buzz([30,40,120]);return solved()}if(on||k>0)raf=requestAnimationFrame(step)};
   h.onpointerdown=e=>{on=1;h.setPointerCapture(e.pointerId);t=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step);play('buzz');buzz(30)};h.onpointerup=h.onpointercancel=()=>{on=0};h.oncontextmenu=e=>e.preventDefault()}
- const l=q('.loupe');if(l){const i=l.querySelector('i'),z=2.6,mv=(x,y)=>{const r=l.getBoundingClientRect();x=Math.max(0,Math.min(r.width,x-r.x));y=Math.max(0,Math.min(r.height,y-r.y));i.style.cssText=`left:${x}px;top:${y}px;background-image:url(img/dinner.jpg);background-size:${r.width*z}px ${r.height*z}px;background-position:${69-x*z}px ${69-y*z}px`};
+ const l=q('.loupe');if(l){const i=l.querySelector('i'),z=2.6,mv=(x,y)=>{const r=l.getBoundingClientRect();x=Math.max(0,Math.min(r.width,x-r.x));y=Math.max(0,Math.min(r.height,y-r.y));i.style.cssText=`left:${x}px;top:${y}px;background-image:url(img/v2/dinner.jpg);background-size:${r.width*z}px ${r.height*z}px;background-position:${69-x*z}px ${69-y*z}px`};
   l.onpointermove=l.onpointerdown=e=>mv(e.clientX,e.clientY);requestAnimationFrame(()=>{const r=l.getBoundingClientRect();mv(r.x+r.width*.3,r.y+r.height*.3)})}
  const s=q('.scr canvas');if(s){const box=s.parentNode,r=box.getBoundingClientRect(),w=s.width=Math.round(r.width),H=s.height=Math.round(r.height),x=s.getContext('2d'),dust=box.dataset.g=='dust';
   x.fillStyle=dust?'#8d8472':'#fff6cf';x.fillRect(0,0,w,H);for(let n=0;n<(dust?2600:500);n++){x.fillStyle=dust?`rgba(${Math.random()<.5?'60,52,40':'190,178,150'},.35)`:'rgba(120,100,50,.12)';x.fillRect(Math.random()*w,Math.random()*H,2+Math.random()*3,1+Math.random()*2)}
@@ -329,8 +348,8 @@ const gotIn=n=>G().got.length>=n;
 const block=([k,a,b],i,first)=>({p:()=>`<p>${a}</p>`,q:()=>`<div class="who">${face(PEOPLE[a])}<span>${PEOPLE[a].n}</span></div><p class="q">«${b}»</p>`,
  log:()=>`<div class="log">${a.map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>`,
  chat:()=>a.map(([w,t,m],n)=>`<div class="msg" ${first?`style="animation-delay:${n*.8+.3}s"`:''}><small>${w}, ${t}</small>${m}</div>`).join(''),
- cam:()=>`<div class="cam"><video muted playsinline poster="img/cctv.jpg" aria-label="Никос идёт от ворот, правая рука замотана"></video><p><span>25.10 03:35:12</span><span>Марина, ворота</span></p><button data-a="replay">Повторить</button></div>`,
- photo:()=>`<div class="loupe"><img src="img/dinner.jpg" alt="Фото с ужина: пятеро за столом поднимают бокалы"><i></i></div><p class="tip">Води пальцем по фото, чтобы рассмотреть.</p>`,
+ cam:()=>`<div class="cam"><video muted playsinline poster="img/v2/cctv.jpg" aria-label="Никос идёт от ворот, правая рука замотана"></video><p><span>25.10 03:35:12</span><span>Марина, ворота</span></p><button data-a="replay">Повторить</button></div>`,
+ photo:()=>`<div class="loupe"><img src="img/v2/dinner.jpg" alt="Фото с ужина: пятеро за столом поднимают бокалы"><i></i></div><p class="tip">Води пальцем по фото, чтобы рассмотреть.</p>`,
  wipe:()=>`<div class="scr" data-g="dust">${ART.watch()}<canvas></canvas></div>`,
  rub:()=>`<div class="scr" data-g="paper"><div class="pad">«${a}»</div><canvas></canvas></div>`,
  slip:()=>`<button class="slip" data-a="flip" aria-label="Перевернуть чек"><span class="f"><b>Таверна «Лимони»</b><br>стол 4<hr>24.10.2026, 23:40<hr>Два кофе, одна зивания</span><span class="bk" hidden>${a}</span></button>`,
@@ -346,7 +365,7 @@ const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>bl
 // ---------- экраны ----------
 const head=a=>`<div class="top"><h2>Акт ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Акт ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
 const V={
- start:()=>`<div class="cover"><img class="art" src="img/cover.jpg" alt="Двор таверны утром, на столе остатки ужина">${snd()}<div class="in stack"><h1>Последний ужин в «Лимони»</h1><p>${INTRO}</p>
+ start:()=>`<div class="cover"><img class="art" src="img/v2/cover.jpg" alt="Двор таверны утром, на столе остатки ужина">${snd()}<div class="in stack"><h1>Последний ужин в «Лимони»</h1><p>${INTRO}</p>
  <p><b>Игра на двоих, около полутора часов.</b> Каждый открывает её на своём телефоне и берёт свою роль. Улики у вас разные.</p>
  <p>Если играешь в одиночку, в конце акта выбери «Открыть без напарника».</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продолжить игру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Проверить звук</button></div></div>`,
  role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack">
@@ -357,12 +376,12 @@ const V={
  ${g.act?`<div class="box"><details><summary>Что случилось</summary><p>${INTRO}</p></details><details><summary>Правила</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
  <button class="txt" data-a="test">Проверить звук</button><br><button class="txt" data-a="exit">Выйти к выбору роли</button></div>`},
  map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
- return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Всё найдено':`Улики: ${f} из ${my.length}`}</i></span></button>`}).join('')}</div>
+ return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v2/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Всё найдено':`Улики: ${f} из ${my.length}`}</i></span></button>`}).join('')}</div>
  ${n?`<p class="left">Осмотри все места. Осталось улик: ${n}.</p>`:`<p class="left">Все улики этого акта у тебя.</p>${a<3&&a==g.act?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">Посмотреть улики</button>`}</div>`},
  scene:()=>{const g=G(),p=PLACES[place],mineAt=s=>s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),all=p.s.flatMap(mineAt);
- return `<div class="scene"><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Назад к местам">‹</button><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} из ${all.length}</span>${snd()}</div>
- <div class="stage"><div class="pic3" data-a="miss" style="background:url(img/${place}-s.jpg) center/100% 100%"><img src="img/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Осмотреть: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
- <div class="sfoot"><p class="say" id="say" role="status">${all.every(has)?'Здесь всё найдено.':'Нажимай на всё подозрительное.'}</p><div class="row">${all.every(has)?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?'К другим местам':'Посмотреть улики'}</button>`:`<button data-a="light">Подсветить</button>`}</div></div></div>`},
+ return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Назад к местам">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} из ${all.length}</span></div>${snd()}</div>
+ <div class="blur" style="background-image:url(img/v2/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v2/${place}-s.jpg)"><img src="img/v2/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Осмотреть: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
+ <div class="sfoot"><p class="say glass" id="say" role="status">${all.every(has)?'Здесь всё найдено.':'Нажимай на подозрительное.'}</p><div class="row">${all.every(has)?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?'К другим местам':'Посмотреть улики'}</button>`:`<button data-a="light">Подсветить</button>`}</div></div></div>`},
  clues:()=>{const g=G(),a=Math.min(tab,g.act),given=g.given[a],n=left(a);
  const item=(c,own)=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${c.id}</span><span>${c.t}${g.given[c.act]==c.id&&own?'<i>отдана напарнику</i>':''}</span></button>`;
  const got=g.got.map(card);
@@ -399,7 +418,18 @@ const V={
  <div class="box stack"><h3>Помогите сделать игру лучше</h3><div><label for="tz">На какой минуте вы впервые вспомнили про перевод часов?</label><input id="tz" inputmode="numeric" data-f="marks.tz"></div><div><label for="fb">Где спорили, где скучали, врали ли друг другу?</label><textarea id="fb" rows="4" data-f="marks.fb"></textarea></div><button class="go" data-a="copy">Скопировать отчёт об игре</button><p class="small" id="copied">В отчёте время каждого акта, подсказки и ваши ответы. Отправьте его автору.</p></div>
  <button class="txt" data-a="reset">Начать заново</button></div>`}};
 
+// Живой фон места: один и тот же <video> переживает перерисовку экрана, картинка под ним равна первому кадру. Не запустилось (режим энергосбережения) - остаётся картинка
+let live;
+function liven(){
+ const pic=app.querySelector('.pic3'),k=pic&&PLACES[place].v&&!still?place:null;
+ if(!k){live?.pause();return}
+ if(live?.dataset.k!=k){live?.pause();const v=live=document.createElement('video');v.dataset.k=k;v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
+ pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
+
 function render(top){
+ const y=app.scrollTop,x=top?null:$('.stage')&&[$('.stage').scrollLeft,$('.stage').scrollTop];
  const g=S.role&&G();
  if(!g)app.innerHTML=V.start();
  else if(view=='scene')app.innerHTML=V.scene();
@@ -410,7 +440,9 @@ function render(top){
   clock();
  }
  haptics(app);amb(g&&view=='scene'?PLACES[place].amb:null);
- if(top)scrollTo(0,0);
+ app.scrollTop=top?0:y;
+ liven();
+ const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('Картинку можно двигать пальцем.')}
 }
 function clock(){const e=$('#clock'),g=G();if(e&&g){const a=Math.min(tab,g.act);e.textContent='В этом акте вы уже '+mins(g.at[a],g.at[a+1]||g.at.end||Date.now())+' мин'}}
 setInterval(()=>S.role&&clock(),2e4);
@@ -440,7 +472,7 @@ const A={
  card(v){play('paper');show(v)},
  scene(v){place=v;view='scene';play('door',.5);render(1)},
  miss(v,k,e){ripple(e);play('miss');buzz(15);say(['Здесь ничего.','Пусто.','Просто камни и пыль.','Не то.'][Math.random()*4|0])},
- light(){const p=app.querySelector('.pic3');p.classList.remove('hint');void p.offsetWidth;p.classList.add('hint');play('tap')},
+ light(){const p=app.querySelector('.pic3');p.classList.remove('hint');void p.offsetWidth;p.classList.add('hint');play('tap');const q=p.querySelector('.todo'),st=p.parentNode;if(q){const a=q.offsetLeft-st.scrollLeft;const b=q.offsetTop-st.scrollTop;if(a<40||a>st.clientWidth-40||b<90||b>st.clientHeight-90)st.scrollTo({left:q.offsetLeft-st.clientWidth/2,top:q.offsetTop-st.clientHeight/2,behavior:'smooth'})}},
  spot(v,k,e){const s=PLACES[place].s[v],g=G(),m=s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),id=m.find(x=>!has(x));
   if(id){ripple(e,1);g.found.push(id);play('found');buzz([30,50,60]);render();setTimeout(()=>{if(view=='scene'&&!dlg.open)show(id,1)},650)}
   else if(m.length){play('paper');show(m.at(-1))}
@@ -473,7 +505,7 @@ const A={
 const act=e=>{if(e.target==dlg)return dlg.close();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
  const at=b.dataset;A[at.a](at.v,at.k,e);save();
  if(!dlg.open&&at.v&&at.a!='spot')app.querySelector(`[data-a="${at.a}"][data-v="${at.v}"]${at.k?`[data-k="${at.k}"]`:''}`)?.focus({preventScroll:true})};
-document.addEventListener('click',e=>{wake();IOS?setTimeout(act,0,e):act(e)}); // на айфоне сначала срабатывает отдача переключателя, потом действие
+document.addEventListener('click',e=>{wake();if(live?.isConnected&&live.paused&&live.src)live.play().catch(()=>{});IOS?setTimeout(act,0,e):act(e)}); // на айфоне сначала срабатывает отдача переключателя, потом действие
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[a,b]=f.split('.'),g=G();b?g[a][b]=e.target.value:g[a]=e.target.value;save()});
 document.addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim(),c=C.find(c=>c.code==v),g=G(),err=t=>{$('#err').textContent=t;play('miss');buzz([40,60,40]);shake($('#cf'))};
  if(!c)return err('Такого кода нет. Проверь цифры.');
