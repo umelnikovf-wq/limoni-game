@@ -259,6 +259,12 @@ nav button{max-width:150px}
 @media(max-width:360px){.sbar .ttl h2{font-size:17px}.top h2{font-size:22px}}
 .swap h3{margin-bottom:12px}
 @media(max-width:360px){.scene .tools [data-a=help]{display:none}.sw{gap:8px}.sw .face{width:40px;height:40px}.sw span b,.sw button{font-size:15px}.sw button{padding:8px 10px}.sw span{overflow-wrap:anywhere}#na-rules p{font-size:16px;margin-bottom:14px}.nr-p{min-height:150px!important;flex-basis:150px}}
+
+.clip{display:block;position:relative;border-radius:14px;overflow:hidden;margin-bottom:14px}
+.clip>.pic{margin:0}
+.clipv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;pointer-events:none}
+.clipv.on{opacity:1}
+@media(max-width:430px){.sbar .ttl h2{font-size:17px}.sbar .ttl{gap:8px}}
 </style></head><body style="--na-bg:url(img/v1/cover-wide.jpg)">
 <div id="app"></div><dialog id="dlg"></dialog>
 <script>
@@ -681,13 +687,13 @@ const CODES=(()=>{const L=C.map(c=>({ids:[c.id]})),comb=(a,k)=>k?a.flatMap((x,i)
 const bundle=a=>CODES.find(x=>x.n==G().n&&x.r==S.role&&x.a==a&&x.ids.join()==G().given[a].join()).code;
 
 const RING=()=>`<svg viewBox="0 0 200 150" class="ringpic" role="img" aria-label="${_('Кольцо с плетёным узором')}"><ellipse cx="100" cy="78" rx="66" ry="52" fill="none" stroke="#8a5a14" stroke-width="27"/><ellipse cx="100" cy="76" rx="66" ry="52" fill="none" stroke="#e9b949" stroke-width="22"/>${Array.from({length:30},(_,i)=>{const t=i*12*Math.PI/180,x=100+66*Math.cos(t),y=76+52*Math.sin(t);return `<path d="M-9-7Q0 9 9-7M-9 7Q0-9 9 7" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i*12+90}) scale(.72 1)" fill="none" stroke="#8a5a14" stroke-width="3"/>`}).join('')}</svg>`;
-const PIC={cctv:()=>`<img src="img/v1/cctv.jpg" alt="${_('Кадр с камеры: рука на кнопке домофона, на пальце кольцо с плетёным узором')}">`,
- pool:()=>`<img src="img/v1/poolcat.jpg" alt="${_('Мокрый чёрный кот у бассейна, все лапы чёрные, в воде белое пятно')}">`};
+const PIC={cctv:()=>`<img data-clip="cctv" src="img/v1/cctv.jpg" alt="${_('Кадр с камеры: рука на кнопке домофона, на пальце кольцо с плетёным узором')}">`,
+ pool:()=>`<img data-clip="poolcat" data-once src="img/v1/poolcat.jpg" alt="${_('Мокрый чёрный кот у бассейна, все лапы чёрные, в воде белое пятно')}">`};
 const own=(s,c)=>s.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,a,b)=>c.own==S.role?a:b);
 const block=([k,a,b],i,first)=>({p:()=>`<p>${a}</p>`,q:()=>`<div class="who">${face({img:a})}<span>${PEOPLE[a].n}</span></div><p class="q">${qt(b)}</p>`,
  log:()=>`<div class="log">${a.map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>`,
  chat:()=>a.map(([w,t,m],n)=>`<div class="msg" ${first?`style="animation-delay:${n*.7+.3}s"`:''}><small>${w}, ${t}</small>${m}</div>`).join(''),
- img:()=>HAVE.has(a)?`<img class="pic" src="img/v1/${a}.jpg" alt="">`:'',ring:RING,
+ img:()=>HAVE.has(a)?`<span class="clip"><img class="pic" data-clip="${a}" ${a=='neigh'?'data-once':''} src="img/v1/${a}.jpg" alt=""></span>`:'',ring:RING,
  wipe:()=>`<div class="scr" data-g="dust">${PIC[a]()}<canvas></canvas></div>`,
  rub:()=>`<div class="scr" data-g="paper"><div class="pad">${qt(a)}</div><canvas></canvas></div>`,
  slip:()=>`<button class="slip" data-a="flip" aria-label="${_('Перевернуть')}"><span class="f">${b}</span><span class="bk" hidden>${a}</span></button>`,
@@ -782,7 +788,7 @@ const V={
  const say=(o,v)=>o.find(x=>x[0]==v)[1],row=(t,o,k,ok)=>`<div><span>${t}<br><b class="l">${say(o,f[k])}</b>${ok?'':`<br>${_('На самом деле: {0}',say(o,END[k]))}`}</span><b>${ok?_('Верно'):_('Мимо')}</b></div>`;
  return `<div class="stack"><div class="verdict ${win?'':'bad'}"><img class="face" src="img/v1/graf.jpg" alt=""><h2>${win?a3&&a4?_('Кот найден, и вы поняли всё'):_('Кот найден!'):_('Кот нашёлся без вас')}</h2><p>${win?a3&&a4?_('Вы угадали даже то, чего не знал никто из героинь.'):a3?_('Про мужа вы всё поняли. А вот кольца всё это время были у вас под носом.'):_('Граф успел к церемонии. Но чей это был муж, вас всё-таки удивило.'):END.lose}</p></div>
  <div class="box"><h3 style="margin-bottom:12px">${_('Ваши ответы')}</h3><div class="log">${row(_('Где кот?'),Q1,'q1',a1)}${row(_('Кто увёз?'),Q2,'q2',a2)}${row(_('Где кольца?'),Q4,'q4',a4)}${row(_('Чей муж?'),Q3,'q3',a3)}</div></div>
- <div class="box"><h3 style="margin-bottom:12px">${_('Что было дальше')}</h3><img class="pic fin" src="img/v1/finale.jpg" alt="">${END.story.map(x=>`<p>${x}</p>`).join('')}</div>
+ <div class="box"><h3 style="margin-bottom:12px">${_('Что было дальше')}</h3><span class="clip"><img class="pic fin" data-clip="finale" data-once src="img/v1/finale.jpg" alt=""></span>${END.story.map(x=>`<p>${x}</p>`).join('')}</div>
  <div class="box"><h3 style="margin-bottom:6px">${_('Все странности, по одной')}</h3><p class="small">${_('В скобках номера карточек, где это было.')}</p>${END.odd.map(([q,x,c])=>`<div class="odd"><b>${q}</b><p>${x} <span class="small">(${no(c)})</span></p></div>`).join('')}<details><summary>${_('Ночь по минутам')}</summary>${ol(END.night)}</details></div>
  <div class="box stack"><h3>${_('Тайны и миссии')}</h3><p class="small">${_('Отметьте, кто справился со своей миссией.')}</p>${team().map(k=>{const r=ROLES[k];return `<div class="mis">${face(r)}<div><b>${r.n}.</b> ${r.truth} ${r.truth2}<br><span class="small">${_('Миссия: {0}',r.mission)} ${r.mission2}</span></div></div><button class="tick" data-a="mark" data-v="${k}" aria-pressed="${!!m[k]}">${_('Обе миссии выполнены')}</button>`}).join('')}</div>
  <div class="box stack"><h3>${_('Помогите сделать игру лучше')}</h3><div><label for="tz">${_('Когда вы впервые подумали, что муж не чей-то из девочек?')}</label><input id="tz" data-f="marks.tz"></div><div><label for="fb">${_('Где смеялись, где скучали, что показалось нестыковкой?')}</label><textarea id="fb" rows="4" data-f="marks.fb"></textarea></div><button class="go" data-a="copy">${_('Скопировать отчёт об игре')}</button><p class="small" id="copied">${_('В отчёте время каждого акта, подсказки и ваши ответы. Отправьте его автору.')}</p></div>
@@ -792,7 +798,14 @@ let live; // один и тот же <video> переживает перерис
 function liven(){const pic=app.querySelector('.pic3,.cover .art'),k=pic&&!still?pic.className=='art'?'cover-wide':place:null;if(!k){live?.pause();return}
  if(live?.dataset.k!=k){live?.pause();const e=live=document.createElement('video');e.dataset.k=k;e.muted=e.loop=e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('aria-hidden','true');e.onplaying=()=>e.classList.add('on');vurl(k).then(u=>{e.src=u;if(live==e)e.play().catch(()=>{})}).catch(()=>{})}
  pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
+// Видео на карточках и в финале: ложится поверх картинки, играет, только пока видно. data-once: доиграть, постоять на последнем кадре и повторить
+const NOCLIP=new Set(['graf']),seen=new IntersectionObserver(a=>a.forEach(({target:e,isIntersecting:on})=>{e.vis=on;on?e.src&&e.play().catch(()=>{}):e.pause()}),{threshold:.2});
+const clips=()=>{if(!still)document.querySelectorAll('img[data-clip]:not([data-on])').forEach(i=>{i.dataset.on=1;const k=i.dataset.clip;if(NOCLIP.has(k))return;
+ const e=document.createElement('video');e.className='clipv';e.muted=e.playsInline=true;e.loop=!('once' in i.dataset);e.setAttribute('playsinline','');e.setAttribute('aria-hidden','true');e.onplaying=()=>e.classList.add('on');
+ e.onended=()=>setTimeout(()=>{if(e.vis&&e.isConnected)e.play().catch(()=>{})},2500);i.after(e);seen.observe(e);
+ vurl(k).then(u=>{e.src=u;if(e.vis)e.play().catch(()=>{})}).catch(()=>{})})};
+new MutationObserver(clips).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.querySelectorAll('.clipv').forEach(e=>{if(e.vis&&!e.ended)e.play().catch(()=>{})});if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
 function render(top){
  NA.tipOff();setTimeout(tips,300);
  const y=app.scrollTop,x=top?null:$('.stage')&&[$('.stage').scrollLeft,$('.stage').scrollTop],g=S.role&&G();
