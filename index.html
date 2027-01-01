@@ -12,22 +12,36 @@
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Yeseva+One&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-html{background:#07102a;scroll-snap-type:y proximity}
-body{margin:0;color:#fff6d6;font:18px/1.5 Onest,system-ui,sans-serif}
+*{box-sizing:border-box}html{background:#0a0f24}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#fff6d6;font:17px/1.45 Onest,system-ui,sans-serif;overflow-x:clip}
 h1,h2,p{margin:0}h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance}
-header{position:absolute;z-index:2;inset:0 0 auto;padding:calc(22px + env(safe-area-inset-top,0px)) 22px 60px;background:linear-gradient(#07102ae6,#07102a00)}
-h1{font-size:30px;color:#ffd93b}header p{font-size:16px;max-width:34ch}
-/* Одна игра = один плакат на весь экран. Новая игра: скопировать <section> */
-.game{position:relative;min-height:88vh;min-height:88svh;display:flex;align-items:flex-end;overflow:hidden;scroll-snap-align:start}
-.game>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.game>.up{top:-15%}
-.game::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(#07102a00,#07102af0 72%)}
-.in{position:relative;z-index:1;width:100%;max-width:560px;padding:22px 22px calc(30px + env(safe-area-inset-bottom,0px))}
-h2{font-size:clamp(40px,11.5vw,64px);margin-bottom:12px}.in p{margin-bottom:20px;max-width:36ch}
-.play{display:block;background:#ffd93b;color:#0f1d47;text-decoration:none;text-align:center;font-weight:700;border-radius:14px;padding:16px 24px}
-.play:hover{background:#ffe569}.play:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media(min-width:860px){.game{align-items:center}.game>video{left:auto;width:min(56.25vh,50vw);right:8vw}.game>.up{top:0}.game::after{display:none}.in{margin-left:8vw;max-width:min(520px,36vw)}header{padding-left:calc(8vw + 22px);background:none}h1{font-size:38px}.play{display:inline-block;min-width:240px}}
+/* Фон: доска с уликами (board.js), нити и луч фонарика */
+#bd{position:fixed;inset:0;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}
+#bd img,#bd svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bd path{fill:none;stroke:#d3201a;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;animation:th .5s ease-out both}
+@keyframes th{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0}}
+#bd .t{display:none}@media(max-aspect-ratio:4/5){#bd .w{display:none}#bd .t{display:block}}
+#lt{position:absolute;left:-150vmax;top:-150vmax;width:300vmax;height:300vmax;will-change:transform;background:radial-gradient(circle,#ffe9a81f 0,#ffdf9a14 clamp(90px,17vmin,190px),#0a0f2466 clamp(150px,27vmin,290px),#0a0f24d9 clamp(220px,42vmin,460px))}
+header::before{content:"";position:absolute;z-index:-1;left:50%;top:0;width:min(100%,640px);height:100%;translate:-50%;background:radial-gradient(closest-side,#0a0f24e0 45%,#0a0f2400)}
+header{position:relative;z-index:0;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 8px;text-align:center;text-shadow:0 1px 10px #0a0f24,0 0 24px #0a0f24}
+.lg{display:flex;justify-content:center;gap:4px;width:max-content;margin:0 auto 20px;padding:4px;border-radius:14px;background:#0a0f24d9;text-shadow:none}
+.lg button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer}
+.lg button[aria-pressed=true]{background:#fff6d6;color:#0f1d47;font-weight:700}
+h1{font-size:clamp(50px,15vw,84px);color:#ffd93b}header p{max-width:36ch;margin:8px auto 0}
+main{flex:1;display:flex;flex-direction:column;justify-content:center}
+/* Игры в ряд. Новая игра: скопировать <article> перед последней карточкой */
+.row{display:flex;justify-content:safe center;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:26px max(20px,calc(50vw - 590px)) calc(28px + env(safe-area-inset-bottom,0px))}
+.row::-webkit-scrollbar{display:none}
+article{position:relative;flex:0 0 min(80vw,370px);scroll-snap-align:center;display:flex;flex-direction:column;padding:12px 12px 16px;background:linear-gradient(#fffdf3,#f3ead6);color:#0f1d47;box-shadow:0 18px 34px #0009;rotate:-.8deg}
+article:nth-child(2n){rotate:.8deg}
+article::before{content:"";position:absolute;z-index:1;left:50%;top:-11px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a86,#d3241c 45%,#7d0f0c);box-shadow:4px 8px 7px #0007}
+article img,.no{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.no{display:grid;place-items:center;background:#15265a;color:#ffd93b;font:130px/1 "Yeseva One",Georgia,serif}
+h2{font-size:27px;margin:16px 4px 6px}article p{margin:0 4px 12px}.f{font-weight:700}
+.play{margin:auto 4px 0;display:block;background:#b3201c;color:#fff;text-decoration:none;text-align:center;font-weight:700;border-radius:12px;padding:15px 20px}
+.play:hover{background:#cb2a25}:focus-visible{outline:3px solid #ffd93b;outline-offset:3px}
+.ar{display:none;justify-content:center;gap:10px;padding-bottom:22px}.ar button{width:48px;height:48px;border:0;border-radius:50%;background:#fff6d6;color:#0f1d47;font:24px/1 Onest,sans-serif;cursor:pointer}
+@media(hover:hover){.ar.on{display:flex}}
 #na-gate{position:fixed;inset:0;z-index:99;display:flex;align-items:flex-end;justify-content:center;overflow:auto;background:#07102a;isolation:isolate;color:#fff6d6;font:18px/1.45 Onest,system-ui,sans-serif}
 #na-gate::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#07102a33,#07102af2 64%),var(--na-bg) 50% 30%/cover}
 #na-gate>div{width:100%;max-width:440px;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px))}
@@ -42,15 +56,20 @@ h2{font-size:clamp(40px,11.5vw,64px);margin-bottom:12px}.in p{margin-bottom:20px
 #na-gate button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(min-width:860px){#na-gate{align-items:center}}
 
-.lg{position:absolute;right:14px;top:calc(16px + env(safe-area-inset-top,0px));min-height:44px;padding:0 10px;background:none;border:0;color:inherit;font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-</style></head><body style="--na-bg:url(limoni/img/v3/cover.jpg)">
-<header><h1>No Alibi</h1><button class="lg" lang="ru">Русский</button><p data-t="0">Детективные игры для компании</p></header>
-<main>
-<section class="game"><video muted loop playsinline poster="limoni/img/v3/cover.jpg" src="limoni/video/cover.mp4" aria-hidden="true"></video>
-<div class="in"><h2 data-t="1">Последний ужин в «Лимони»</h2><p data-t="2">Хозяина таверны нашли мёртвым в запертой кладовке. Игра на двоих, около полутора часов, с двух телефонов.</p><a class="play" href="limoni/" data-t="3">Играть</a></div></section>
-<section class="game"><video muted loop playsinline class="up" poster="cat/img/v1/cover.jpg" src="cat/video/cover.mp4" aria-hidden="true"></video>
-<div class="in"><h2 data-t="4">Кот, кольца и чей-то муж</h2><p data-t="5">Утро после девичника. Пропал кот, который должен был нести кольца на свадьбе. Детективная комедия для компании от 2 до 6, около двух часов.</p><a class="play" href="cat/" data-t="3">Играть</a></div></section>
-</main>
+/* На главной вход стоит прямо на доске, без общей картинки */
+#na-gate{background:none}#na-gate::before{background:linear-gradient(#0a0f2400 20%,#0a0f24f2 66%)}body:has(#na-gate)>:is(header,main){visibility:hidden}
+@media(min-width:860px){#na-gate::before{background:radial-gradient(circle,#0a0f24f2 240px,#0a0f2400 560px)}}
+@media(prefers-reduced-motion:reduce){#bd path{animation:none}}
+</style></head><body>
+<div id="bd" aria-hidden="true"><picture><source media="(max-aspect-ratio:4/5)" srcset="board-tall.jpg"><img src="board-wide.jpg" alt=""></picture>
+<svg class="t" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice"></svg><svg class="w" viewBox="0 0 2200 1375" preserveAspectRatio="xMidYMid slice"></svg><div id="lt"></div></div>
+<header><div class="lg" role="group" aria-label="Language"><button lang="uk">Українська</button><button lang="ru">Русский</button><button lang="en">English</button></div>
+<h1>No Alibi</h1><p data-t="0">Детективные игры для компании. У каждого свой телефон и свои улики, врать можно.</p></header>
+<main><div class="row">
+<article><img src="row-limoni.jpg" alt=""><h2 data-t="1">Последний ужин в «Лимони»</h2><p class="f" data-t="2">2 игрока, около 1,5 часа</p><p data-t="3">Хозяина таверны нашли мёртвым в запертой кладовке.</p><a class="play" href="limoni/" data-t="4">Играть</a></article>
+<article><img src="row-cat.jpg" alt=""><h2 data-t="5">Кот, кольца и чей-то муж</h2><p class="f" data-t="6">От 2 до 6 игроков, около 2 часов</p><p data-t="7">Утро после девичника. Пропал кот, который должен был нести кольца на свадьбе.</p><a class="play" href="cat/" data-t="4">Играть</a></article>
+<article><div class="no" aria-hidden="true">?</div><h2 data-t="8">Следующее дело</h2><p class="f" data-t="9">Скоро</p><p data-t="10">Ещё собираем улики. Новая игра появится здесь.</p></article>
+</div><div class="ar"><button aria-label="←">←</button><button aria-label="→">→</button></div></main>
 <script>
 // Общий вход No Alibi: язык и 18+. Вставляется сборкой во все страницы. Ключи общие для всех игр домена:
 // noalibi-lang = uk | ru | en, noalibi-18 = 1. Страница зовёт NA.start(lang=>...), смена языка: NA.ask()
@@ -73,12 +92,26 @@ const NA=(()=>{
   draw();document.body.append(o);o.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
  return{start(f){cb=f;lang&&adult?go():open(go)},ask(){open(null,true)},name:l=>T[l][0],get lang(){return lang}}})();
 
-const L={uk:['Детективні ігри для компанії','Остання вечеря в «Лімоні»','Господаря таверни знайшли мертвим у замкненій коморі. Гра на двох, близько півтори години, з двох телефонів.','Грати','Кіт, каблучки і чийсь чоловік','Ранок після дівич-вечора. Зник кіт, який мав нести каблучки на весіллі. Детективна комедія для компанії від 2 до 6, близько двох годин.'],
-en:['Detective games to play together','The Last Dinner at Limoni','The owner of a taverna was found dead in a locked pantry. A game for two, about an hour and a half, on two phones.','Play','The Cat, the Rings and Somebody’s Husband','The morning after a hen party. The cat who was meant to carry the wedding rings is gone. A mystery comedy for 2 to 6 players, about two hours.']};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const L={ru:$$('[data-t]').reduce((a,e)=>(a[e.dataset.t]=e.textContent,a),[]),
+uk:['Детективні ігри для компанії. У кожного свій телефон і свої докази, брехати можна.','Остання вечеря в «Лімоні»','2 гравці, близько 1,5 години','Господаря таверни знайшли мертвим у замкненій коморі.','Грати','Кіт, каблучки і чийсь чоловік','Від 2 до 6 гравців, близько 2 годин','Ранок після дівич-вечора. Зник кіт, який мав нести каблучки на весіллі.','Наступна справа','Незабаром','Ще збираємо докази. Нова гра з’явиться тут.'],
+en:['Detective games to play together. Everyone has their own phone and their own clues, and lying is allowed.','The Last Dinner at Limoni','2 players, about 1.5 hours','The owner of a taverna was found dead in a locked pantry.','Play','The Cat, the Rings and Somebody’s Husband','2 to 6 players, about 2 hours','The morning after a hen party. The cat who was meant to carry the wedding rings is gone.','The next case','Coming soon','We’re still gathering clues. The new game will appear here.']};
+const TT={ru:'Детективные игры для компании',uk:'Детективні ігри для компанії',en:'Detective games to play together'};
+function say(l){$$('[data-t]').forEach(e=>e.textContent=L[l][e.dataset.t]);document.title='No Alibi. '+TT[l];document.documentElement.lang=l;$$('.lg button').forEach(b=>b.setAttribute('aria-pressed',b.lang==l))}
+$$('.lg button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('noalibi-lang',b.lang)}catch{}say(b.lang)});
+// Нити между булавками: координаты печатает board.js
+const PIN={t:[[198,29],[571,6],[921,37],[188,432],[892,489],[533,359],[168,842],[548,805],[933,900],[229,1310],[552,1262],[922,1373],[344,1641],[745,1660],[724,301],[367,320],[713,1184],[367,1184]],w:[[158,76],[540,39],[868,58],[1264,34],[1615,62],[2020,90],[213,512],[581,497],[1020,543],[1422,483],[1822,526],[2076,608],[251,1019],[692,997],[1089,1005],[1553,983],[1945,1038],[352,395],[1078,381],[1606,863],[858,863],[1980,423]]},
+TIE={t:'0-15 15-5 5-14 14-1 14-2 3-15 14-4 3-6 5-7 4-8 6-17 17-7 7-16 16-8 17-9 16-10 16-11 9-12 10-13',w:'0-17 17-1 17-6 17-7 1-18 2-18 18-3 18-8 18-9 7-20 20-8 20-13 20-12 9-19 19-10 19-15 19-14 19-16 3-21 4-21 21-5 21-10 21-11'};
+for(const k in TIE)$('#bd .'+k).innerHTML=TIE[k].split(' ').map((s,i)=>{const[a,b]=s.split('-').map(n=>PIN[k][n]);return`<path pathLength="1" style="animation-delay:${.4+i*.14}s" d="M${a}Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+22} ${b}"/>`}).join('');
+// Луч сам бродит по доске, а за мышью или пальцем идёт следом
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,lt=$('#lt');let x=innerWidth*.5,y=innerHeight*.2,px,py,till=0;
+const put=()=>lt.style.transform=`translate3d(${x}px,${y}px,0)`;
+if(!calm){for(const e of['pointermove','pointerdown'])addEventListener(e,v=>{px=v.clientX;py=v.clientY;till=performance.now()+1800},{passive:true});
+const step=t=>{const own=t>till,X=own?innerWidth*(.5+.42*Math.sin(t/3100)):px,Y=own?innerHeight*(.5+.44*Math.sin(t/4700-1.3)):py,k=own?.025:.12;x+=(X-x)*k;y+=(Y-y)*k;put();requestAnimationFrame(step)};requestAnimationFrame(step)}put();
+const row=$('.row'),ar=$('.ar'),fit=()=>ar.classList.toggle('on',row.scrollWidth>row.clientWidth+4);addEventListener('resize',fit);fit();
+ar.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>row.scrollBy({left:(i?1:-1)*($('article').offsetWidth+18),behavior:calm?'auto':'smooth'}));
 // GitHub Pages держит страницы в кэше 10 минут: заранее обновляем страницы игр, чтобы по кнопке не открылась старая
-document.querySelectorAll('a.play').forEach(a=>fetch(a.href,{cache:'reload'}).catch(()=>{}));
-NA.start(l=>{if(L[l]){document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L[l][e.dataset.t]);document.title='No Alibi. '+L[l][0]}
-const b=document.querySelector('.lg');b.textContent=NA.name(l);b.lang=l;b.onclick=()=>NA.ask();
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('video').forEach(v=>v.play().catch(()=>{}))});
+$$('a.play').forEach(a=>fetch(a.href,{cache:'reload'}).catch(()=>{}));
+NA.start(say);
 </script>
 </body></html>
