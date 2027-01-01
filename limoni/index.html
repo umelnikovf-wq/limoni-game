@@ -169,12 +169,26 @@ nav button{max-width:150px}
 .tip{font-size:15px;color:var(--mute);margin-bottom:8px}
 [data-hap]{position:absolute;inset:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}[data-hap] input{position:absolute;width:1px;height:1px;margin:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style></head><body>
-<div id="app"></div><dialog id="dlg" aria-label="Карточка"></dialog>
-<script>
-// ---------- ДЕЛО. Тексты карточек взяты из документов на двоих ----------
-// Блоки карточки: p текст, q показания, log строки журнала, chat сообщения, cam видео с камеры, photo фото с лупой.
-// Блоки-действия, текст после них открывается, когда действие сделано: wipe стереть пыль, rub заштриховать, slip перевернуть, dna удержать, seal сломать печать
+#na-gate{position:fixed;inset:0;z-index:99;display:flex;align-items:flex-end;justify-content:center;overflow:auto;background:#07102a;isolation:isolate;color:#fff6d6;font:18px/1.45 Onest,system-ui,sans-serif}
+#na-gate::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#07102a33,#07102af2 64%),var(--na-bg) 50% 30%/cover}
+#na-gate>div{width:100%;max-width:440px;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+#na-gate .na-b{display:block;font:400 clamp(52px,16vw,72px)/1 "Yeseva One",Georgia,serif;color:#ffd93b;margin-bottom:26px}
+#na-gate p{margin:0 0 18px}
+#na-gate button{display:block;text-align:center;width:100%;min-height:54px;margin:0;padding:12px 16px;border:0;border-radius:14px;font:inherit;color:inherit;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#na-gate .na-l{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
+#na-gate .na-l button{padding:12px 2px;font-size:clamp(14px,4.1vw,16px);background:#10265ccc;box-shadow:inset 0 0 0 1.5px #fff6d64d}
+#na-gate .na-l button[aria-pressed=true]{background:#fff6d6;color:#0f1d47;font-weight:700}
+#na-gate .na-y{background:#ffd93b;color:#0f1d47;font-weight:700}
+#na-gate .na-n{margin-top:6px;text-decoration:underline;text-underline-offset:3px}
+#na-gate button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(min-width:860px){#na-gate{align-items:center}}
+</style></head><body style="--na-bg:url(img/v3/cover.jpg)">
+<div id="app"></div><dialog id="dlg"></dialog>
+<script type="text/plain" id="g-ru">
+document.getElementById('dlg').setAttribute('aria-label','Карточка');
+
+
+
 const PEOPLE={
  maria:{n:'Мария',r:'жена',img:'maria'},
  nikos:{n:'Никос',r:'младший брат и совладелец',img:'nikos'},
@@ -183,13 +197,13 @@ const PEOPLE={
  viktor:{n:'Виктор Лейн',r:'покупатель',img:'viktor'},
  eleni:{n:'Кирия Элени',r:'78 лет, соседка из дома напротив',img:'eleni'}};
 const ROLES={
- d:{l:'Д',n:'Детектив',who:'Ставрос Павлу',short:'Показания, камеры, журналы',img:'stavros',
+ d:{l:IDL[0],n:'Детектив',who:'Ставрос Павлу',short:'Показания, камеры, журналы',img:'stavros',
   task:'У тебя показания, камеры и журналы. Твоя задача: проверить все алиби.',
   walk:[['до марины','12 минут'],['до отеля Виктора','18 минут'],['до пекарни','10 минут'],['до дома Марии','25 минут']],
   secret:'Никос твой старый друг. Сегодня в 7:10 он позвонил тебе и сказал: «С Андреасом беда. Посмотри камеру на марине, увидишь, что я был там». Напарнику ты об этом пока не говорил. Твой номер заканчивается на 47.',
   mission:'Сохрани свой секрет до конца и узнай, что скрывает напарник. Если решишь признаться раньше, потеряешь очко, но поможешь делу.',
   truth:'Дружит с Никосом и скрыл его звонок в 7:10. Тело нашли только в 8:05, так что знать о беде мог лишь тот, кто там был. Выдаёт карточка С13.'},
- s:{l:'С',n:'Судмедэксперт',who:'Дана Василиу',short:'Тело, вещи, телефоны, лаборатория',img:'dana',
+ s:{l:IDL[1],n:'Судмедэксперт',who:'Дана Василиу',short:'Тело, вещи, телефоны, лаборатория',img:'dana',
   task:'У тебя тело, вещи с места, телефоны и лаборатория. Твоя задача: установить время смерти и понять, что произошло в кладовке.',
   secret:'Ты была должна Андреасу 3 000 €. Утром на осмотре ты увидела в его блокноте страницу со своими инициалами и вырвала её. К убийству это отношения не имеет, но выглядит ужасно.',
   mission:'Сохрани свой секрет до конца и узнай, что скрывает напарник. Если решишь признаться раньше, потеряешь очко, но напарник перестанет гоняться за ложным следом.',
@@ -197,7 +211,7 @@ const ROLES={
 const ACTS={1:['Кто где был',{d:'у кого алиби на 3:40 есть, у кого нет и чьё звучит слишком гладко.',s:'у кого алиби на 3:40 есть, у кого нет и у кого была причина злиться.'}],
  2:['Кто врёт',{d:'кто соврал, зачем и кто вообще мог запереть кладовку снаружи.',s:'кто соврал, зачем и чья рука могла держать бутылку.'}],
  3:['Последняя проверка',{}]};
-const C=[ // id, акт, код, заголовок, блоки
+const C=[ 
 ['Д1',1,'4172','Осмотр кладовки',[['p','Дверь заперта снаружи. Тело нашли в 8:05, когда жена привезла ключ. Окон нет.'],['p','Ключи есть у троих: у Андреаса, у Марии и у Никоса. Ключ Андреаса лежал у него в кармане. Был и четвёртый, у повара. Он уверяет, что сдал его летом, но расписки нет.'],['p','На полу осколки бутылки и блокнот Андреаса. Одна страница вырвана, причём аккуратно.']]],
 ['Д2',1,'6835','Показания Никоса, брата',[['q','nikos','После ужина я ушёл к себе на лодку, на марину. Был там с полуночи и до утра. Под утро вышел покурить у ворот, где-то в 3:35. Там камера, проверьте. Про продажу? Ну, неприятно. Но это его решение.']]],
 ['Д3',1,'2916','Кадр с камеры у ворот марины',[['cam'],['p','Время на кадре: 25.10, 03:35:12. Часы камеры синхронизируются через интернет, в настройки никто не заходил.'],['p','На кадре Никос, лицо видно хорошо. Идёт быстро, куртка застёгнута. Правая рука обмотана светлой тканью.']]],
@@ -230,7 +244,7 @@ const C=[ // id, акт, код, заголовок, блоки
 ['С14',2,'8503','Находка среди осколков',[['p','Под осколками в кладовке лежала серебряная запонка с буквами V. L. Ни пыли, ни ржавчины: она пролежала там недолго.']]],
 ['С15',3,'1738','Опись стола Андреаса',[['p','В ящике конверт с подписью Андреаса: «Ключ Костаса, сдал 14 июля». Ключ внутри, к замку подходит.'],['p','Там же письмо банка: страховать жизнь обязательно, это условие кредита на дом. При страховом случае деньги получит банк, а не семья.']]]
 ].map(([id,act,code,t,b])=>({id,act,code,t,b,role:id[0]=='Д'?'d':'s'}));
-// Места. Точка: x%, y%, ширина%, высота%, что это, какие карточки прячет, что сказать, если улики тут (пока) нет
+
 const PLACES={
 pantry:{n:'Кладовка',r:.5625,v:1,amb:'cellar',s:[[61,52.5,15,12,'дверь с замком',['Д1'],'Дверь заперта на ключ. Замок осматривает детектив.'],[50,70.5,46,8,'каменная ступень',['С1'],'Каменная ступень. Её осматривает судмедэксперт.'],
  [70,79,26,8,'блокнот',['Д14'],{d:'Блокнот Андреаса. Одной страницы не хватает. К нему ещё вернёмся.',s:'Блокнот Андреаса. Ты знаешь, какой страницы в нём не хватает.'}],[24,77.5,30,9,'осколки',[],'Осколки зелёной бутылки. Их заберёт лаборатория.'],[87,70.5,26,10,'лимоны',[],'Ящик лимонов. Пахнет летом.'],[90,42,20,12,'вино',[],'Домашнее вино. Пыльное.']]},
@@ -256,7 +270,7 @@ const END={killer:'nikos',proof:['Д1','Д3','Д8','Д9','Д10','Д11','С8','С
  ['Время.','В ту ночь в 4:00 часы перевели на 3:00, поэтому время с 3:00 до 4:00 было дважды. Механические часы Андреаса остановились в первые 3:40. Камера сама перешла на зимнее время и сняла Никоса во вторые 3:35, через 55 минут после убийства. Его не было на марине не 33 минуты, а 1 час 33 минуты.']],
  before:['2:15–2:30, Виктор торгуется с Андреасом и уходит.','2:50–3:10, София ссорится с отцом.','3:02, Никос выходит с марины.','3:14, София уезжает на такси, Никос подходит к таверне.','3:40, ссора в кладовке, Андреас падает, часы останавливаются. Никос порезал ладонь бутылкой.','До 4:00 Никос убирает следы.'],
  after:['3:05, Элени смотрит в телефон, в таверне ещё горит свет.','Около 3:20 Никос запирает кладовку и уходит.','3:35, камера снимает его у ворот марины.','7:10, он звонит детективу.','8:05, находят тело.']};
-// Наглядный разбор времени для финала. Положение на шкале: сколько часов прошло с 1:00 на самом деле, всего шесть
+
 const TWICE=(()=>{const x=v=>(v/6*100).toFixed(2)+'%',bar=(a,b,c='',h='')=>`<div class="tl ${c}" aria-hidden="true"><i class="again"></i><b style="left:${x(a)};width:${x(b-a)}">${h}</b>`;
  return `<div class="box stack twice"><h3>Почему не сходились часы</h3><p>В ту ночь после 3:59 снова наступило 3:00. Один час прошёл дважды, он отмечен жёлтым. На часах его не видно, поэтому в карточках будто бы ошибки.</p>
  <div class="tl ax" aria-hidden="true"><i class="again"></i>${['1:00','2:00','3:00','3:00','4:00','5:00'].map((h,i)=>`<span style="left:${x(i)}">${h}</span>`).join('')}</div>
@@ -265,19 +279,18 @@ const TWICE=(()=>{const x=v=>(v/6*100).toFixed(2)+'%',bar=(a,b,c='',h='')=>`<div
  <div>${bar(2.033,3.583,'bad')}<em style="left:${x(2.667)}"></em></div><p><b>Никоса не было 1 час 33 минуты, а не 33 минуты.</b> Он вышел с марины в 3:02, а вернулся во вторые 3:35. Белая метка показывает первые 3:40, когда остановились часы Андреаса. Никос ещё был в таверне.</p></div></div>`})();
 const INTRO='Лимассол, старый город. Вечером Андреас Христу, 61 год, собрал близких в своей таверне «Лимони» и объявил, что в понедельник продаёт её. Утром его нашли мёртвым в кладовке.';
 const RULES=['В игре три акта примерно по 30 минут. Следующий акт открывайте одновременно.','Осматривай места и нажимай на всё подозрительное: так находятся улики. Не получается найти, нажми «Подсветить».','Рассказывай об уликах своими словами. Врать можно, но только на словах: сами карточки всегда настоящие.','В конце первого и второго акта отдай напарнику одну карточку на выбор. У неё есть код: напарник вводит его у себя, и карточка появляется в его телефоне.','В третьем акте напарник может попросить любую карточку по номеру, и отказать нельзя. Свою роль и секрет показывать не нужно никогда.','Обвините не того, проиграете оба.'];
-</script>
-<script>
+
 {
-// ---------- рисунки ----------
+
 const face=p=>`<img class="face" src="img/v3/${p.img}.jpg" alt="" width="260" height="260">`;
 const ART={
  watch:()=>`<svg class="pic" viewBox="0 0 400 240" role="img" aria-label="Разбитые наручные часы, стрелки на 3:40"><path d="M0 0H400V240H0Z" fill="#b9ad98"/><path d="M0 170L400 130V240H0Z" fill="#9c8f79"/><path d="M164-10H236L230 60H170Z M170 180H230L236 250H164Z" fill="#6b3b1e"/><circle cx="207" cy="128" r="82" fill="#0003"/><circle cx="200" cy="120" r="82" fill="#c9a24a"/><circle cx="200" cy="120" r="70" fill="#fbf5e2"/>${Array.from({length:12},(_,i)=>`<path d="M200 56V${i%3?64:70}" stroke="#33291c" stroke-width="${i%3?2:5}" transform="rotate(${i*30} 200 120)"/>`).join('')}<path d="M200 120V82" stroke="#33291c" stroke-width="7" stroke-linecap="round" transform="rotate(110 200 120)"/><path d="M200 120V66" stroke="#33291c" stroke-width="4" stroke-linecap="round" transform="rotate(240 200 120)"/><circle cx="200" cy="120" r="5" fill="#d22c1f"/><path d="M232 88L200 52M232 88L268 106M232 88L246 66 262 74M232 88L212 112 176 104M232 88L236 130 262 150M212 112L206 150 184 184" stroke="#5f6b73" stroke-width="2" fill="none"/><path d="M232 88L246 66 262 74 268 106Z" fill="#fff9"/></svg>`};
 const ico={map:'<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/>',on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9c1.500 2 1.500 4 0 6M19 6c3 4 3 8 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',role:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',clues:'<path d="M4 5h11v15H4zM8 2h12v15"/><path d="M7 10h5M7 14h5"/>',people:'<circle cx="8" cy="9" r="3.500"/><circle cx="17" cy="10" r="2.500"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M15 15c4-1 7 1 7 5"/>',end:'<path d="M5 22V3M5 4h13l-3 4.500 3 4.500H5"/>'};
 
-// ---------- звук ----------
+
 const SND='hall bakery sea street cellar lab found door pencil win lose clock'.split(' '),buf={};let ctx,master,loop;
 const PHONE=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
-// Айфон в беззвучном режиме глушит Web Audio. Просим «воспроизведение», а для старых iOS держим включённым пустой <audio>.
+
 let hush;
 function silence(){const n=4000,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt());w(0,'RIFF');d.setUint32(4,36+n,1);w(8,'WAVEfmt ');d.setUint32(16,16,1);d.setUint16(20,1,1);d.setUint16(22,1,1);d.setUint32(24,8000,1);d.setUint32(28,8000,1);d.setUint16(32,1,1);d.setUint16(34,8,1);w(36,'data');d.setUint32(40,n,1);
  const a=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...b)));a.loop=true;a.setAttribute('playsinline','');return a}
@@ -295,9 +308,9 @@ function stopLoop(t=.5){if(!loop)return;const l=loop;loop=null;if(l.src){l.g.gai
 function amb(n,v=.75){if(loop?.n==n)return;stopLoop();if(n){loop={n,v};startLoop()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush?.pause();if(ctx)(document.hidden?ctx.suspend():ctx.resume()).catch(()=>{})});
 
-// ---------- отдача ----------
-// Android: navigator.vibrate. В Safari на айфоне его нет, зато палец, который переключает <input switch>, даёт короткий толчок:
-// накрываем кнопки прозрачным label со скрытым переключателем. Где нет и этого, остаются звук и дрожание экрана.
+
+
+
 const IOS=PHONE&&'switch' in document.createElement('input');
 const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 function haptics(root){if(IOS)root.querySelectorAll('.go,.alt,.spot,.place,.slip,.role,nav button').forEach(b=>{if(b.disabled||b.querySelector('[data-hap]')||b.matches('.hold'))return;
@@ -308,12 +321,12 @@ function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;cons
  const d=document.createElement('div');d.className='rip'+(hit?' hit':'');d.style.left=x-r.x+'px';d.style.top=y-r.y+'px';(hit?setTimeout(()=>document.querySelector('.pic3')?.append(d),0):p.append(d));setTimeout(()=>d.remove(),800);if(!hit&&!navigator.vibrate)shake(p)}
 const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
 
-// ---------- видео и заставки ----------
+
 const vids={},vurl=n=>vids[n]??=fetch(`video/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/${n}.mp4`);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
  return[o,()=>{app.inert=false;o.remove()}]}
-const BG={1:'cover',2:'hall',3:'pantry'}; // заставка акта = живая петля места
+const BG={1:'cover',2:'hall',3:'pantry'}; 
 async function intro(a){const bg=BG[a];play('door');buzz([60,80,120]);
  const[o,end]=overlay('',`<video class="bg" muted loop playsinline poster="img/v3/${bg}.jpg"></video><div class="in"><b>Акт ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">К расследованию</button></div>`);
  o.querySelector('button').focus();amb({1:'street',2:'hall',3:'cellar'}[a]);o.querySelector('button').onclick=()=>{amb(null);end();play('tap')};
@@ -324,7 +337,7 @@ function rewind(win){const[o,end]=overlay('wind',`<div class="in"><svg viewBox="
  b.onclick=()=>{end();play(win?'win':'lose');buzz(win?[60,60,60,60,200]:[300]);if(!win)shake(app.querySelector('.verdict'))};
  set(240);play('clock');const go=t=>{t0??=t;const k=Math.min(1,(t-t0)/T),e=k<.25?0:(k-.25)/.75;set(240-60*e*e*(3-2*e));if(k<1)return requestAnimationFrame(go);o.querySelector('h2').textContent='В ту ночь время повернули назад';b.hidden=false;b.focus();buzz(80)};requestAnimationFrame(go)}
 
-// ---------- интерактив внутри карточки ----------
+
 let cur,timers=[];
 function solved(){const l=dlg.querySelector('.later');if(!l||!l.hidden)return;G().done[cur]=1;save();l.hidden=false;dlg.querySelector('.gate')?.remove();dlg.querySelector('.scr')?.classList.add('end');dna(1)}
 function dna(done){dlg.querySelectorAll('.dna div').forEach((d,r)=>{const n=[[8,19,27,41,52,66,78,90],[8,23,27,41,57,66,78,86]][r];d.innerHTML=n.map(x=>`<u style="left:${x}%;${done?'':'opacity:.15'}"></u>`).join('')})}
@@ -344,7 +357,7 @@ function wire(c,first){cur=c.id;const q=s=>dlg.querySelector(s);if(q('.cam'))cam
   s.onpointermove=e=>{if(!p)return;const n=[e.offsetX,e.offsetY];x.beginPath();x.moveTo(...p);x.lineTo(...n);x.stroke();
    const d=Math.hypot(n[0]-p[0],n[1]-p[1]);for(let k=0;k<=d;k+=12){const a=p[0]+(n[0]-p[0])*k/(d||1),b=p[1]+(n[1]-p[1])*k/(d||1);if(a>0&&b>0&&a<w&&b<H)seen.add((a/w*8|0)+','+(b/H*6|0))}p=n;
    if(seen.size>=26){stop();play('found');buzz([30,50,60]);solved()}};s.onpointerup=s.onpointercancel=stop}}
-// ---------- состояние: только в этом телефоне ----------
+
 const KEY='limoni-v1',$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
 const fresh=()=>({act:0,at:{},read:[],found:[],done:{},given:{},got:[],hints:[],sus:{},note:{},memo:'',fin:{proof:[]},marks:{}});
 let S={role:null,saves:{}},view='role',tab=1,secret=false,place='pantry';
@@ -355,7 +368,7 @@ S.mute??=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 self.claude?.hot?.snapshot?.(()=>({S}));
 const G=()=>S.saves[S.role],R=()=>ROLES[S.role],P=()=>ROLES[S.role=='d'?'s':'d'];
-const card=id=>C.find(c=>c.id==id),mine=a=>C.filter(c=>c.role==S.role&&c.act==a);
+const card=id=>C.find(c=>c.id==id),did=id=>ROLES[card(id).role].l+id.slice(1),mine=a=>C.filter(c=>c.role==S.role&&c.act==a);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const has=id=>G().found.includes(id),left=a=>mine(a).filter(c=>!has(c.id)).length;
 const snd=()=>`<button class="snd" data-a="mute" aria-label="${S.mute?'Включить звук':'Выключить звук'}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.mute?ico.off:ico.on}</svg></button>`;
@@ -372,26 +385,26 @@ const block=([k,a,b],i,first)=>({p:()=>`<p>${a}</p>`,q:()=>`<div class="who">${f
  slip:()=>`<button class="slip" data-a="flip" aria-label="Перевернуть чек"><span class="f"><b>Таверна «Лимони»</b><br>стол 4<hr>24.10.2026, 23:40<hr>Два кофе, одна зивания</span><span class="bk" hidden>${a}</span></button>`,
  dna:()=>`<div class="dna"><span>Осколки</span><div></div><span>Андреас</span><div></div></div>`,
  seal:()=>''}[k]());
-// действие, которое открывает остальной текст карточки: подсказка и кнопка
+
 const GATE={wipe:['Сотри пыль пальцем.','Протереть сразу'],rub:['Заштрихуй страницу пальцем.','Заштриховать сразу'],slip:['Нажми на чек, чтобы перевернуть.','Перевернуть'],dna:['','Держи, чтобы запустить анализ'],seal:['Конверт запечатан.','Сломать печать']};
 const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>block(x,i,first)).join('');
  if(n<0||G().done[c.id])return h(c.b).replace(/<canvas><\/canvas>/,'');
  const k=c.b[n][0],[t,l]=GATE[k];
  return h(c.b.slice(0,n+1))+`<div class="gate">${t?`<p class="tip">${t}</p>`:''}<button class="alt ${k=='dna'?'hold':''}" data-a="${k=='slip'?'flip':k=='dna'?'held':'solve'}" data-v="${c.id}"><span>${l}</span></button></div><div class="later" hidden>${h(c.b.slice(n+1))}</div>`};
 
-// ---------- экраны ----------
+
 const head=a=>`<div class="top"><h2>Акт ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Акт ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
 const V={
  start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="Двор таверны ночью, на столе остатки ужина, один стул опрокинут">${snd()}<div class="in stack"><h1>Последний ужин в «Лимони»</h1><p>${INTRO}</p>
  <p><b>Игра на двоих, около полутора часов.</b> Каждый открывает её на своём телефоне и берёт свою роль. Улики у вас разные.</p>
- <p>Если играешь в одиночку, в конце акта выбери «Открыть без напарника».</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продолжить игру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Проверить звук</button></div></div>`,
+ <p>Если играешь в одиночку, в конце акта выбери «Открыть без напарника».</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продолжить игру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Проверить звук</button><button class="txt" data-a="lang">Язык: русский</button></div></div>`,
  role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack">
  <div class="box"><p>${g.act?'':INTRO}</p><p>${r.task}</p></div>
  <div class="box"><h3>Твой секрет</h3>${secret?`<p style="margin-top:10px">${r.secret}</p><p><b>Личная миссия.</b> ${r.mission}</p><button class="alt" data-a="secret">Спрятать</button>`:`<p style="margin:8px 0 12px">Убедись, что напарник не видит экран.</p><button class="alt" data-a="secret">Показать мне</button>`}</div>
  ${g.act?'':`<div class="box"><h3 style="margin-bottom:10px">Правила</h3><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></div><p>Когда оба прочитали роль и секрет, начинайте одновременно.</p><button class="go" data-a="open" data-v="1">Открыть первый акт</button>`}
  ${r.walk?`<div class="box"><h3 style="margin-bottom:10px">Дорога пешком от таверны</h3><div class="log">${r.walk.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>`:''}
  ${g.act?`<div class="box"><details><summary>Что случилось</summary><p>${INTRO}</p></details><details><summary>Правила</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
- <button class="txt" data-a="test">Проверить звук</button><br><button class="txt" data-a="exit">Выйти к выбору роли</button></div>`},
+ <button class="txt" data-a="test">Проверить звук</button><br><button class="txt" data-a="lang">Язык: русский</button><br><button class="txt" data-a="exit">Выйти к выбору роли</button></div>`},
  map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
  return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Всё найдено':`Улики: ${f} из ${my.length}`}</i></span></button>`}).join('')}</div>
  ${n?`<p class="left">Осмотри все места. Осталось улик: ${n}.</p>`:`<p class="left">Все улики этого акта у тебя.</p>${a<3&&a==g.act?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">Посмотреть улики</button>`}</div>`},
@@ -400,13 +413,13 @@ const V={
  <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v3/${place}-s.jpg)"><img src="img/v3/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Осмотреть: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
  <div class="sfoot"><p class="say glass" id="say" role="status">${all.every(has)?'Здесь всё найдено.':'Нажимай на подозрительное.'}</p><div class="row">${all.every(has)?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?'К другим местам':'Посмотреть улики'}</button>`:`<button data-a="light">Подсветить</button>`}</div></div></div>`},
  clues:()=>{const g=G(),a=Math.min(tab,g.act),given=g.given[a],n=left(a);
- const item=(c,own)=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${c.id}</span><span>${c.t}${g.given[c.act]==c.id&&own?'<i>отдана напарнику</i>':''}</span></button>`;
+ const item=(c,own)=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}${g.given[c.act]==c.id&&own?'<i>отдана напарнику</i>':''}</span></button>`;
  const got=g.got.map(card);
  return head(a)+`<div class="stack"><div class="clues">${mine(a).filter(c=>has(c.id)).map(c=>item(c,1)).join('')}</div>
  ${n?`<p>Ещё не найдено улик: ${n}.</p><button class="go" data-a="go" data-v="map">Осмотреть места</button>`:''}
  ${ACTS[a][1][S.role]?`<p><b>Обсудите:</b> ${ACTS[a][1][S.role]}</p>`:''}
  ${g.solo?(a<3?(g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:''):`<p>Ты играешь без напарника, поэтому все его карточки уже у тебя.</p><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Назвать убийцу</button>`):a<3?`<div class="box stack"><h3>Обмен карточками</h3>
-  ${given?`<p>Ты отдаёшь карточку ${given}.</p><button class="alt" data-a="code" data-v="${given}">Показать её код</button>`:n?'<p>Сначала найди все улики акта, потом выберешь одну для напарника.</p>':`<p>Выбери одну свою карточку для напарника. Поменять потом нельзя.</p><button class="alt" data-a="give" data-v="${a}">Выбрать карточку</button>`}
+  ${given?`<p>Ты отдаёшь карточку ${did(given)}.</p><button class="alt" data-a="code" data-v="${given}">Показать её код</button>`:n?'<p>Сначала найди все улики акта, потом выберешь одну для напарника.</p>':`<p>Выбери одну свою карточку для напарника. Поменять потом нельзя.</p><button class="alt" data-a="give" data-v="${a}">Выбрать карточку</button>`}
   ${gotIn(a)?`<p>Карточка напарника получена.</p>`:`<button class="alt" data-a="enter">Ввести код напарника</button>`}
   ${g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:''}</div>`
  :`<div class="box stack"><h3>Запросы по номеру</h3><p>Проси у напарника любую карточку от ${P().l}1 до ${P().l}${C.filter(c=>c.role!=S.role).length}. У тебя тоже могут попросить любую: открой её и покажи код.</p><button class="alt" data-a="enter">Ввести код напарника</button><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Мы готовы назвать убийцу</button></div>`}
@@ -420,7 +433,7 @@ const V={
  return `<div class="top"><h2>Кто убил Андреаса?</h2></div><div class="stack"><p>Возьмите один телефон и отвечайте вместе. Попытка одна.</p>
  <div class="pick">${Object.entries(PEOPLE).map(([k,p])=>`<button data-a="kill" data-v="${k}" aria-pressed="${f.who==k}">${face(p)}${p.n}</button>`).join('')}</div>
  <div><label for="why">Почему?</label><textarea id="why" data-f="fin.why" rows="3"></textarea></div>
- <div><label>Какие улики на него указывают?</label><p class="small">Отметьте хотя бы две. Можно и карточки напарника.</p><div class="chips">${C.map(c=>`<button data-a="proof" data-v="${c.id}" aria-pressed="${f.proof.includes(c.id)}" ${known(c.id)?`title="${c.t}"`:''}>${c.id}</button>`).join('')}</div></div>
+ <div><label>Какие улики на него указывают?</label><p class="small">Отметьте хотя бы две. Можно и карточки напарника.</p><div class="chips">${C.map(c=>`<button data-a="proof" data-v="${c.id}" aria-pressed="${f.proof.includes(c.id)}" ${known(c.id)?`title="${c.t}"`:''}>${did(c.id)}</button>`).join('')}</div></div>
  <div><label for="how">Как убийца оказался в таверне в 3:40, если у всех есть алиби?</label><textarea id="how" data-f="fin.how" rows="4"></textarea></div>
  <button class="go" data-a="accuse" ${f.who?'':'disabled'}>Обвинить</button></div>`},
  result:()=>{const g=G(),f=g.fin,m=g.marks,win=f.who==END.killer,good=f.proof.filter(x=>END.proof.includes(x)).length>=2;
@@ -435,7 +448,7 @@ const V={
  <div class="box stack"><h3>Помогите сделать игру лучше</h3><div><label for="tz">На какой минуте вы впервые вспомнили про перевод часов?</label><input id="tz" inputmode="numeric" data-f="marks.tz"></div><div><label for="fb">Где спорили, где скучали, врали ли друг другу?</label><textarea id="fb" rows="4" data-f="marks.fb"></textarea></div><button class="go" data-a="copy">Скопировать отчёт об игре</button><p class="small" id="copied">В отчёте время каждого акта, подсказки и ваши ответы. Отправьте его автору.</p></div>
  <button class="txt" data-a="reset">Начать заново</button></div>`}};
 
-// Живой фон места: один и тот же <video> переживает перерисовку экрана, картинка под ним равна первому кадру. Не запустилось (режим энергосбережения) - остаётся картинка
+
 let live;
 function liven(){
  const pic=app.querySelector('.pic3'),k=pic&&PLACES[place].v&&!still?place:null;
@@ -466,11 +479,11 @@ setInterval(()=>S.role&&clock(),2e4);
 const sheet=(t,h)=>{dlg.innerHTML=`<div class="d"><div class="dh"><h2>${t}</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;haptics(dlg)};
 const ask=(t,p,yes,a,v='')=>sheet(t,`<div class="stack"><p>${p}</p><button class="go" data-a="${a}" data-v="${v}">${yes}</button><button class="alt" data-a="close">Отмена</button></div>`);
 const show=(id,first)=>{const c=card(id),own=c.role==S.role,g=G();
- sheet(`${id}. ${c.t}`,body(c,first)+(own&&(g.act==3||g.given[c.act]==id)?`<button class="alt" style="margin-top:18px" data-a="code" data-v="${id}">Показать код для напарника</button>`:''));wire(c,first)};
-const showCode=id=>sheet(`${id}. ${card(id).t}`,`<div class="stack"><p>Продиктуй напарнику код или покажи этот экран.</p><div class="code">${card(id).code}</div></div>`);
+ sheet(`${did(id)}. ${c.t}`,body(c,first)+(own&&(g.act==3||g.given[c.act]==id)?`<button class="alt" style="margin-top:18px" data-a="code" data-v="${id}">Показать код для напарника</button>`:''));wire(c,first)};
+const showCode=id=>sheet(`${did(id)}. ${card(id).t}`,`<div class="stack"><p>Продиктуй напарнику код или покажи этот экран.</p><div class="code">${card(id).code}</div></div>`);
 
 function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a+1]||g.at.end)+' мин':'-';
- return ['Последний ужин в «Лимони», отчёт об игре','Роль на этом телефоне: '+R().n,...[1,2,3].map(a=>`Акт ${a}: ${d(a)}`),'Всего: '+mins(g.at[1],g.at.end)+' мин','Обвинили: '+PEOPLE[f.who].n,'Мотив: '+(f.why||'-'),'Улики: '+(f.proof.join(', ')||'-'),'Время: '+(f.how||'-'),'Подсказки на этом телефоне: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'не открывали'),'Вспомнили про перевод часов, минута: '+(m.tz||'-'),'Впечатления: '+(m.fb||'-')].join('\n')}
+ return ['Последний ужин в «Лимони», отчёт об игре','Роль на этом телефоне: '+R().n,...[1,2,3].map(a=>`Акт ${a}: ${d(a)}`),'Всего: '+mins(g.at[1],g.at.end)+' мин','Обвинили: '+PEOPLE[f.who].n,'Мотив: '+(f.why||'-'),'Улики: '+(f.proof.map(did).join(', ')||'-'),'Время: '+(f.how||'-'),'Подсказки на этом телефоне: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'не открывали'),'Вспомнили про перевод часов, минута: '+(m.tz||'-'),'Впечатления: '+(m.fb||'-')].join('\n')}
 
 const A={
  role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl(BG[Math.min(3,g.act+1)])},
@@ -480,7 +493,7 @@ const A={
  tab(v){if(+v>G().act)return A.next(v);tab=+v;render()},
  next(v){const g=G(),a=g.act,n=left(a),y=!!g.given[a],k=gotIn(a);v=+v;if(v>a+1)return sheet(`Акт ${v}`,`<p>Сначала откройте акт ${a+1}.</p>`);
   if(!n&&(g.solo||y&&k))return A.open(v);
-  sheet(`Как открыть акт ${v}`,`<div class="stack"><ul class="todo3"><li class="${n?'':'y'}">${n?`Найди все улики. Осталось: ${n}.`:'Все улики найдены.'}</li>${g.solo?'':`<li class="${y?'y':''}">${y?`Карточка ${g.given[a]} отдана.`:'Отдай напарнику одну свою карточку.'}</li><li class="${k?'y':''}">${k?'Карточка напарника получена.':'Введи код карточки, которую отдаёт напарник.'}</li>`}</ul>
+  sheet(`Как открыть акт ${v}`,`<div class="stack"><ul class="todo3"><li class="${n?'':'y'}">${n?`Найди все улики. Осталось: ${n}.`:'Все улики найдены.'}</li>${g.solo?'':`<li class="${y?'y':''}">${y?`Карточка ${did(g.given[a])} отдана.`:'Отдай напарнику одну свою карточку.'}</li><li class="${k?'y':''}">${k?'Карточка напарника получена.':'Введи код карточки, которую отдаёт напарник.'}</li>`}</ul>
   ${n?`<button class="go" data-a="find">Искать улики</button>`:y?`<button class="go" data-a="enter">Ввести код напарника</button>`:`<button class="go" data-a="give" data-v="${a}">Выбрать карточку</button>`}
   <p>${g.solo?'Или открой акт сразу, оставшиеся улики добавятся сами.':'Напарника рядом нет? Открой акт сразу: недостающие улики и карточки напарника добавятся сами.'}</p><button class="alt" data-a="alone" data-v="${v}">${g.solo?'Открыть сразу':'Открыть без напарника'}</button></div>`)},
  find(){dlg.close();tab=G().act;view='map';render(1)},
@@ -501,9 +514,10 @@ const A={
  mute(){S.mute=!S.mute;if(ctx)master.gain.value=S.mute?0:1;S.mute?hush?.pause():wake();render();if(!S.mute)play('found')},
  test(){if(S.mute)A.mute();const t0=ctx?.currentTime;play('win');sheet('Проверка звука',`<div class="stack"><p>Сейчас должна играть мелодия.</p><p><b>Тихо?</b> Прибавь громкость кнопкой сбоку, пока мелодия играет, и проверь, не включён ли беззвучный режим.</p><button class="go" data-a="test">Сыграть ещё раз</button><p class="small" id="diag"></p></div>`);
   setTimeout(()=>{const e=$('#diag');if(e)e.textContent=`Если всё равно тихо, пришли эту строку: ${ctx?ctx.state:'нет аудио'}, ${ctx&&ctx.currentTime>t0?'идёт':'стоит'}, файлов ${Object.keys(buf).length} из ${SND.length}, режим ${navigator.audioSession?.type||'нет'}, фон ${hush?hush.paused?'стоит':'идёт':'нет'}.`},900)},
+ lang(){save();NA.ask()},
  code(v){showCode(v)},
- give(v){sheet('Какую карточку отдать?',`<div class="clues">${C.filter(c=>c.role==S.role&&has(c.id)&&c.act<=+v&&!Object.values(G().given).includes(c.id)).map(c=>`<button class="clue" style="background:var(--soft)" data-a="give1" data-k="${v}" data-v="${c.id}"><span class="num">${c.id}</span><span>${c.t}</span></button>`).join('')}</div>`)},
- give1(v,k){ask(`Отдать ${v}?`,`${card(v).t}. Напарник увидит её целиком, поменять выбор нельзя.`,'Отдать и показать код','give2',k+'|'+v)},
+ give(v){sheet('Какую карточку отдать?',`<div class="clues">${C.filter(c=>c.role==S.role&&has(c.id)&&c.act<=+v&&!Object.values(G().given).includes(c.id)).map(c=>`<button class="clue" style="background:var(--soft)" data-a="give1" data-k="${v}" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}</span></button>`).join('')}</div>`)},
+ give1(v,k){ask(`Отдать ${did(v)}?`,`${card(v).t}. Напарник увидит её целиком, поменять выбор нельзя.`,'Отдать и показать код','give2',k+'|'+v)},
  give2(v){const[a,id]=v.split('|');G().given[a]=id;play('found');buzz(40);render();showCode(id)},
  enter(){sheet('Код напарника',`<form id="cf"><label for="code">Четыре цифры с его экрана</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" id="err" role="alert"></p><button class="go">Получить карточку</button></form>`);$('#code').focus()},
  hints(){const g=G();sheet('Подсказки',`<p>Открывайте по одной и только вместе.</p><div class="stack">${HINTS.map(([a,t,x],i)=>a>g.act?'':g.hints.includes(i)?`<div><b>${t}</b><p>${x}</p></div>`:i&&HINTS[i-1][0]==a&&!g.hints.includes(i-1)?'':`<button class="alt" data-a="hint" data-v="${i}">${t}</button>`).join('')}</div>`)},
@@ -522,7 +536,7 @@ const A={
 const act=e=>{if(e.target==dlg)return dlg.close();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
  const at=b.dataset;A[at.a](at.v,at.k,e);save();
  if(!dlg.open&&at.v&&at.a!='spot')app.querySelector(`[data-a="${at.a}"][data-v="${at.v}"]${at.k?`[data-k="${at.k}"]`:''}`)?.focus({preventScroll:true})};
-document.addEventListener('click',e=>{wake();if(live?.isConnected&&live.paused&&live.src)live.play().catch(()=>{});IOS?setTimeout(act,0,e):act(e)}); // на айфоне сначала срабатывает отдача переключателя, потом действие
+document.addEventListener('click',e=>{wake();if(live?.isConnected&&live.paused&&live.src)live.play().catch(()=>{});IOS?setTimeout(act,0,e):act(e)}); 
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[a,b]=f.split('.'),g=G();b?g[a][b]=e.target.value:g[a]=e.target.value;save()});
 document.addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim(),c=C.find(c=>c.code==v),g=G(),err=t=>{$('#err').textContent=t;play('miss');buzz([40,60,40]);shake($('#cf'))};
  if(!c)return err('Такого кода нет. Проверь цифры.');
@@ -533,4 +547,756 @@ document.addEventListener('submit',e=>{e.preventDefault();const v=$('#code').val
 dlg.addEventListener('close',()=>{timers.forEach(clearTimeout);timers=[];dlg.innerHTML=''});
 if(S.role&&G()){const r=S.role;A.role(r)}else{S.role=null;render()}
 }
+</script>
+<script type="text/plain" id="g-uk">
+document.getElementById('dlg').setAttribute('aria-label','Картка');
+
+
+
+const PEOPLE={
+ maria:{n:'Марія',r:'дружина',img:'maria'},
+ nikos:{n:'Нікос',r:'молодший брат і співвласник',img:'nikos'},
+ sofia:{n:'Софія',r:'донька',img:'sofia'},
+ kostas:{n:'Костас',r:'кухар',img:'kostas'},
+ viktor:{n:'Віктор Лейн',r:'покупець',img:'viktor'},
+ eleni:{n:'Кірія Елені',r:'78 років, сусідка з будинку навпроти',img:'eleni'}};
+const ROLES={
+ d:{l:IDL[0],n:'Детектив',who:'Ставрос Павлу',short:'Свідчення, камери, журнали',img:'stavros',
+  task:'У тебе свідчення, камери та журнали. Твоє завдання: перевірити всі алібі.',
+  walk:[['до марини','12 хвилин'],['до готелю Віктора','18 хвилин'],['до пекарні','10 хвилин'],['до дому Марії','25 хвилин']],
+  secret:'Нікос твій давній друг. Сьогодні о 7:10 він зателефонував тобі й сказав: «З Андреасом біда. Подивися камеру на марині, побачиш, що я був там». Напарнику ти про це поки не казав. Твій номер закінчується на 47.',
+  mission:'Збережи свій секрет до кінця і дізнайся, що приховує напарник. Якщо вирішиш зізнатися раніше, втратиш очко, але допоможеш справі.',
+  truth:'Дружить із Нікосом і приховав його дзвінок о 7:10. Тіло знайшли лише о 8:05, тож знати про біду міг тільки той, хто там був. Видає картка С13.'},
+ s:{l:IDL[1],n:'Судмедексперт',who:'Дана Василіу',short:'Тіло, речі, телефони, лабораторія',img:'dana',
+  task:'У тебе тіло, речі з місця, телефони та лабораторія. Твоє завдання: встановити час смерті й зрозуміти, що сталося в коморі.',
+  secret:'Ти була винна Андреасу 3 000 €. Вранці на огляді ти побачила в його блокноті сторінку зі своїми ініціалами й вирвала її. До вбивства це не має стосунку, але виглядає жахливо.',
+  mission:'Збережи свій секрет до кінця і дізнайся, що приховує напарник. Якщо вирішиш зізнатися раніше, втратиш очко, але напарник перестане ганятися за хибним слідом.',
+  truth:'Дана Василіу була винна Андреасу 3 000 € і вирвала сторінку з блокнота. Видають картки Д1 і Д14.'}};
+const ACTS={1:['Хто де був',{d:'у кого алібі на 3:40 є, у кого немає і чиє звучить надто гладко.',s:'у кого алібі на 3:40 є, у кого немає і хто мав причину злитися.'}],
+ 2:['Хто бреше',{d:'хто збрехав, навіщо і хто взагалі міг замкнути комору ззовні.',s:'хто збрехав, навіщо і чия рука могла тримати пляшку.'}],
+ 3:['Остання перевірка',{}]};
+const C=[ 
+['Д1',1,'4172','Огляд комори',[['p','Двері замкнені ззовні. Тіло знайшли о 8:05, коли дружина привезла ключ. Вікон немає.'],['p','Ключі є у трьох: в Андреаса, у Марії та в Нікоса. Ключ Андреаса лежав у нього в кишені. Був і четвертий, у кухаря. Він запевняє, що здав його влітку, але розписки немає.'],['p','На підлозі уламки пляшки й блокнот Андреаса. Одна сторінка вирвана, причому акуратно.']]],
+['Д2',1,'6835','Свідчення Нікоса, брата',[['q','nikos','Після вечері я пішов до себе на човен, на марину. Був там з опівночі й до ранку. Під ранок вийшов покурити біля воріт, десь о 3:35. Там камера, перевірте. Про продаж? Ну, неприємно. Але це його рішення.']]],
+['Д3',1,'2916','Кадр з камери біля воріт марини',[['cam'],['p','Час на кадрі: 25.10, 03:35:12. Годинник камери синхронізується через інтернет, у налаштування ніхто не заходив.'],['p','На кадрі Нікос, обличчя видно добре. Іде швидко, куртка застебнута. Права рука обмотана світлою тканиною.']]],
+['Д4',1,'7348','Свідчення кірії Елені, сусідки',[['q','eleni','Я після операції на коліні, з дому не виходжу, сплю погано. Чую, в таверні гуркіт! Дивлюся на настінний годинник: 3:40. Потім тихо. Зробила собі чай, посиділа хвилин двадцять. Узяла телефон, думаю, подзвоню синові. А на телефоні 3:05. Ну, думаю, все, Елені, зовсім стара стала.'],['p','Примітка патрульного: свідок плутається в часі.']]],
+['Д5',1,'5061','Свідчення Віктора Лейна, покупця',[['q','viktor','Після вечері я повернувся до готелю. Об одинадцятій уже спав. Уночі нікуди не виходив. Мені ця смерть зовсім не потрібна, у мене угода в понеділок.']]],
+['Д6',2,'8427','Електронний замок готелю',[['p','Номер Віктора Лейна.'],['log',[['Двері відчинили карткою','02:48'],['Наступний раз','08:10']]],['p','Замок записує лише вхід за карткою. Коли двері відчиняють зсередини, запису немає.'],['p','Після запитання про замок Віктор уточнив:'],['q','viktor','Гаразд, я заходив до таверни о 2:15. Хотів збити ціну. Він відмовив, о пів на третю я пішов. Він був живий.']]],
+['Д7',2,'1594','Табель пекарні',[['log',[['Костас: прийшов','01:00'],['пішов','06:00'],['Ставка за годину','12 €'],['До виплати','72 €']]],['p','Кузен Костаса: «Усю ніч був біля печі, зі мною ще двоє, вони підтвердять. Гроші рахує програма, я туди не лізу».']]],
+['Д8',2,'3720','Сигналізація в домі Марії',[['log',[['Увімкнена','00:50'],['Вимкнена','07:50']]],['p','За цей час жодні двері й жодне вікно не відчинялися. Марія була вдома сама.']]],
+['Д9',2,'9256','Довідка з банку про Нікоса',[['seal'],['p','Пів року тому Нікос узяв 80 000 € під заставу своєї половини таверни. За договором потрібна згода другого власника. Підпис Андреаса в документах є.'],['p','Платежі за кредитом надходять вчасно.']]],
+['Д10',3,'6483','Журнал воріт марини, картка Нікоса',[['log',[['вхід','00:20'],['вихід','03:02'],['вхід','03:35']]],['p','Журнал веде та сама система, що й камера.']]],
+['Д11',3,'2057','Друга розмова з Нікосом',[['q','nikos','Ну виходив, так. Прогулявся. Тридцять три хвилини! До таверни дванадцять туди й дванадцять назад. А годинник у брата став о 3:40, коли я вже був на човні. Рахуйте самі.'],['p','Того ж дня банк надіслав уточнення: на інших паперах Андреас підписується інакше, ніж у договорі Нікоса.']]],
+['Д12',3,'7915','Свідчення Софії, доньки',[['q','sofia','Так, я була там уночі. Прийшла о 2:50, ми посварилися через заповіт. Пішла о 3:10, тато був живий. О 3:14 сіла в таксі. Коли від’їжджали, з боку моря йшов чоловік, обличчя я не розгледіла.']]],
+['Д13',3,'5382','Кірія Елені згадала ще дещо',[['q','eleni','Коли я взяла телефон і побачила там 3:05, у таверні ще горіло світло. І хтось ходив, туди-сюди, туди-сюди. Це було вже після гуркоту, не до! Я стара, але порядок пам’ятаю.']]],
+['Д14',3,'8640','Слід у блокноті',[['p','На сторінці під вирваною відтиснулися літери:'],['rub','3 000, Д. В., до листопада']]],
+['Д15',2,'6172','Страховий поліс',[['p','Лежав за сімейними фотографіями. Життя Андреаса застраховане на 120 000 €. Поліс оформила Марія два місяці тому.'],['q','maria','Ну так, страховка. І що? Я збиралася вам сказати, просто забула.']]],
+['Д16',3,'4916','Камера в коридорі готелю',[['p','Двері Віктора Лейна видно всю ніч, запис іде без перерв. О 02:48 він увійшов. Потім двері не відчинялися до самого ранку: о 08:05 він вийшов по каву і за п’ять хвилин повернувся.'],['q','viktor','Запонка моя. Андреас сам повів мене до комори, показував вино. Там я її, мабуть, і загубив. Сказав би одразу, але хто б мені повірив?']]],
+['С1',1,'3859','Первинний огляд',[['p','Андреаса штовхнули, він упав і вдарився головою об кам’яну сходинку. Смерть настала швидко, там же, в коморі.'],['p','За температурою тіла точний час не назвати, лише проміжок: приблизно від третьої до п’ятої ранку.']]],
+['С2',1,'7206','Годинник на руці Андреаса',[['wipe'],['p','Старий наручний годинник, подарунок батька. Скло розбите об ту саму сходинку, стрілки стоять на 3:40. Слідів того, що стрілки переводили після удару, немає.']]],
+['С3',1,'1463','Чек із кишені сорочки',[['slip','Пн, 10:00, нотаріус. Перевірити частки!'],['p','На звороті почерком Андреаса: «Пн, 10:00, нотаріус. Перевірити частки!»']]],
+['С4',1,'9518','Свідчення Марії, дружини',[['q','maria','Я поїхала додому близько пів на першу, увімкнула сигналізацію і лягла. Андреас залишився закривати касу. Я була проти продажу, так. Тридцять років там минуло. Вранці подзвонив Костас, сказав, що комора замкнена і ніхто не відповідає. Я привезла ключ.']]],
+['С5',1,'6074','Свідчення Костаса, кухаря',[['q','kostas','Він продає таверну, а мені ні слова! Звісно, я злився. Пішов о пів на першу, ночами підробляю в пекарні в кузена. Вранці прийшов по ножі, а там тиша.'],['p','Ліва рука в Костаса забинтована. Каже, що обпікся.']]],
+['С6',2,'2791','Висновок годинникаря',[['p','Годинник механічний, з ручним заводом. Справний, за добу відстає не більше ніж на хвилину. Зупинився від удару.'],['p','Марія додала: «Він щовечора заводив його і звіряв з радіо. У суботу теж, о дев’ятій, перед вечерею».']]],
+['С7',2,'8135','Уламки пляшки',[['p','На уламках кров двох людей. Одна Андреаса, друга чужа. Друга людина тримала пляшку й порізала долоню.'],['p','Якою рукою її тримали і чия це кров, стане відомо в третьому акті.']]],
+['С8',2,'4629','Фото з вечері, 21:10',[['photo'],['p','Знімала Марія. Усі піднімають келихи. Віктор усміхається, Софія ні. Роздивися знімок уважно.']]],
+['С9',2,'5347','Телефон Андреаса, останні повідомлення',[['chat',[['Костас','00:41','Ти про це пошкодуєш'],['Віктор','01:20','Буду о 2:15. Без вашого брата, будь ласка'],['Софія','02:31','Я прийду. Треба поговорити'],['Нікос','02:55','Не спиш? Щодо понеділка']]],['p','На останнє повідомлення Андреас не відповів, але прочитав його.']]],
+['С10',3,'7982','Результат ДНК',[['dna'],['p','Чужа кров на уламках належить чоловікові, близькому родичу Андреаса. Синів в Андреаса немає, батько давно помер.'],['p','Пляшку тримали правою рукою: поріз припав на праву долоню.']]],
+['С11',3,'3106','Огляд рук',[['p','У Нікоса свіжий поріз на правій долоні, менше доби. Каже, відкривав консерви на човні.'],['p','У Костаса на лівій руці опік, йому близько тижня. У Віктора руки чисті.']]],
+['С12',3,'9473','Телефон Софії, відеодзвінок подрузі',[['log',[['Початок','03:36'],['Кінець','03:46']]],['p','Подруга: «Вона подзвонила з таксі, потім піднялася додому і все плакала. Не відключалася жодного разу. Ми проговорили більше години».']]],
+['С13',3,'6250','Телефон Нікоса, вихідні за ранок',[['log',[['Один дзвінок, 4 хвилини','07:10']]],['p','Номер частково прихований, останні цифри 47. Тіло на той час ще не знайшли.']]],
+['С14',2,'8503','Знахідка серед уламків',[['p','Під уламками в коморі лежала срібна запонка з літерами V. L. Ні пилу, ні іржі: вона пролежала там недовго.']]],
+['С15',3,'1738','Опис столу Андреаса',[['p','У шухляді конверт із підписом Андреаса: «Ключ Костаса, здав 14 липня». Ключ усередині, до замка підходить.'],['p','Там же лист банку: страхувати життя обов’язково, це умова кредиту на будинок. У страховому випадку гроші отримає банк, а не сім’я.']]]
+].map(([id,act,code,t,b])=>({id,act,code,t,b,role:id[0]=='Д'?'d':'s'}));
+
+const PLACES={
+pantry:{n:'Комора',r:.5625,v:1,amb:'cellar',s:[[61,52.5,15,12,'двері із замком',['Д1'],'Двері замкнені на ключ. Замок оглядає детектив.'],[50,70.5,46,8,'кам’яна сходинка',['С1'],'Кам’яна сходинка. Її оглядає судмедексперт.'],
+ [70,79,26,8,'блокнот',['Д14'],{d:'Блокнот Андреаса. Однієї сторінки бракує. До нього ще повернемося.',s:'Блокнот Андреаса. Ти знаєш, якої сторінки в ньому бракує.'}],[24,77.5,30,9,'уламки',[],'Уламки зеленої пляшки. Їх забере лабораторія.'],[87,70.5,26,10,'лимони',[],'Ящик лимонів. Пахне літом.'],[90,42,20,12,'вино',[],'Домашнє вино. Припале пилом.']]},
+hall:{n:'Зала таверни',r:.5625,v:1,amb:'hall',s:[[16,58,28,26,'Марія',['С4'],'Марія вже все розповіла. Запитай у напарника.'],[85,59,28,40,'Костас',['С5'],'Костас уже все розповів. Запитай у напарника.'],[46,57,14,21,'Софія',['Д12'],'Софія дивиться вбік і поки не хоче говорити.'],[64,54,14,8,'фотоапарат',['С8'],'Фотоапарат Марії. Знімки ще не роздрукували.'],[27,17,34,16,'трави',[],'Часник, перець і орегано.']]},
+marina:{n:'Марина',r:.5625,v:1,amb:'sea',s:[[19,16,24,11,'камера',['Д3'],'Камера дивиться на ворота. Записи в детектива.'],[7.5,49,14,9,'зчитувач карток',['Д10'],'Зчитувач карток. Журнал входів обіцяли надіслати пізніше.'],[69,55,38,38,'Нікос',['Д2','Д11','С11'],'Нікос мовчить і дивиться на воду.'],[85,74,22,16,'кіт',[],'Кіт усе бачив. Але не розкаже.'],[14,76,30,10,'канат',[],'Просто канат.']]},
+street:{n:'Будинок навпроти',r:.5625,v:1,amb:'street',s:[[25,55.5,26,17,'кірія Елені',['Д4','Д13'],'Кірія Елені махає тобі рукою.'],[88,69,19,8,'кіт',[],'Спить. Йому байдуже.'],[51.5,68.5,20,19,'велосипед',[],'Старий велосипед. Шини спущені.'],[74,23.5,36,13,'білизна',[],'Білизна висохла ще вчора.']]},
+hotel:{n:'Номер у готелі',r:.5625,v:1,amb:'sea',s:[[8.5,50.5,14,13,'електронний замок',['Д6','Д16'],'Електронний замок. Дані запросили, чекаємо.'],[80,56,36,36,'Віктор Лейн',['Д5'],'Віктор усміхається і мовчить.'],[21,53,17,11,'валіза',[],'Валіза зібрана наполовину.'],[46,38,42,20,'вікно',[],'Вікно глухе, не відчиняється.'],[41,62,28,8,'папери',[],'Реклама екскурсій і склянка віскі.']]},
+bakery:{n:'Пекарня',r:.5625,v:1,amb:'bakery',s:[[87,51,16,8,'планшет на стіні',['Д7'],''],[30,51,28,14,'піч',[],'Піч гаряча. Хліб печуть усю ніч.'],[85,31,30,9,'кулурі',[],'Кулурі з кунжутом. Їсти хочеться страшенно.'],[89,74,22,15,'мішок борошна',[],'Борошно. Тепер і на рукаві.']]},
+home:{n:'Дім Марії',r:.5625,v:1,amb:'street',s:[[34,45,12,8,'пульт сигналізації',['Д8'],''],[85,57.8,18,8.5,'фотографії',['Д15'],'Сімейні фото в рамках.'],[75,61.8,13,6,'ключі',[],'Ключі від дому та від машини.'],[88,38,18,32,'дзеркало',[],'Старе дзеркало в різьбленій рамі.'],[53,46.5,18,17,'вішалка',[],'Капелюх, куртки, пляжна сумка.']]},
+office:{n:'Твій кабінет',r:.5625,v:1,amb:'street',s:[[48,75.5,36,9,'конверт із печаткою',['Д9'],''],[86,76,28,18,'телефон',[],'Телефон мовчить. А сьогодні о 7:10 дзвонив.'],[26,43,38,32,'дошка',[],'Дошка з минулими справами.'],[83,62,30,16,'піджак',[],'Твій піджак.']]},
+lab:{n:'Лабораторія',r:.5625,v:1,amb:'lab',s:[[17,67.5,29,15,'годинник у пакеті',['С2','С6'],''],[50,66.5,30,17,'сорочка',['С3'],''],[83,65.5,30,17,'уламки',['С7','С14'],'Уламки пляшки. Аналіз ще триває.'],[31,53.5,15,8,'чорний телефон',['С9'],'Телефон Андреаса. Його ще не розблокували.'],[50,53.5,14,8,'рожевий телефон',['С12'],'Телефон Софії. Дані поки не надійшли.'],[69,53.5,15,8,'синій телефон',['С13'],'Телефон Нікоса. Дані поки не надійшли.'],[33,39,19,19,'мікроскоп',['С10'],'Мікроскоп. Аналіз ДНК ще не готовий.'],[63.5,45.5,26,8,'тека',['С15'],'Порожня тека для звіту.']]}};
+const placeOf=id=>Object.keys(PLACES).find(k=>PLACES[k].s.some(s=>s[5].includes(id)));
+const HINTS=[[1,'Акт 1, застрягли','Порівняйте час на різних годинниках у ваших картках. Поки просто випишіть його поруч.'],
+[2,'Акт 2, застрягли','Комору замкнули ззовні, а ключ Андреаса залишився всередині. У кого ще могли бути ключі й у кого з них надійне алібі?'],
+[2,'Акт 2, підказка 2','Подивіться в лупу на руки на фото з вечері (С8). Потім порівняйте їх із кадром з камери на марині (Д3).'],
+[3,'Акт 3, підказка 1','Кірія Елені нічого не плутає. Повірте кожному її слову.'],
+[3,'Акт 3, підказка 2','Це не помилки в картках. Костас працював з 1:00 до 6:00, а заплатили йому за шість годин (Д7). Софія дзвонила з 3:36 до 3:46, а проговорили вони більше години (С12). Обидва рази загубилося одне й те саме. Що саме?'],
+[3,'Акт 3, підказка 3, майже відповідь','Подивіться на дату в чеку і на кадрі з камери. Це останні вихідні жовтня. Які годинники змінюють час самі, а які ні?']];
+const END={killer:'nikos',proof:['Д1','Д3','Д8','Д9','Д10','Д11','С8','С10','С11','С13'],
+ text:[['Убивця Нікос.','Він заклав свою половину таверни й підробив підпис брата. У понеділок нотаріус перевірив би документи, і все б розкрилося.'],
+ ['Докази.','Комору могли замкнути лише Марія і Нікос, а Марія була вдома під сигналізацією. ДНК на уламках належить близькому родичу-чоловікові. За вечерею долоня Нікоса була цілою, вночі на камері вона вже замотана.'],
+ ['Хибні сліди.','Віктор був у коморі о 2:15 і загубив там запонку, але з 2:48 не виходив з номера. Костас здав ключ 14 липня і всю ніч працював у пекарні. Страховку Марії вимагав банк, він і отримає гроші. Софія пішла о 3:10, а о 3:40 вже плакала подрузі в слухавку.'],
+ ['Час.','Тієї ночі о 4:00 годинники перевели на 3:00, тому час з 3:00 до 4:00 був двічі. Механічний годинник Андреаса зупинився о перших 3:40. Камера сама перейшла на зимовий час і зняла Нікоса о других 3:35, через 55 хвилин після вбивства. Його не було на марині не 33 хвилини, а 1 годину 33 хвилини.']],
+ before:['2:15–2:30, Віктор торгується з Андреасом і йде.','2:50–3:10, Софія свариться з батьком.','3:02, Нікос виходить з марини.','3:14, Софія їде на таксі, Нікос підходить до таверни.','3:40, сварка в коморі, Андреас падає, годинник зупиняється. Нікос порізав долоню пляшкою.','До 4:00 Нікос прибирає сліди.'],
+ after:['3:05, Елені дивиться в телефон, у таверні ще горить світло.','Близько 3:20 Нікос замикає комору і йде.','3:35, камера знімає його біля воріт марини.','7:10, він телефонує детективу.','8:05, знаходять тіло.']};
+
+const TWICE=(()=>{const x=v=>(v/6*100).toFixed(2)+'%',bar=(a,b,c='',h='')=>`<div class="tl ${c}" aria-hidden="true"><i class="again"></i><b style="left:${x(a)};width:${x(b-a)}">${h}</b>`;
+ return `<div class="box stack twice"><h3>Чому не сходився час</h3><p>Тієї ночі після 3:59 знову настала 3:00. Одна година минула двічі, її позначено жовтим. На годинниках цього не видно, тому в картках нібито помилки.</p>
+ <div class="tl ax" aria-hidden="true"><i class="again"></i>${['1:00','2:00','3:00','3:00','4:00','5:00'].map((h,i)=>`<span style="left:${x(i)}">${h}</span>`).join('')}</div>
+ <div>${bar(0,6,'six',[1,2,3,4,5,6].map(n=>`<u>${n}</u>`).join(''))}</div><p><b>Костасу заплатили за 6 годин, а не за 5.</b> За табелем він працював з 1:00 до 6:00, але годину з 3:00 до 4:00 відпрацював двічі. Програма порахувала правильно: 6 × 12 € = 72 €.</p></div>
+ <div>${bar(2.6,3.767)}</div><p><b>Софія говорила 1 годину 10 хвилин, а не 10 хвилин.</b> Вона подзвонила о перших 3:36, а закінчила о других 3:46. Тому подруга й пам’ятає, що вони проговорили більше години.</p></div>
+ <div>${bar(2.033,3.583,'bad')}<em style="left:${x(2.667)}"></em></div><p><b>Нікоса не було 1 годину 33 хвилини, а не 33 хвилини.</b> Він вийшов з марини о 3:02, а повернувся о других 3:35. Біла позначка показує перші 3:40, коли зупинився годинник Андреаса. Нікос ще був у таверні.</p></div></div>`})();
+const INTRO='Лімасол, старе місто. Увечері Андреас Христу, 61 рік, зібрав близьких у своїй таверні «Лімоні» й оголосив, що в понеділок продає її. Вранці його знайшли мертвим у коморі.';
+const RULES=['У грі три акти приблизно по 30 хвилин. Наступний акт відкривайте одночасно.','Оглядай місця і натискай на все підозріле: так знаходяться докази. Не виходить знайти, натисни «Підсвітити».','Розповідай про докази своїми словами. Брехати можна, але тільки на словах: самі картки завжди справжні.','Наприкінці першого та другого акту віддай напарнику одну картку на вибір. У неї є код: напарник вводить його в себе, і картка з’являється в його телефоні.','У третьому акті напарник може попросити будь-яку картку за номером, і відмовити не можна. Свою роль і секрет показувати не треба ніколи.','Звинуватите не того, програєте обоє.'];
+
+{
+
+const face=p=>`<img class="face" src="img/v3/${p.img}.jpg" alt="" width="260" height="260">`;
+const ART={
+ watch:()=>`<svg class="pic" viewBox="0 0 400 240" role="img" aria-label="Розбитий наручний годинник, стрілки на 3:40"><path d="M0 0H400V240H0Z" fill="#b9ad98"/><path d="M0 170L400 130V240H0Z" fill="#9c8f79"/><path d="M164-10H236L230 60H170Z M170 180H230L236 250H164Z" fill="#6b3b1e"/><circle cx="207" cy="128" r="82" fill="#0003"/><circle cx="200" cy="120" r="82" fill="#c9a24a"/><circle cx="200" cy="120" r="70" fill="#fbf5e2"/>${Array.from({length:12},(_,i)=>`<path d="M200 56V${i%3?64:70}" stroke="#33291c" stroke-width="${i%3?2:5}" transform="rotate(${i*30} 200 120)"/>`).join('')}<path d="M200 120V82" stroke="#33291c" stroke-width="7" stroke-linecap="round" transform="rotate(110 200 120)"/><path d="M200 120V66" stroke="#33291c" stroke-width="4" stroke-linecap="round" transform="rotate(240 200 120)"/><circle cx="200" cy="120" r="5" fill="#d22c1f"/><path d="M232 88L200 52M232 88L268 106M232 88L246 66 262 74M232 88L212 112 176 104M232 88L236 130 262 150M212 112L206 150 184 184" stroke="#5f6b73" stroke-width="2" fill="none"/><path d="M232 88L246 66 262 74 268 106Z" fill="#fff9"/></svg>`};
+const ico={map:'<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/>',on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9c1.500 2 1.500 4 0 6M19 6c3 4 3 8 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',role:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',clues:'<path d="M4 5h11v15H4zM8 2h12v15"/><path d="M7 10h5M7 14h5"/>',people:'<circle cx="8" cy="9" r="3.500"/><circle cx="17" cy="10" r="2.500"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M15 15c4-1 7 1 7 5"/>',end:'<path d="M5 22V3M5 4h13l-3 4.500 3 4.500H5"/>'};
+
+
+const SND='hall bakery sea street cellar lab found door pencil win lose clock'.split(' '),buf={};let ctx,master,loop;
+const PHONE=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+
+let hush;
+function silence(){const n=4000,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt());w(0,'RIFF');d.setUint32(4,36+n,1);w(8,'WAVEfmt ');d.setUint32(16,16,1);d.setUint16(20,1,1);d.setUint16(22,1,1);d.setUint32(24,8000,1);d.setUint32(28,8000,1);d.setUint16(32,1,1);d.setUint16(34,8,1);w(36,'data');d.setUint32(40,n,1);
+ const a=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...b)));a.loop=true;a.setAttribute('playsinline','');return a}
+function wake(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+ if(!S.mute&&PHONE){hush??=silence();if(hush.paused)hush.play().catch(()=>{})}
+ if(!ctx){const X=window.AudioContext||window.webkitAudioContext;if(!X)return;ctx=new X;master=ctx.createGain();master.gain.value=S.mute?0:1;master.connect(ctx.destination);
+  for(const n of SND)fetch(`audio/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(b=>{buf[n]=b;if(loop?.n==n&&!loop.src)startLoop()}).catch(()=>{})}
+ if(ctx.state!='running')ctx.resume().catch(()=>{})}
+function tone(f,t,type,v,to){const o=ctx.createOscillator(),g=ctx.createGain(),n=ctx.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(master);o.start();o.stop(n+t)}
+function noise(t,f,v){const b=ctx.createBuffer(1,ctx.sampleRate*t,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)*(.5+.5*Math.sin(i/700));const s=ctx.createBufferSource(),q=ctx.createBiquadFilter(),g=ctx.createGain();q.type='bandpass';q.frequency.value=f;g.gain.value=v;s.buffer=b;s.connect(q).connect(g).connect(master);s.start()}
+const SYN={tap:()=>tone(520,.07,'triangle',.18),miss:()=>tone(150,.16,'sine',.5,70),paper:()=>noise(.28,2600,.5),crack:()=>{noise(.09,1400,1.2);tone(120,.12,'square',.15,60)},buzz:()=>{tone(165,.12,'sawtooth',.1);setTimeout(()=>tone(165,.12,'sawtooth',.1),170)}};
+function play(n,v=.9){if(!ctx||S.mute)return;if(SYN[n])return SYN[n]();if(!buf[n]){const a=new Audio(`audio/${n}.mp3`);a.volume=v;a.play().catch(()=>{});return}const s=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=v;s.buffer=buf[n];s.connect(g).connect(master);s.start();return s}
+function startLoop(){if(!ctx||!buf[loop.n])return;const s=loop.src=ctx.createBufferSource(),g=loop.g=ctx.createGain();s.buffer=buf[loop.n];s.loop=true;g.gain.value=0;g.gain.linearRampToValueAtTime(loop.v,ctx.currentTime+.8);s.connect(g).connect(master);s.start()}
+function stopLoop(t=.5){if(!loop)return;const l=loop;loop=null;if(l.src){l.g.gain.setTargetAtTime(0,ctx.currentTime,t/3);l.src.stop(ctx.currentTime+t)}}
+function amb(n,v=.75){if(loop?.n==n)return;stopLoop();if(n){loop={n,v};startLoop()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush?.pause();if(ctx)(document.hidden?ctx.suspend():ctx.resume()).catch(()=>{})});
+
+
+
+
+const IOS=PHONE&&'switch' in document.createElement('input');
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+function haptics(root){if(IOS)root.querySelectorAll('.go,.alt,.spot,.place,.slip,.role,nav button').forEach(b=>{if(b.disabled||b.querySelector('[data-hap]')||b.matches('.hold'))return;
+ const l=document.createElement('label'),i=document.createElement('input');l.dataset.hap='';l.setAttribute('aria-hidden','true');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;i.addEventListener('click',e=>e.stopPropagation());
+ if(getComputedStyle(b).position=='static')b.style.position='relative';l.append(i);b.append(l)})}
+const shake=e=>{if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')};
+function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;const r=p.getBoundingClientRect(),t=e.target.closest('.spot')?.getBoundingClientRect(),x=e.clientX||(t?t.x+t.width/2:r.x+r.width/2),y=e.clientY||(t?t.y+t.height/2:r.y+r.height/2);
+ const d=document.createElement('div');d.className='rip'+(hit?' hit':'');d.style.left=x-r.x+'px';d.style.top=y-r.y+'px';(hit?setTimeout(()=>document.querySelector('.pic3')?.append(d),0):p.append(d));setTimeout(()=>d.remove(),800);if(!hit&&!navigator.vibrate)shake(p)}
+const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
+
+
+const vids={},vurl=n=>vids[n]??=fetch(`video/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/${n}.mp4`);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
+ return[o,()=>{app.inert=false;o.remove()}]}
+const BG={1:'cover',2:'hall',3:'pantry'}; 
+async function intro(a){const bg=BG[a];play('door');buzz([60,80,120]);
+ const[o,end]=overlay('',`<video class="bg" muted loop playsinline poster="img/v3/${bg}.jpg"></video><div class="in"><b>Акт ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">До розслідування</button></div>`);
+ o.querySelector('button').focus();amb({1:'street',2:'hall',3:'cellar'}[a]);o.querySelector('button').onclick=()=>{amb(null);end();play('tap')};
+ if(!still){const v=o.querySelector('video');v.src=await vurl(bg);v.play().catch(()=>{})}if(a<3)vurl(BG[a+1])}
+async function camPlay(){const v=dlg.querySelector('.cam video');if(!v)return;if(!v.src){v.src=await vurl('cctv');v.onended=()=>v.load()}v.currentTime=0;v.play().catch(()=>{})}
+function rewind(win){const[o,end]=overlay('wind',`<div class="in"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#c9a24a"/><circle cx="100" cy="100" r="84" fill="#fbf5e2"/>${Array.from({length:12},(_,i)=>`<path d="M100 22V${i%3?32:40}" stroke="#33291c" stroke-width="${i%3?2:5}" transform="rotate(${i*30} 100 100)"/>`).join('')}<path id="hh" d="M100 100V56" stroke="#33291c" stroke-width="8" stroke-linecap="round"/><path id="mh" d="M100 100V34" stroke="#33291c" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#d22c1f"/></svg><h2>&nbsp;</h2><button class="go" hidden>Дізнатися, чи маєте ви рацію</button></div>`);
+ const set=m=>{o.querySelector('#mh').setAttribute('transform',`rotate(${m*6%360} 100 100)`);o.querySelector('#hh').setAttribute('transform',`rotate(${m/2} 100 100)`)},b=o.querySelector('button'),T=still?1:4200;let t0;
+ b.onclick=()=>{end();play(win?'win':'lose');buzz(win?[60,60,60,60,200]:[300]);if(!win)shake(app.querySelector('.verdict'))};
+ set(240);play('clock');const go=t=>{t0??=t;const k=Math.min(1,(t-t0)/T),e=k<.25?0:(k-.25)/.75;set(240-60*e*e*(3-2*e));if(k<1)return requestAnimationFrame(go);o.querySelector('h2').textContent='Тієї ночі час повернули назад';b.hidden=false;b.focus();buzz(80)};requestAnimationFrame(go)}
+
+
+let cur,timers=[];
+function solved(){const l=dlg.querySelector('.later');if(!l||!l.hidden)return;G().done[cur]=1;save();l.hidden=false;dlg.querySelector('.gate')?.remove();dlg.querySelector('.scr')?.classList.add('end');dna(1)}
+function dna(done){dlg.querySelectorAll('.dna div').forEach((d,r)=>{const n=[[8,19,27,41,52,66,78,90],[8,23,27,41,57,66,78,86]][r];d.innerHTML=n.map(x=>`<u style="left:${x}%;${done?'':'opacity:.15'}"></u>`).join('')})}
+function wire(c,first){cur=c.id;const q=s=>dlg.querySelector(s);if(q('.cam'))camPlay();
+ if(first)c.b.filter(b=>b[0]=='chat').forEach(b=>b[1].forEach((_,n)=>timers.push(setTimeout(()=>{play('buzz');buzz([80,60,80])},n*800+300))));
+ if(q('.dna'))dna(G().done[c.id]);
+ const h=q('.hold');if(h){let k=0,on,t,raf;const step=n=>{k=Math.max(0,Math.min(1,k+(on?1:-2)*(n-t)/1800));t=n;h.style.setProperty('--k',k);if(k>=1){stopLoop(.1);play('found');buzz([30,40,120]);return solved()}if(on||k>0)raf=requestAnimationFrame(step)};
+  h.onpointerdown=e=>{on=1;h.setPointerCapture(e.pointerId);t=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step);play('buzz');buzz(30)};h.onpointerup=h.onpointercancel=()=>{on=0};h.oncontextmenu=e=>e.preventDefault()}
+ const l=q('.loupe');if(l){const i=l.querySelector('i'),z=2.6,mv=(x,y)=>{const r=l.getBoundingClientRect();x=Math.max(0,Math.min(r.width,x-r.x));y=Math.max(0,Math.min(r.height,y-r.y));i.style.cssText=`left:${x}px;top:${y}px;background-image:url(img/v3/dinner.jpg);background-size:${r.width*z}px ${r.height*z}px;background-position:${69-x*z}px ${69-y*z}px`};
+  l.onpointermove=l.onpointerdown=e=>mv(e.clientX,e.clientY);requestAnimationFrame(()=>{const r=l.getBoundingClientRect();mv(r.x+r.width*.3,r.y+r.height*.3)})}
+ const s=q('.scr canvas');if(s){const box=s.parentNode,r=box.getBoundingClientRect(),w=s.width=Math.round(r.width),H=s.height=Math.round(r.height),x=s.getContext('2d'),dust=box.dataset.g=='dust';
+  x.fillStyle=dust?'#8d8472':'#fff6cf';x.fillRect(0,0,w,H);for(let n=0;n<(dust?2600:500);n++){x.fillStyle=dust?`rgba(${Math.random()<.5?'60,52,40':'190,178,150'},.35)`:'rgba(120,100,50,.12)';x.fillRect(Math.random()*w,Math.random()*H,2+Math.random()*3,1+Math.random()*2)}
+  if(!dust){x.strokeStyle='#9fc4dd';for(let y=34;y<H;y+=30){x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}}
+  x.globalCompositeOperation='destination-out';x.lineCap=x.lineJoin='round';x.lineWidth=dust?52:38;let p,seen=new Set,snd1;
+  const stop=()=>{p=null;try{snd1?.stop()}catch{}snd1=null};
+  s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);p=[e.offsetX,e.offsetY];snd1=play(dust?'paper':'pencil',.8);if(snd1)snd1.loop=true;buzz(10)};
+  s.onpointermove=e=>{if(!p)return;const n=[e.offsetX,e.offsetY];x.beginPath();x.moveTo(...p);x.lineTo(...n);x.stroke();
+   const d=Math.hypot(n[0]-p[0],n[1]-p[1]);for(let k=0;k<=d;k+=12){const a=p[0]+(n[0]-p[0])*k/(d||1),b=p[1]+(n[1]-p[1])*k/(d||1);if(a>0&&b>0&&a<w&&b<H)seen.add((a/w*8|0)+','+(b/H*6|0))}p=n;
+   if(seen.size>=26){stop();play('found');buzz([30,50,60]);solved()}};s.onpointerup=s.onpointercancel=stop}}
+
+const KEY='limoni-v1',$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const fresh=()=>({act:0,at:{},read:[],found:[],done:{},given:{},got:[],hints:[],sus:{},note:{},memo:'',fin:{proof:[]},marks:{}});
+let S={role:null,saves:{}},view='role',tab=1,secret=false,place='pantry';
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch{}
+if(self.claude?.hot?.data?.S)S=claude.hot.data.S;
+for(const[k,g]of Object.entries(S.saves)){g.found??=C.filter(c=>c.role==k&&(c.act<g.act||g.read.includes(c.id))).map(c=>c.id);g.done??={};if(g.solo&&!g.fin.done)for(const c of C)if(c.role!=k&&(c.act<g.act||g.act==3)&&!g.got.includes(c.id))g.got.push(c.id)}
+S.mute??=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+self.claude?.hot?.snapshot?.(()=>({S}));
+const G=()=>S.saves[S.role],R=()=>ROLES[S.role],P=()=>ROLES[S.role=='d'?'s':'d'];
+const card=id=>C.find(c=>c.id==id),did=id=>ROLES[card(id).role].l+id.slice(1),mine=a=>C.filter(c=>c.role==S.role&&c.act==a);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const has=id=>G().found.includes(id),left=a=>mine(a).filter(c=>!has(c.id)).length;
+const snd=()=>`<button class="snd" data-a="mute" aria-label="${S.mute?'Увімкнути звук':'Вимкнути звук'}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.mute?ico.off:ico.on}</svg></button>`;
+const mins=(a,b)=>Math.max(0,Math.round((b-a)/6e4));
+const gotIn=n=>G().got.length>=n;
+
+const block=([k,a,b],i,first)=>({p:()=>`<p>${a}</p>`,q:()=>`<div class="who">${face(PEOPLE[a])}<span>${PEOPLE[a].n}</span></div><p class="q">«${b}»</p>`,
+ log:()=>`<div class="log">${a.map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>`,
+ chat:()=>a.map(([w,t,m],n)=>`<div class="msg" ${first?`style="animation-delay:${n*.8+.3}s"`:''}><small>${w}, ${t}</small>${m}</div>`).join(''),
+ cam:()=>`<div class="cam"><video muted playsinline poster="img/v3/cctv.jpg" aria-label="Нікос іде від воріт, права рука замотана"></video><p><span>25.10 03:35:12</span><span>Марина, ворота</span></p><button data-a="replay">Повторити</button></div>`,
+ photo:()=>`<div class="loupe"><img src="img/v3/dinner.jpg" alt="Фото з вечері: п’ятеро за столом піднімають келихи"><i></i></div><p class="tip">Води пальцем по фото, щоб роздивитися.</p>`,
+ wipe:()=>`<div class="scr" data-g="dust">${ART.watch()}<canvas></canvas></div>`,
+ rub:()=>`<div class="scr" data-g="paper"><div class="pad">«${a}»</div><canvas></canvas></div>`,
+ slip:()=>`<button class="slip" data-a="flip" aria-label="Перевернути чек"><span class="f"><b>Таверна «Лімоні»</b><br>стіл 4<hr>24.10.2026, 23:40<hr>Дві кави, одна зіванія</span><span class="bk" hidden>${a}</span></button>`,
+ dna:()=>`<div class="dna"><span>Уламки</span><div></div><span>Андреас</span><div></div></div>`,
+ seal:()=>''}[k]());
+
+const GATE={wipe:['Зітри пил пальцем.','Протерти одразу'],rub:['Заштрихуй сторінку пальцем.','Заштрихувати одразу'],slip:['Натисни на чек, щоб перевернути.','Перевернути'],dna:['','Тримай, щоб запустити аналіз'],seal:['Конверт запечатаний.','Зламати печатку']};
+const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>block(x,i,first)).join('');
+ if(n<0||G().done[c.id])return h(c.b).replace(/<canvas><\/canvas>/,'');
+ const k=c.b[n][0],[t,l]=GATE[k];
+ return h(c.b.slice(0,n+1))+`<div class="gate">${t?`<p class="tip">${t}</p>`:''}<button class="alt ${k=='dna'?'hold':''}" data-a="${k=='slip'?'flip':k=='dna'?'held':'solve'}" data-v="${c.id}"><span>${l}</span></button></div><div class="later" hidden>${h(c.b.slice(n+1))}</div>`};
+
+
+const head=a=>`<div class="top"><h2>Акт ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Акт ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
+const V={
+ start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="Двір таверни вночі, на столі залишки вечері, один стілець перекинутий">${snd()}<div class="in stack"><h1>Остання вечеря в «Лімоні»</h1><p>${INTRO}</p>
+ <p><b>Гра на двох, близько півтори години.</b> Кожен відкриває її на своєму телефоні й бере свою роль. Докази у вас різні.</p>
+ <p>Якщо граєш на самоті, наприкінці акту вибери «Відкрити без напарника».</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продовжити гру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Перевірити звук</button><button class="txt" data-a="lang">Мова: українська</button></div></div>`,
+ role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack">
+ <div class="box"><p>${g.act?'':INTRO}</p><p>${r.task}</p></div>
+ <div class="box"><h3>Твій секрет</h3>${secret?`<p style="margin-top:10px">${r.secret}</p><p><b>Особиста місія.</b> ${r.mission}</p><button class="alt" data-a="secret">Сховати</button>`:`<p style="margin:8px 0 12px">Переконайся, що напарник не бачить екран.</p><button class="alt" data-a="secret">Показати мені</button>`}</div>
+ ${g.act?'':`<div class="box"><h3 style="margin-bottom:10px">Правила</h3><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></div><p>Коли обоє прочитали роль і секрет, починайте одночасно.</p><button class="go" data-a="open" data-v="1">Відкрити перший акт</button>`}
+ ${r.walk?`<div class="box"><h3 style="margin-bottom:10px">Дорога пішки від таверни</h3><div class="log">${r.walk.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>`:''}
+ ${g.act?`<div class="box"><details><summary>Що сталося</summary><p>${INTRO}</p></details><details><summary>Правила</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
+ <button class="txt" data-a="test">Перевірити звук</button><br><button class="txt" data-a="lang">Мова: українська</button><br><button class="txt" data-a="exit">Вийти до вибору ролі</button></div>`},
+ map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
+ return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Усе знайдено':`Докази: ${f} з ${my.length}`}</i></span></button>`}).join('')}</div>
+ ${n?`<p class="left">Оглянь усі місця. Залишилося доказів: ${n}.</p>`:`<p class="left">Усі докази цього акту в тебе.</p>${a<3&&a==g.act?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">Переглянути докази</button>`}</div>`},
+ scene:()=>{const g=G(),p=PLACES[place],mineAt=s=>s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),all=p.s.flatMap(mineAt);
+ return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Назад до місць">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} з ${all.length}</span></div>${snd()}</div>
+ <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v3/${place}-s.jpg)"><img src="img/v3/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Оглянути: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
+ <div class="sfoot"><p class="say glass" id="say" role="status">${all.every(has)?'Тут усе знайдено.':'Натискай на підозріле.'}</p><div class="row">${all.every(has)?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?'До інших місць':'Переглянути докази'}</button>`:`<button data-a="light">Підсвітити</button>`}</div></div></div>`},
+ clues:()=>{const g=G(),a=Math.min(tab,g.act),given=g.given[a],n=left(a);
+ const item=(c,own)=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}${g.given[c.act]==c.id&&own?'<i>віддана напарнику</i>':''}</span></button>`;
+ const got=g.got.map(card);
+ return head(a)+`<div class="stack"><div class="clues">${mine(a).filter(c=>has(c.id)).map(c=>item(c,1)).join('')}</div>
+ ${n?`<p>Ще не знайдено доказів: ${n}.</p><button class="go" data-a="go" data-v="map">Оглянути місця</button>`:''}
+ ${ACTS[a][1][S.role]?`<p><b>Обговоріть:</b> ${ACTS[a][1][S.role]}</p>`:''}
+ ${g.solo?(a<3?(g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:''):`<p>Ти граєш без напарника, тому всі його картки вже в тебе.</p><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Назвати вбивцю</button>`):a<3?`<div class="box stack"><h3>Обмін картками</h3>
+  ${given?`<p>Ти віддаєш картку ${did(given)}.</p><button class="alt" data-a="code" data-v="${given}">Показати її код</button>`:n?'<p>Спочатку знайди всі докази акту, потім вибереш один для напарника.</p>':`<p>Вибери одну свою картку для напарника. Змінити потім не можна.</p><button class="alt" data-a="give" data-v="${a}">Вибрати картку</button>`}
+  ${gotIn(a)?`<p>Картку напарника отримано.</p>`:`<button class="alt" data-a="enter">Ввести код напарника</button>`}
+  ${g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:''}</div>`
+ :`<div class="box stack"><h3>Запити за номером</h3><p>Проси в напарника будь-яку картку від ${P().l}1 до ${P().l}${C.filter(c=>c.role!=S.role).length}. У тебе теж можуть попросити будь-яку: відкрий її й покажи код.</p><button class="alt" data-a="enter">Ввести код напарника</button><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Ми готові назвати вбивцю</button></div>`}
+ ${got.length?`<h3 style="margin-top:26px">Від напарника</h3><div class="clues">${got.map(c=>item(c,0)).join('')}</div>`:''}
+ <button class="txt" data-a="hints">Ми застрягли, потрібна підказка</button></div>`},
+ people:()=>{const g=G();return `<div class="top"><h2>Підозрювані</h2></div><div class="stack"><p>Ці нотатки бачиш тільки ти.</p>${Object.entries(PEOPLE).map(([k,p])=>`<div class="box per">${face(p)}<div><h3>${p.n}</h3>${p.r}</div><div class="seg">${[['sus','Підозрюю'],['ok','Чистий'],['lie','Бреше']].map(([v,t])=>`<button data-a="sus" data-k="${k}" data-v="${v}" aria-pressed="${g.sus[k]==v}">${k=='maria'||k=='sofia'||k=='eleni'?t.replace('Чистий','Чиста'):t}</button>`).join('')}</div><textarea id="n-${k}" data-f="note.${k}" rows="2" aria-label="Нотатка: ${p.n}" placeholder="Нотатка"></textarea></div>`).join('')}
+ <div><label for="memo">Загальні нотатки</label><textarea id="memo" data-f="memo" rows="6"></textarea></div></div>`},
+ end:()=>{const g=G(),f=g.fin;if(f.done)return V.result();
+ if(g.act<3)return `<div class="top"><h2>Фінал</h2></div><div class="box"><p>Звинувачення відкриється в третьому акті.</p></div>`;
+ const known=id=>card(id).role==S.role||g.got.includes(id);
+ return `<div class="top"><h2>Хто вбив Андреаса?</h2></div><div class="stack"><p>Візьміть один телефон і відповідайте разом. Спроба одна.</p>
+ <div class="pick">${Object.entries(PEOPLE).map(([k,p])=>`<button data-a="kill" data-v="${k}" aria-pressed="${f.who==k}">${face(p)}${p.n}</button>`).join('')}</div>
+ <div><label for="why">Чому?</label><textarea id="why" data-f="fin.why" rows="3"></textarea></div>
+ <div><label>Які докази на нього вказують?</label><p class="small">Позначте хоча б два. Можна й картки напарника.</p><div class="chips">${C.map(c=>`<button data-a="proof" data-v="${c.id}" aria-pressed="${f.proof.includes(c.id)}" ${known(c.id)?`title="${c.t}"`:''}>${did(c.id)}</button>`).join('')}</div></div>
+ <div><label for="how">Як убивця опинився в таверні о 3:40, якщо в усіх є алібі?</label><textarea id="how" data-f="fin.how" rows="4"></textarea></div>
+ <button class="go" data-a="accuse" ${f.who?'':'disabled'}>Звинуватити</button></div>`},
+ result:()=>{const g=G(),f=g.fin,m=g.marks,win=f.who==END.killer,good=f.proof.filter(x=>END.proof.includes(x)).length>=2;
+ const tick=(k,t)=>`<button class="tick" data-a="mark" data-v="${k}" aria-pressed="${!!m[k]}">${t}</button>`;
+ const team=win?1+!!m.why+good+!!m.how:0,pt=r=>win?(!m['known_'+r])+(!!m['known_'+(r=='d'?'s':'d')]):0;
+ return `<div class="stack"><div class="verdict ${win?'':'bad'}">${face(PEOPLE[f.who])}<h2>${win?'Справу розкрито':'Ви звинуватили не того'}</h2><p>${win?'Це справді зробив Нікос.':`${PEOPLE[f.who].n} тут ні до чого. Програли обоє, убивця на волі.`}</p></div>
+ <div class="box"><h3 style="margin-bottom:12px">Розгадка</h3>${END.text.map(([a,b])=>`<p><b>${a}</b> ${b}</p>`).join('')}
+ <details><summary>Як усе було, по порядку</summary><p>До переведення годинників:</p><ol>${END.before.map(x=>`<li>${x}</li>`).join('')}</ol><p style="margin-top:12px">Після переведення, 4:00 знову стає 3:00:</p><ol>${END.after.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>${TWICE}
+ <div class="box stack"><h3>Секрети гравців</h3>${Object.values(ROLES).map(r=>`<p><b>${r.n}.</b> ${r.truth}</p>`).join('')}</div>
+ ${win?`<div class="box stack"><h3>Звірте чесно</h3><p>Ваш мотив: ${f.why?esc(f.why):'не записано'}</p>${tick('why','Мотив назвали правильно')}<p>Ваше пояснення часу: ${f.how?esc(f.how):'не записано'}</p>${tick('how','Час пояснили правильно')}${tick('known_d','Секрет детектива вгадано')}${tick('known_s','Секрет судмедексперта вгадано')}
+ <div class="pts"><div><span class="num">${team}/4</span>разом</div><div><span class="num">${pt('d')}/2</span>детектив</div><div><span class="num">${pt('s')}/2</span>експерт</div></div><p class="small">Докази: ${good?'зараховано, хоча б два правильні':'не зараховано, правильних менше двох'}.</p></div>`:''}
+ <div class="box stack"><h3>Допоможіть зробити гру кращою</h3><div><label for="tz">На якій хвилині ви вперше згадали про переведення годинників?</label><input id="tz" inputmode="numeric" data-f="marks.tz"></div><div><label for="fb">Де сперечалися, де нудьгували, чи брехали одне одному?</label><textarea id="fb" rows="4" data-f="marks.fb"></textarea></div><button class="go" data-a="copy">Скопіювати звіт про гру</button><p class="small" id="copied">У звіті час кожного акту, підказки та ваші відповіді. Надішліть його автору.</p></div>
+ <button class="txt" data-a="reset">Почати заново</button></div>`}};
+
+
+let live;
+function liven(){
+ const pic=app.querySelector('.pic3'),k=pic&&PLACES[place].v&&!still?place:null;
+ if(!k){live?.pause();return}
+ if(live?.dataset.k!=k){live?.pause();const v=live=document.createElement('video');v.dataset.k=k;v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
+ pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
+
+function render(top){
+ const y=app.scrollTop,x=top?null:$('.stage')&&[$('.stage').scrollLeft,$('.stage').scrollTop];
+ const g=S.role&&G();
+ if(!g)app.innerHTML=V.start();
+ else if(view=='scene')app.innerHTML=V.scene();
+ else{
+  const tabs=g.act?[['map','Місця'],['clues','Докази'],['people','Люди'],['role','Роль'],['end','Фінал']]:[];
+  app.innerHTML=`<main>${V[view]()}</main>${g.act?`<nav>${tabs.map(([k,t])=>`<button data-a="go" data-v="${k}" ${k==view?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>${t}</button>`).join('')}</nav>`:''}`;
+  app.querySelectorAll('[data-f]').forEach(e=>{const[a,b]=e.dataset.f.split('.');e.value=(b?g[a][b]:g[a])??''});
+  clock();
+ }
+ haptics(app);amb(g&&view=='scene'?PLACES[place].amb:null);
+ app.scrollTop=top?0:y;
+ liven();
+ const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('Картинку можна рухати пальцем.')}
+}
+function clock(){const e=$('#clock'),g=G();if(e&&g){const a=Math.min(tab,g.act);e.textContent='У цьому акті ви вже '+mins(g.at[a],g.at[a+1]||g.at.end||Date.now())+' хв'}}
+setInterval(()=>S.role&&clock(),2e4);
+const sheet=(t,h)=>{dlg.innerHTML=`<div class="d"><div class="dh"><h2>${t}</h2><button class="x" data-a="close" aria-label="Закрити">×</button></div>${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;haptics(dlg)};
+const ask=(t,p,yes,a,v='')=>sheet(t,`<div class="stack"><p>${p}</p><button class="go" data-a="${a}" data-v="${v}">${yes}</button><button class="alt" data-a="close">Скасувати</button></div>`);
+const show=(id,first)=>{const c=card(id),own=c.role==S.role,g=G();
+ sheet(`${did(id)}. ${c.t}`,body(c,first)+(own&&(g.act==3||g.given[c.act]==id)?`<button class="alt" style="margin-top:18px" data-a="code" data-v="${id}">Показати код для напарника</button>`:''));wire(c,first)};
+const showCode=id=>sheet(`${did(id)}. ${card(id).t}`,`<div class="stack"><p>Продиктуй напарнику код або покажи цей екран.</p><div class="code">${card(id).code}</div></div>`);
+
+function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a+1]||g.at.end)+' хв':'-';
+ return ['Остання вечеря в «Лімоні», звіт про гру','Роль на цьому телефоні: '+R().n,...[1,2,3].map(a=>`Акт ${a}: ${d(a)}`),'Усього: '+mins(g.at[1],g.at.end)+' хв','Звинуватили: '+PEOPLE[f.who].n,'Мотив: '+(f.why||'-'),'Докази: '+(f.proof.map(did).join(', ')||'-'),'Час: '+(f.how||'-'),'Підказки на цьому телефоні: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'не відкривали'),'Згадали про переведення годинників, хвилина: '+(m.tz||'-'),'Враження: '+(m.fb||'-')].join('\n')}
+
+const A={
+ role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl(BG[Math.min(3,g.act+1)])},
+ exit(){S.role=null;render(1)},
+ secret(){secret=!secret;render()},
+ go(v){play('tap');view=v;secret=false;render(1)},
+ tab(v){if(+v>G().act)return A.next(v);tab=+v;render()},
+ next(v){const g=G(),a=g.act,n=left(a),y=!!g.given[a],k=gotIn(a);v=+v;if(v>a+1)return sheet(`Акт ${v}`,`<p>Спочатку відкрийте акт ${a+1}.</p>`);
+  if(!n&&(g.solo||y&&k))return A.open(v);
+  sheet(`Як відкрити акт ${v}`,`<div class="stack"><ul class="todo3"><li class="${n?'':'y'}">${n?`Знайди всі докази. Залишилося: ${n}.`:'Усі докази знайдено.'}</li>${g.solo?'':`<li class="${y?'y':''}">${y?`Картка ${did(g.given[a])} віддана.`:'Віддай напарнику одну свою картку.'}</li><li class="${k?'y':''}">${k?'Картку напарника отримано.':'Введи код картки, яку віддає напарник.'}</li>`}</ul>
+  ${n?`<button class="go" data-a="find">Шукати докази</button>`:y?`<button class="go" data-a="enter">Ввести код напарника</button>`:`<button class="go" data-a="give" data-v="${a}">Вибрати картку</button>`}
+  <p>${g.solo?'Або відкрий акт одразу, решта доказів додасться сама.':'Напарника поруч немає? Відкрий акт одразу: докази, яких бракує, і картки напарника додадуться самі.'}</p><button class="alt" data-a="alone" data-v="${v}">${g.solo?'Відкрити одразу':'Відкрити без напарника'}</button></div>`)},
+ find(){dlg.close();tab=G().act;view='map';render(1)},
+ alone(v){const g=G();g.solo=true;for(const c of mine(g.act))if(!has(c.id))g.found.push(c.id);dlg.close();A.open(v)},
+ open(v){const g=G();v=+v;if(v!=g.act+1)return;g.act=v;g.at[v]=Date.now();tab=v;if(g.solo)for(const c of C)if(c.role!=S.role&&(c.act<v||v==3)&&!g.got.includes(c.id))g.got.push(c.id);view='map';render(1);intro(v)},
+ card(v){play('paper');show(v)},
+ scene(v){place=v;view='scene';play('door',.5);render(1)},
+ miss(v,k,e){ripple(e);play('miss');buzz(15);say(['Тут нічого.','Порожньо.','Просто каміння й пил.','Не те.'][Math.random()*4|0])},
+ light(){const p=app.querySelector('.pic3');p.classList.remove('hint');void p.offsetWidth;p.classList.add('hint');play('tap');const q=p.querySelector('.todo'),st=p.parentNode;if(q){const a=q.offsetLeft-st.scrollLeft;const b=q.offsetTop-st.scrollTop;if(a<40||a>st.clientWidth-40||b<90||b>st.clientHeight-90)st.scrollTo({left:q.offsetLeft-st.clientWidth/2,top:q.offsetTop-st.clientHeight/2,behavior:'smooth'})}},
+ spot(v,k,e){const s=PLACES[place].s[v],g=G(),m=s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),id=m.find(x=>!has(x));
+  if(id){ripple(e,1);g.found.push(id);play('found');buzz([30,50,60]);render();setTimeout(()=>{if(view=='scene'&&!dlg.open)show(id,1)},650)}
+  else if(m.length){play('paper');show(m.at(-1))}
+  else{ripple(e);play('tap');buzz(15);say(typeof s[6]=='string'?s[6]:s[6][S.role])}},
+ flip(){const b=dlg.querySelector('.slip'),bk=b.querySelector('.bk');play('paper');buzz(20);b.classList.add('turn');setTimeout(()=>{b.querySelector('.f').hidden=bk.hidden;bk.hidden=!bk.hidden;b.classList.toggle('back',!bk.hidden);b.classList.remove('turn')},180);solved()},
+ held(v,k,e){if(e.detail==0)solved()},
+ solve(v){const c=card(v).b.find(b=>GATE[b[0]])[0];play(c=='seal'?'crack':'paper');buzz(40);solved()},
+ replay(){camPlay()},
+ mute(){S.mute=!S.mute;if(ctx)master.gain.value=S.mute?0:1;S.mute?hush?.pause():wake();render();if(!S.mute)play('found')},
+ test(){if(S.mute)A.mute();const t0=ctx?.currentTime;play('win');sheet('Перевірка звуку',`<div class="stack"><p>Зараз має грати мелодія.</p><p><b>Тихо?</b> Додай гучність кнопкою збоку, поки мелодія грає, і перевір, чи не ввімкнено беззвучний режим.</p><button class="go" data-a="test">Зіграти ще раз</button><p class="small" id="diag"></p></div>`);
+  setTimeout(()=>{const e=$('#diag');if(e)e.textContent=`Якщо все одно тихо, надішли цей рядок: ${ctx?ctx.state:'немає аудіо'}, ${ctx&&ctx.currentTime>t0?'іде':'стоїть'}, файлів ${Object.keys(buf).length} з ${SND.length}, режим ${navigator.audioSession?.type||'немає'}, фон ${hush?hush.paused?'стоїть':'іде':'немає'}.`},900)},
+ lang(){save();NA.ask()},
+ code(v){showCode(v)},
+ give(v){sheet('Яку картку віддати?',`<div class="clues">${C.filter(c=>c.role==S.role&&has(c.id)&&c.act<=+v&&!Object.values(G().given).includes(c.id)).map(c=>`<button class="clue" style="background:var(--soft)" data-a="give1" data-k="${v}" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}</span></button>`).join('')}</div>`)},
+ give1(v,k){ask(`Віддати ${did(v)}?`,`${card(v).t}. Напарник побачить її цілком, змінити вибір не можна.`,'Віддати й показати код','give2',k+'|'+v)},
+ give2(v){const[a,id]=v.split('|');G().given[a]=id;play('found');buzz(40);render();showCode(id)},
+ enter(){sheet('Код напарника',`<form id="cf"><label for="code">Чотири цифри з його екрана</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" id="err" role="alert"></p><button class="go">Отримати картку</button></form>`);$('#code').focus()},
+ hints(){const g=G();sheet('Підказки',`<p>Відкривайте по одній і тільки разом.</p><div class="stack">${HINTS.map(([a,t,x],i)=>a>g.act?'':g.hints.includes(i)?`<div><b>${t}</b><p>${x}</p></div>`:i&&HINTS[i-1][0]==a&&!g.hints.includes(i-1)?'':`<button class="alt" data-a="hint" data-v="${i}">${t}</button>`).join('')}</div>`)},
+ hint(v){G().hints.push(+v);A.hints()},
+ sus(v,k){const s=G().sus;s[k]=s[k]==v?null:v;render()},
+ kill(v){G().fin.who=v;render()},
+ proof(v){const p=G().fin.proof,i=p.indexOf(v);i<0?p.push(v):p.splice(i,1);render()},
+ accuse(){ask(`Звинуватити: ${PEOPLE[G().fin.who].n}?`,'Відповідь змінити не можна, одразу відкриється розгадка. Спочатку кожен уголос називає, що, на його думку, приховував напарник.','Звинуватити й відкрити розгадку','accuse2')},
+ accuse2(){const g=G();g.fin.done=true;g.at.end=Date.now();dlg.close();render(1);rewind(g.fin.who==END.killer)},
+ mark(v){const m=G().marks;m[v]=!m[v];render()},
+ async copy(){let ok=1;try{await navigator.clipboard.writeText(report())}catch{ok=0}
+  if(ok)$('#copied').textContent='Скопійовано. Вставте в повідомлення автору.';else{sheet('Звіт про гру','<textarea id="rep" rows="14" readonly></textarea>');$('#rep').value=report();$('#rep').select()}},
+ reset(){ask('Почати заново?','Відповіді та нотатки цієї ролі на цьому телефоні зітруться.','Стерти й почати','reset2')},
+ reset2(){delete S.saves[S.role];S.role=null;dlg.close();render(1)},
+ close(){dlg.close()}};
+const act=e=>{if(e.target==dlg)return dlg.close();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const at=b.dataset;A[at.a](at.v,at.k,e);save();
+ if(!dlg.open&&at.v&&at.a!='spot')app.querySelector(`[data-a="${at.a}"][data-v="${at.v}"]${at.k?`[data-k="${at.k}"]`:''}`)?.focus({preventScroll:true})};
+document.addEventListener('click',e=>{wake();if(live?.isConnected&&live.paused&&live.src)live.play().catch(()=>{});IOS?setTimeout(act,0,e):act(e)}); 
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[a,b]=f.split('.'),g=G();b?g[a][b]=e.target.value:g[a]=e.target.value;save()});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim(),c=C.find(c=>c.code==v),g=G(),err=t=>{$('#err').textContent=t;play('miss');buzz([40,60,40]);shake($('#cf'))};
+ if(!c)return err('Такого коду немає. Перевір цифри.');
+ if(c.role==S.role)return err('Це код твоєї картки. Потрібен код напарника.');
+ if(c.act>g.act)return err(`Ця картка з акту ${c.act}. Спочатку відкрийте його разом.`);
+ if(g.got.includes(c.id))return err('Ця картка в тебе вже є.');
+ g.got.push(c.id);save();render();play('found');buzz([30,50,60]);show(c.id,1)});
+dlg.addEventListener('close',()=>{timers.forEach(clearTimeout);timers=[];dlg.innerHTML=''});
+if(S.role&&G()){const r=S.role;A.role(r)}else{S.role=null;render()}
+}
+</script>
+<script type="text/plain" id="g-en">
+document.getElementById('dlg').setAttribute('aria-label','Card');
+
+
+
+const PEOPLE={
+ maria:{n:'Maria',r:'wife',img:'maria'},
+ nikos:{n:'Nikos',r:'younger brother and co-owner',img:'nikos'},
+ sofia:{n:'Sofia',r:'daughter',img:'sofia'},
+ kostas:{n:'Kostas',r:'cook',img:'kostas'},
+ viktor:{n:'Viktor Lane',r:'buyer',img:'viktor'},
+ eleni:{n:'Kyria Eleni',r:'78, neighbour from the house opposite',img:'eleni'}};
+const ROLES={
+ d:{l:IDL[0],n:'Detective',who:'Stavros Pavlou',short:'Statements, cameras, logs',img:'stavros',
+  task:'You have the statements, cameras and logs. Your job: check every alibi.',
+  walk:[['to the marina','12 minutes'],['to Viktor’s hotel','18 minutes'],['to the bakery','10 minutes'],['to Maria’s house','25 minutes']],
+  secret:'Nikos is an old friend of yours. At 7:10 this morning he called you and said: “Something’s happened to Andreas. Check the marina camera, you’ll see I was there.” You haven’t told your partner about this yet. Your phone number ends in 47.',
+  mission:'Keep your secret to the end and find out what your partner is hiding. If you decide to confess early, you lose a point but help the case.',
+  truth:'Friends with Nikos, and hid his 7:10 call. The body was only found at 8:05, so only someone who had been there could have known. Given away by card S13.'},
+ s:{l:IDL[1],n:'Medical examiner',who:'Dana Vasiliou',short:'Body, belongings, phones, lab',img:'dana',
+  task:'You have the body, items from the scene, the phones and the lab. Your job: establish the time of death and work out what happened in the pantry.',
+  secret:'You owed Andreas €3,000. During the morning examination you saw a page with your initials in his notebook and tore it out. It has nothing to do with the murder, but it looks terrible.',
+  mission:'Keep your secret to the end and find out what your partner is hiding. If you decide to confess early, you lose a point, but your partner stops chasing a false lead.',
+  truth:'Dana Vasiliou owed Andreas €3,000 and tore a page out of his notebook. Given away by cards D1 and D14.'}};
+const ACTS={1:['Who was where',{d:'who has an alibi for 3:40, who doesn’t, and whose sounds a little too smooth.',s:'who has an alibi for 3:40, who doesn’t, and who had a reason to be angry.'}],
+ 2:['Who is lying',{d:'who lied, why, and who could have locked the pantry from the outside at all.',s:'who lied, why, and whose hand could have held the bottle.'}],
+ 3:['The final check',{}]};
+const C=[ 
+['Д1',1,'4172','Pantry inspection',[['p','The door was locked from the outside. The body was found at 8:05, when the wife brought a key. There are no windows.'],['p','Three people have keys: Andreas, Maria and Nikos. Andreas’s key was in his pocket. There was a fourth one, the cook’s. He insists he handed it back in the summer, but there is no receipt.'],['p','On the floor: shards of a bottle and Andreas’s notebook. One page has been torn out, and neatly.']]],
+['Д2',1,'6835','Statement of Nikos, the brother',[['q','nikos','After dinner I went to my boat, at the marina. I was there from midnight until morning. Before dawn I stepped out for a smoke by the gate, around 3:35. There’s a camera, check it. The sale? Well, not pleasant. But it’s his decision.']]],
+['Д3',1,'2916','Footage from the marina gate camera',[['cam'],['p','Time on the footage: 25.10, 03:35:12. The camera clock syncs over the internet, and nobody has touched the settings.'],['p','The footage shows Nikos, his face is clear. He is walking fast, jacket zipped up. His right hand is wrapped in a light-coloured cloth.']]],
+['Д4',1,'7348','Statement of Kyria Eleni, the neighbour',[['q','eleni','I’ve had knee surgery, I don’t leave the house, I sleep badly. Then I hear a crash in the taverna! I look at the wall clock: 3:40. Then it’s quiet. I made myself some tea, sat for twenty minutes or so. I picked up my phone to call my son. And the phone says 3:05. Well, I thought, that’s it, Eleni, you’ve really got old.'],['p','Patrol officer’s note: the witness is confused about the time.']]],
+['Д5',1,'5061','Statement of Viktor Lane, the buyer',[['q','viktor','After dinner I went back to my hotel. By eleven I was asleep. I didn’t go out at all that night. This death is the last thing I need, I have a deal on Monday.']]],
+['Д6',2,'8427','Hotel electronic lock',[['p','Viktor Lane’s room.'],['log',[['Door opened with key card','02:48'],['Next time','08:10']]],['p','The lock only records entry by card. When the door is opened from the inside, nothing is logged.'],['p','Asked about the lock, Viktor corrected himself:'],['q','viktor','All right, I did drop by the taverna at 2:15. I wanted to bring the price down. He refused, and at half past two I left. He was alive.']]],
+['Д7',2,'1594','Bakery timesheet',[['log',[['Kostas: in','01:00'],['out','06:00'],['Hourly rate','€12'],['Total pay','€72']]],['p','Kostas’s cousin: “He was at the oven all night, there were two others with me, they’ll confirm it. The software works out the pay, I don’t touch it.”']]],
+['Д8',2,'3720','Alarm at Maria’s house',[['log',[['Armed','00:50'],['Disarmed','07:50']]],['p','In that time not a single door or window was opened. Maria was home alone.']]],
+['Д9',2,'9256','Bank record on Nikos',[['seal'],['p','Six months ago Nikos borrowed €80,000 against his half of the taverna. The contract requires the other owner’s consent. Andreas’s signature is on the papers.'],['p','Loan payments arrive on time.']]],
+['Д10',3,'6483','Marina gate log, Nikos’s card',[['log',[['in','00:20'],['out','03:02'],['in','03:35']]],['p','The log is kept by the same system as the camera.']]],
+['Д11',3,'2057','Second interview with Nikos',[['q','nikos','Fine, I went out. Took a walk. Thirty-three minutes! It’s twelve to the taverna and twelve back. And my brother’s watch stopped at 3:40, when I was already on the boat. Do the maths.'],['p','That same day the bank sent a clarification: on other papers Andreas signs differently from the signature on Nikos’s contract.']]],
+['Д12',3,'7915','Statement of Sofia, the daughter',[['q','sofia','Yes, I was there that night. I came at 2:50, we argued about the will. I left at 3:10, Dad was alive. At 3:14 I got into a taxi. As we pulled away, a man was walking up from the sea, I couldn’t make out his face.']]],
+['Д13',3,'5382','Kyria Eleni remembered something else',[['q','eleni','When I picked up the phone and saw 3:05 on it, the light was still on in the taverna. And someone was walking, back and forth, back and forth. That was after the crash, not before! I’m old, but I remember the order.']]],
+['Д14',3,'8640','Imprint in the notebook',[['p','On the page under the torn one, letters had pressed through:'],['rub','3,000, D. V., by November']]],
+['Д15',2,'6172','Insurance policy',[['p','It was behind the family photos. Andreas’s life is insured for €120,000. Maria took out the policy two months ago.'],['q','maria','Well, yes, insurance. So what? I was going to tell you, I just forgot.']]],
+['Д16',3,'4916','Hotel corridor camera',[['p','Viktor Lane’s door is in view all night, the recording has no gaps. At 02:48 he went in. After that the door stayed shut until morning: at 08:05 he went out for coffee and came back five minutes later.'],['q','viktor','The cufflink is mine. Andreas took me to the pantry himself, to show me his wine. I must have lost it there. I would have said so right away, but who would have believed me?']]],
+['С1',1,'3859','Initial examination',[['p','Andreas was pushed, fell and hit his head on the stone step. Death came quickly, right there in the pantry.'],['p','Body temperature can’t give an exact time, only a range: roughly between three and five in the morning.']]],
+['С2',1,'7206','The watch on Andreas’s wrist',[['wipe'],['p','An old wristwatch, a gift from his father. The glass broke against the same step, the hands stand at 3:40. There is no sign that the hands were moved after the impact.']]],
+['С3',1,'1463','Receipt from the shirt pocket',[['slip','Mon, 10:00, notary. Check the shares!'],['p','On the back, in Andreas’s handwriting: “Mon, 10:00, notary. Check the shares!”']]],
+['С4',1,'9518','Statement of Maria, the wife',[['q','maria','I drove home around half past twelve, set the alarm and went to bed. Andreas stayed to close the till. I was against the sale, yes. Thirty years of my life went by there. In the morning Kostas called and said the pantry was locked and nobody was answering. I brought the key.']]],
+['С5',1,'6074','Statement of Kostas, the cook',[['q','kostas','He’s selling the taverna and doesn’t say a word to me! Of course I was angry. I left at half past twelve, at night I work extra at my cousin’s bakery. In the morning I came for my knives, and it was silent in there.'],['p','Kostas’s left hand is bandaged. He says he burned himself.']]],
+['С6',2,'2791','Watchmaker’s report',[['p','A mechanical watch, wound by hand. In working order, it loses no more than a minute a day. It was stopped by the impact.'],['p','Maria added: “He wound it every evening and set it by the radio. On Saturday too, at nine, before dinner.”']]],
+['С7',2,'8135','Bottle shards',[['p','There is blood from two people on the shards. One is Andreas, the other is someone else. The second person was holding the bottle and cut their palm.'],['p','Which hand held it and whose blood it is will become known in Act 3.']]],
+['С8',2,'4629','Photo from the dinner, 21:10',[['photo'],['p','Taken by Maria. Everyone is raising a glass. Viktor is smiling, Sofia is not. Look at the picture closely.']]],
+['С9',2,'5347','Andreas’s phone, latest messages',[['chat',[['Kostas','00:41','You’ll regret this'],['Viktor','01:20','I’ll be there at 2:15. Without your brother, please'],['Sofia','02:31','I’m coming over. We need to talk'],['Nikos','02:55','Are you awake? It’s about Monday']]],['p','Andreas did not reply to the last message, but he read it.']]],
+['С10',3,'7982','DNA result',[['dna'],['p','The unknown blood on the shards belongs to a man, a close relative of Andreas. Andreas has no sons, and his father died long ago.'],['p','The bottle was held in the right hand: the cut is on the right palm.']]],
+['С11',3,'3106','Examination of hands',[['p','Nikos has a fresh cut on his right palm, less than a day old. He says he was opening a tin on the boat.'],['p','Kostas has a burn on his left hand, about a week old. Viktor’s hands are clean.']]],
+['С12',3,'9473','Sofia’s phone, video call to a friend',[['log',[['Start','03:36'],['End','03:46']]],['p','The friend: “She called from the taxi, then went up to her flat and kept crying. She never hung up once. We talked for more than an hour.”']]],
+['С13',3,'6250','Nikos’s phone, outgoing calls that morning',[['log',[['One call, 4 minutes','07:10']]],['p','The number is partly hidden, the last digits are 47. The body had not been found yet at that time.']]],
+['С14',2,'8503','A find among the shards',[['p','Under the shards in the pantry lay a silver cufflink with the letters V. L. No dust, no tarnish: it had not been there long.']]],
+['С15',3,'1738','Inventory of Andreas’s desk',[['p','In the drawer, an envelope labelled by Andreas: “Kostas’s key, returned 14 July.” The key is inside and fits the lock.'],['p','There is also a letter from the bank: life insurance is mandatory, it is a condition of the mortgage. In the event of a claim, the money goes to the bank, not the family.']]]
+].map(([id,act,code,t,b])=>({id,act,code,t,b,role:id[0]=='Д'?'d':'s'}));
+
+const PLACES={
+pantry:{n:'Pantry',r:.5625,v:1,amb:'cellar',s:[[61,52.5,15,12,'door with a lock',['Д1'],'The door is locked. The detective is examining the lock.'],[50,70.5,46,8,'stone step',['С1'],'A stone step. The medical examiner is examining it.'],
+ [70,79,26,8,'notebook',['Д14'],{d:'Andreas’s notebook. One page is missing. We’ll come back to it.',s:'Andreas’s notebook. You know which page is missing.'}],[24,77.5,30,9,'shards',[],'Shards of a green bottle. The lab will collect them.'],[87,70.5,26,10,'lemons',[],'A crate of lemons. Smells like summer.'],[90,42,20,12,'wine',[],'Homemade wine. Dusty.']]},
+hall:{n:'Taverna dining room',r:.5625,v:1,amb:'hall',s:[[16,58,28,26,'Maria',['С4'],'Maria has already told everything. Ask your partner.'],[85,59,28,40,'Kostas',['С5'],'Kostas has already told everything. Ask your partner.'],[46,57,14,21,'Sofia',['Д12'],'Sofia looks away and doesn’t want to talk yet.'],[64,54,14,8,'camera on the table',['С8'],'Maria’s camera. The photos haven’t been printed yet.'],[27,17,34,16,'herbs',[],'Garlic, peppers and oregano.']]},
+marina:{n:'Marina',r:.5625,v:1,amb:'sea',s:[[19,16,24,11,'camera',['Д3'],'The camera watches the gate. The detective has the recordings.'],[7.5,49,14,9,'card reader',['Д10'],'A card reader. They promised to send the entry log later.'],[69,55,38,38,'Nikos',['Д2','Д11','С11'],'Nikos says nothing and looks at the water.'],[85,74,22,16,'cat',[],'The cat saw everything. But it won’t tell.'],[14,76,30,10,'rope',[],'Just a rope.']]},
+street:{n:'House opposite',r:.5625,v:1,amb:'street',s:[[25,55.5,26,17,'Kyria Eleni',['Д4','Д13'],'Kyria Eleni waves at you.'],[88,69,19,8,'cat',[],'Asleep. Couldn’t care less.'],[51.5,68.5,20,19,'bicycle',[],'An old bicycle. Flat tyres.'],[74,23.5,36,13,'laundry',[],'The laundry has been dry since yesterday.']]},
+hotel:{n:'Hotel room',r:.5625,v:1,amb:'sea',s:[[8.5,50.5,14,13,'electronic lock',['Д6','Д16'],'An electronic lock. The data has been requested, we’re waiting.'],[80,56,36,36,'Viktor Lane',['Д5'],'Viktor smiles and says nothing.'],[21,53,17,11,'suitcase',[],'The suitcase is half packed.'],[46,38,42,20,'window',[],'The window is sealed, it doesn’t open.'],[41,62,28,8,'papers',[],'Tour brochures and a glass of whisky.']]},
+bakery:{n:'Bakery',r:.5625,v:1,amb:'bakery',s:[[87,51,16,8,'tablet on the wall',['Д7'],''],[30,51,28,14,'oven',[],'The oven is hot. They bake bread all night.'],[85,31,30,9,'koulouri',[],'Sesame koulouri. You’re suddenly starving.'],[89,74,22,15,'sack of flour',[],'Flour. Now on your sleeve too.']]},
+home:{n:'Maria’s house',r:.5625,v:1,amb:'street',s:[[34,45,12,8,'alarm panel',['Д8'],''],[85,57.8,18,8.5,'photos',['Д15'],'Framed family photos.'],[75,61.8,13,6,'keys',[],'House keys and car keys.'],[88,38,18,32,'mirror',[],'An old mirror in a carved frame.'],[53,46.5,18,17,'coat rack',[],'A hat, jackets, a beach bag.']]},
+office:{n:'Your office',r:.5625,v:1,amb:'street',s:[[48,75.5,36,9,'sealed envelope',['Д9'],''],[86,76,28,18,'phone',[],'The phone is silent. But at 7:10 today it rang.'],[26,43,38,32,'board',[],'A board with past cases.'],[83,62,30,16,'jacket',[],'Your jacket.']]},
+lab:{n:'Lab',r:.5625,v:1,amb:'lab',s:[[17,67.5,29,15,'watch in an evidence bag',['С2','С6'],''],[50,66.5,30,17,'shirt',['С3'],''],[83,65.5,30,17,'shards',['С7','С14'],'Bottle shards. The analysis is still running.'],[31,53.5,15,8,'black phone',['С9'],'Andreas’s phone. It hasn’t been unlocked yet.'],[50,53.5,14,8,'pink phone',['С12'],'Sofia’s phone. The data hasn’t arrived yet.'],[69,53.5,15,8,'blue phone',['С13'],'Nikos’s phone. The data hasn’t arrived yet.'],[33,39,19,19,'microscope',['С10'],'A microscope. The DNA analysis isn’t ready yet.'],[63.5,45.5,26,8,'folder',['С15'],'An empty folder for the report.']]}};
+const placeOf=id=>Object.keys(PLACES).find(k=>PLACES[k].s.some(s=>s[5].includes(id)));
+const HINTS=[[1,'Act 1, stuck','Compare the times on the different clocks in your cards. For now just write them down side by side.'],
+[2,'Act 2, stuck','The pantry was locked from the outside, but Andreas’s key stayed inside. Who else could have had a key, and which of them has a solid alibi?'],
+[2,'Act 2, hint 2','Use the magnifier on the hands in the dinner photo (S8). Then compare them with the marina camera footage (D3).'],
+[3,'Act 3, hint 1','Kyria Eleni isn’t confused at all. Believe every word she says.'],
+[3,'Act 3, hint 2','These are not mistakes in the cards. Kostas worked from 1:00 to 6:00 but was paid for six hours (D7). Sofia’s call ran from 3:36 to 3:46, yet they talked for more than an hour (S12). Both times the same thing went missing. What was it?'],
+[3,'Act 3, hint 3, almost the answer','Look at the date on the receipt and on the camera footage. It’s the last weekend of October. Which clocks change the time by themselves, and which don’t?']];
+const END={killer:'nikos',proof:['Д1','Д3','Д8','Д9','Д10','Д11','С8','С10','С11','С13'],
+ text:[['The killer is Nikos.','He mortgaged his half of the taverna and forged his brother’s signature. On Monday the notary would have checked the papers, and it would all have come out.'],
+ ['The evidence.','Only Maria and Nikos could have locked the pantry, and Maria was at home with the alarm on. The DNA on the shards belongs to a close male relative. At dinner Nikos’s palm was unhurt; that night on camera it is already wrapped.'],
+ ['False leads.','Viktor was in the pantry at 2:15 and lost his cufflink there, but he didn’t leave his room after 2:48. Kostas returned his key on 14 July and worked at the bakery all night. Maria’s insurance was required by the bank, which will also get the money. Sofia left at 3:10, and at 3:40 she was already crying to her friend on the phone.'],
+ ['The time.','That night at 4:00 the clocks went back to 3:00, so the time from 3:00 to 4:00 happened twice. Andreas’s mechanical watch stopped at the first 3:40. The camera switched to winter time by itself and filmed Nikos at the second 3:35, 55 minutes after the murder. He was away from the marina not for 33 minutes, but for 1 hour 33 minutes.']],
+ before:['2:15–2:30, Viktor haggles with Andreas and leaves.','2:50–3:10, Sofia argues with her father.','3:02, Nikos leaves the marina.','3:14, Sofia leaves by taxi, Nikos approaches the taverna.','3:40, a fight in the pantry, Andreas falls, the watch stops. Nikos cuts his palm on the bottle.','Until 4:00 Nikos cleans up his traces.'],
+ after:['3:05, Eleni looks at her phone, the light is still on in the taverna.','Around 3:20 Nikos locks the pantry and leaves.','3:35, the camera films him at the marina gate.','7:10, he calls the detective.','8:05, the body is found.']};
+
+const TWICE=(()=>{const x=v=>(v/6*100).toFixed(2)+'%',bar=(a,b,c='',h='')=>`<div class="tl ${c}" aria-hidden="true"><i class="again"></i><b style="left:${x(a)};width:${x(b-a)}">${h}</b>`;
+ return `<div class="box stack twice"><h3>Why the times didn’t add up</h3><p>That night, after 3:59 it became 3:00 again. One hour passed twice, it is marked in yellow. Clocks don’t show it, which is why the cards seem to contain mistakes.</p>
+ <div class="tl ax" aria-hidden="true"><i class="again"></i>${['1:00','2:00','3:00','3:00','4:00','5:00'].map((h,i)=>`<span style="left:${x(i)}">${h}</span>`).join('')}</div>
+ <div>${bar(0,6,'six',[1,2,3,4,5,6].map(n=>`<u>${n}</u>`).join(''))}</div><p><b>Kostas was paid for 6 hours, not 5.</b> By the timesheet he worked from 1:00 to 6:00, but he worked the hour from 3:00 to 4:00 twice. The software got it right: 6 × €12 = €72.</p></div>
+ <div>${bar(2.6,3.767)}</div><p><b>Sofia talked for 1 hour 10 minutes, not 10 minutes.</b> She called at the first 3:36 and finished at the second 3:46. That’s why her friend remembers talking for more than an hour.</p></div>
+ <div>${bar(2.033,3.583,'bad')}<em style="left:${x(2.667)}"></em></div><p><b>Nikos was gone for 1 hour 33 minutes, not 33 minutes.</b> He left the marina at 3:02 and came back at the second 3:35. The white mark shows the first 3:40, when Andreas’s watch stopped. Nikos was still in the taverna.</p></div></div>`})();
+const INTRO='Limassol, the old town. In the evening Andreas Christou, 61, gathered those closest to him at his taverna, Limoni, and announced that he was selling it on Monday. In the morning he was found dead in the pantry.';
+const RULES=['The game has three acts of about 30 minutes each. Open each new act at the same time.','Explore the places and tap anything suspicious: that’s how you find clues. If you can’t find them, tap “Highlight”.','Tell your partner about clues in your own words. You may lie, but only out loud: the cards themselves are always genuine.','At the end of Acts 1 and 2, give your partner one card of your choice. It has a code: your partner enters it on their phone and the card appears there.','In Act 3 your partner can ask for any card by number, and you can’t refuse. You never have to show your role or your secret.','Accuse the wrong person and you both lose.'];
+
+{
+
+const face=p=>`<img class="face" src="img/v3/${p.img}.jpg" alt="" width="260" height="260">`;
+const ART={
+ watch:()=>`<svg class="pic" viewBox="0 0 400 240" role="img" aria-label="A broken wristwatch, hands at 3:40"><path d="M0 0H400V240H0Z" fill="#b9ad98"/><path d="M0 170L400 130V240H0Z" fill="#9c8f79"/><path d="M164-10H236L230 60H170Z M170 180H230L236 250H164Z" fill="#6b3b1e"/><circle cx="207" cy="128" r="82" fill="#0003"/><circle cx="200" cy="120" r="82" fill="#c9a24a"/><circle cx="200" cy="120" r="70" fill="#fbf5e2"/>${Array.from({length:12},(_,i)=>`<path d="M200 56V${i%3?64:70}" stroke="#33291c" stroke-width="${i%3?2:5}" transform="rotate(${i*30} 200 120)"/>`).join('')}<path d="M200 120V82" stroke="#33291c" stroke-width="7" stroke-linecap="round" transform="rotate(110 200 120)"/><path d="M200 120V66" stroke="#33291c" stroke-width="4" stroke-linecap="round" transform="rotate(240 200 120)"/><circle cx="200" cy="120" r="5" fill="#d22c1f"/><path d="M232 88L200 52M232 88L268 106M232 88L246 66 262 74M232 88L212 112 176 104M232 88L236 130 262 150M212 112L206 150 184 184" stroke="#5f6b73" stroke-width="2" fill="none"/><path d="M232 88L246 66 262 74 268 106Z" fill="#fff9"/></svg>`};
+const ico={map:'<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/>',on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9c1.500 2 1.500 4 0 6M19 6c3 4 3 8 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',role:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',clues:'<path d="M4 5h11v15H4zM8 2h12v15"/><path d="M7 10h5M7 14h5"/>',people:'<circle cx="8" cy="9" r="3.500"/><circle cx="17" cy="10" r="2.500"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M15 15c4-1 7 1 7 5"/>',end:'<path d="M5 22V3M5 4h13l-3 4.500 3 4.500H5"/>'};
+
+
+const SND='hall bakery sea street cellar lab found door pencil win lose clock'.split(' '),buf={};let ctx,master,loop;
+const PHONE=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+
+let hush;
+function silence(){const n=4000,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt());w(0,'RIFF');d.setUint32(4,36+n,1);w(8,'WAVEfmt ');d.setUint32(16,16,1);d.setUint16(20,1,1);d.setUint16(22,1,1);d.setUint32(24,8000,1);d.setUint32(28,8000,1);d.setUint16(32,1,1);d.setUint16(34,8,1);w(36,'data');d.setUint32(40,n,1);
+ const a=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...b)));a.loop=true;a.setAttribute('playsinline','');return a}
+function wake(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+ if(!S.mute&&PHONE){hush??=silence();if(hush.paused)hush.play().catch(()=>{})}
+ if(!ctx){const X=window.AudioContext||window.webkitAudioContext;if(!X)return;ctx=new X;master=ctx.createGain();master.gain.value=S.mute?0:1;master.connect(ctx.destination);
+  for(const n of SND)fetch(`audio/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(b=>{buf[n]=b;if(loop?.n==n&&!loop.src)startLoop()}).catch(()=>{})}
+ if(ctx.state!='running')ctx.resume().catch(()=>{})}
+function tone(f,t,type,v,to){const o=ctx.createOscillator(),g=ctx.createGain(),n=ctx.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(master);o.start();o.stop(n+t)}
+function noise(t,f,v){const b=ctx.createBuffer(1,ctx.sampleRate*t,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)*(.5+.5*Math.sin(i/700));const s=ctx.createBufferSource(),q=ctx.createBiquadFilter(),g=ctx.createGain();q.type='bandpass';q.frequency.value=f;g.gain.value=v;s.buffer=b;s.connect(q).connect(g).connect(master);s.start()}
+const SYN={tap:()=>tone(520,.07,'triangle',.18),miss:()=>tone(150,.16,'sine',.5,70),paper:()=>noise(.28,2600,.5),crack:()=>{noise(.09,1400,1.2);tone(120,.12,'square',.15,60)},buzz:()=>{tone(165,.12,'sawtooth',.1);setTimeout(()=>tone(165,.12,'sawtooth',.1),170)}};
+function play(n,v=.9){if(!ctx||S.mute)return;if(SYN[n])return SYN[n]();if(!buf[n]){const a=new Audio(`audio/${n}.mp3`);a.volume=v;a.play().catch(()=>{});return}const s=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=v;s.buffer=buf[n];s.connect(g).connect(master);s.start();return s}
+function startLoop(){if(!ctx||!buf[loop.n])return;const s=loop.src=ctx.createBufferSource(),g=loop.g=ctx.createGain();s.buffer=buf[loop.n];s.loop=true;g.gain.value=0;g.gain.linearRampToValueAtTime(loop.v,ctx.currentTime+.8);s.connect(g).connect(master);s.start()}
+function stopLoop(t=.5){if(!loop)return;const l=loop;loop=null;if(l.src){l.g.gain.setTargetAtTime(0,ctx.currentTime,t/3);l.src.stop(ctx.currentTime+t)}}
+function amb(n,v=.75){if(loop?.n==n)return;stopLoop();if(n){loop={n,v};startLoop()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush?.pause();if(ctx)(document.hidden?ctx.suspend():ctx.resume()).catch(()=>{})});
+
+
+
+
+const IOS=PHONE&&'switch' in document.createElement('input');
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+function haptics(root){if(IOS)root.querySelectorAll('.go,.alt,.spot,.place,.slip,.role,nav button').forEach(b=>{if(b.disabled||b.querySelector('[data-hap]')||b.matches('.hold'))return;
+ const l=document.createElement('label'),i=document.createElement('input');l.dataset.hap='';l.setAttribute('aria-hidden','true');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;i.addEventListener('click',e=>e.stopPropagation());
+ if(getComputedStyle(b).position=='static')b.style.position='relative';l.append(i);b.append(l)})}
+const shake=e=>{if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')};
+function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;const r=p.getBoundingClientRect(),t=e.target.closest('.spot')?.getBoundingClientRect(),x=e.clientX||(t?t.x+t.width/2:r.x+r.width/2),y=e.clientY||(t?t.y+t.height/2:r.y+r.height/2);
+ const d=document.createElement('div');d.className='rip'+(hit?' hit':'');d.style.left=x-r.x+'px';d.style.top=y-r.y+'px';(hit?setTimeout(()=>document.querySelector('.pic3')?.append(d),0):p.append(d));setTimeout(()=>d.remove(),800);if(!hit&&!navigator.vibrate)shake(p)}
+const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
+
+
+const vids={},vurl=n=>vids[n]??=fetch(`video/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/${n}.mp4`);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
+ return[o,()=>{app.inert=false;o.remove()}]}
+const BG={1:'cover',2:'hall',3:'pantry'}; 
+async function intro(a){const bg=BG[a];play('door');buzz([60,80,120]);
+ const[o,end]=overlay('',`<video class="bg" muted loop playsinline poster="img/v3/${bg}.jpg"></video><div class="in"><b>Act ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">Start investigating</button></div>`);
+ o.querySelector('button').focus();amb({1:'street',2:'hall',3:'cellar'}[a]);o.querySelector('button').onclick=()=>{amb(null);end();play('tap')};
+ if(!still){const v=o.querySelector('video');v.src=await vurl(bg);v.play().catch(()=>{})}if(a<3)vurl(BG[a+1])}
+async function camPlay(){const v=dlg.querySelector('.cam video');if(!v)return;if(!v.src){v.src=await vurl('cctv');v.onended=()=>v.load()}v.currentTime=0;v.play().catch(()=>{})}
+function rewind(win){const[o,end]=overlay('wind',`<div class="in"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#c9a24a"/><circle cx="100" cy="100" r="84" fill="#fbf5e2"/>${Array.from({length:12},(_,i)=>`<path d="M100 22V${i%3?32:40}" stroke="#33291c" stroke-width="${i%3?2:5}" transform="rotate(${i*30} 100 100)"/>`).join('')}<path id="hh" d="M100 100V56" stroke="#33291c" stroke-width="8" stroke-linecap="round"/><path id="mh" d="M100 100V34" stroke="#33291c" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#d22c1f"/></svg><h2>&nbsp;</h2><button class="go" hidden>See if you were right</button></div>`);
+ const set=m=>{o.querySelector('#mh').setAttribute('transform',`rotate(${m*6%360} 100 100)`);o.querySelector('#hh').setAttribute('transform',`rotate(${m/2} 100 100)`)},b=o.querySelector('button'),T=still?1:4200;let t0;
+ b.onclick=()=>{end();play(win?'win':'lose');buzz(win?[60,60,60,60,200]:[300]);if(!win)shake(app.querySelector('.verdict'))};
+ set(240);play('clock');const go=t=>{t0??=t;const k=Math.min(1,(t-t0)/T),e=k<.25?0:(k-.25)/.75;set(240-60*e*e*(3-2*e));if(k<1)return requestAnimationFrame(go);o.querySelector('h2').textContent='That night, time was turned back';b.hidden=false;b.focus();buzz(80)};requestAnimationFrame(go)}
+
+
+let cur,timers=[];
+function solved(){const l=dlg.querySelector('.later');if(!l||!l.hidden)return;G().done[cur]=1;save();l.hidden=false;dlg.querySelector('.gate')?.remove();dlg.querySelector('.scr')?.classList.add('end');dna(1)}
+function dna(done){dlg.querySelectorAll('.dna div').forEach((d,r)=>{const n=[[8,19,27,41,52,66,78,90],[8,23,27,41,57,66,78,86]][r];d.innerHTML=n.map(x=>`<u style="left:${x}%;${done?'':'opacity:.15'}"></u>`).join('')})}
+function wire(c,first){cur=c.id;const q=s=>dlg.querySelector(s);if(q('.cam'))camPlay();
+ if(first)c.b.filter(b=>b[0]=='chat').forEach(b=>b[1].forEach((_,n)=>timers.push(setTimeout(()=>{play('buzz');buzz([80,60,80])},n*800+300))));
+ if(q('.dna'))dna(G().done[c.id]);
+ const h=q('.hold');if(h){let k=0,on,t,raf;const step=n=>{k=Math.max(0,Math.min(1,k+(on?1:-2)*(n-t)/1800));t=n;h.style.setProperty('--k',k);if(k>=1){stopLoop(.1);play('found');buzz([30,40,120]);return solved()}if(on||k>0)raf=requestAnimationFrame(step)};
+  h.onpointerdown=e=>{on=1;h.setPointerCapture(e.pointerId);t=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step);play('buzz');buzz(30)};h.onpointerup=h.onpointercancel=()=>{on=0};h.oncontextmenu=e=>e.preventDefault()}
+ const l=q('.loupe');if(l){const i=l.querySelector('i'),z=2.6,mv=(x,y)=>{const r=l.getBoundingClientRect();x=Math.max(0,Math.min(r.width,x-r.x));y=Math.max(0,Math.min(r.height,y-r.y));i.style.cssText=`left:${x}px;top:${y}px;background-image:url(img/v3/dinner.jpg);background-size:${r.width*z}px ${r.height*z}px;background-position:${69-x*z}px ${69-y*z}px`};
+  l.onpointermove=l.onpointerdown=e=>mv(e.clientX,e.clientY);requestAnimationFrame(()=>{const r=l.getBoundingClientRect();mv(r.x+r.width*.3,r.y+r.height*.3)})}
+ const s=q('.scr canvas');if(s){const box=s.parentNode,r=box.getBoundingClientRect(),w=s.width=Math.round(r.width),H=s.height=Math.round(r.height),x=s.getContext('2d'),dust=box.dataset.g=='dust';
+  x.fillStyle=dust?'#8d8472':'#fff6cf';x.fillRect(0,0,w,H);for(let n=0;n<(dust?2600:500);n++){x.fillStyle=dust?`rgba(${Math.random()<.5?'60,52,40':'190,178,150'},.35)`:'rgba(120,100,50,.12)';x.fillRect(Math.random()*w,Math.random()*H,2+Math.random()*3,1+Math.random()*2)}
+  if(!dust){x.strokeStyle='#9fc4dd';for(let y=34;y<H;y+=30){x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}}
+  x.globalCompositeOperation='destination-out';x.lineCap=x.lineJoin='round';x.lineWidth=dust?52:38;let p,seen=new Set,snd1;
+  const stop=()=>{p=null;try{snd1?.stop()}catch{}snd1=null};
+  s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);p=[e.offsetX,e.offsetY];snd1=play(dust?'paper':'pencil',.8);if(snd1)snd1.loop=true;buzz(10)};
+  s.onpointermove=e=>{if(!p)return;const n=[e.offsetX,e.offsetY];x.beginPath();x.moveTo(...p);x.lineTo(...n);x.stroke();
+   const d=Math.hypot(n[0]-p[0],n[1]-p[1]);for(let k=0;k<=d;k+=12){const a=p[0]+(n[0]-p[0])*k/(d||1),b=p[1]+(n[1]-p[1])*k/(d||1);if(a>0&&b>0&&a<w&&b<H)seen.add((a/w*8|0)+','+(b/H*6|0))}p=n;
+   if(seen.size>=26){stop();play('found');buzz([30,50,60]);solved()}};s.onpointerup=s.onpointercancel=stop}}
+
+const KEY='limoni-v1',$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const fresh=()=>({act:0,at:{},read:[],found:[],done:{},given:{},got:[],hints:[],sus:{},note:{},memo:'',fin:{proof:[]},marks:{}});
+let S={role:null,saves:{}},view='role',tab=1,secret=false,place='pantry';
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch{}
+if(self.claude?.hot?.data?.S)S=claude.hot.data.S;
+for(const[k,g]of Object.entries(S.saves)){g.found??=C.filter(c=>c.role==k&&(c.act<g.act||g.read.includes(c.id))).map(c=>c.id);g.done??={};if(g.solo&&!g.fin.done)for(const c of C)if(c.role!=k&&(c.act<g.act||g.act==3)&&!g.got.includes(c.id))g.got.push(c.id)}
+S.mute??=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+self.claude?.hot?.snapshot?.(()=>({S}));
+const G=()=>S.saves[S.role],R=()=>ROLES[S.role],P=()=>ROLES[S.role=='d'?'s':'d'];
+const card=id=>C.find(c=>c.id==id),did=id=>ROLES[card(id).role].l+id.slice(1),mine=a=>C.filter(c=>c.role==S.role&&c.act==a);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const has=id=>G().found.includes(id),left=a=>mine(a).filter(c=>!has(c.id)).length;
+const snd=()=>`<button class="snd" data-a="mute" aria-label="${S.mute?'Turn sound on':'Turn sound off'}"><svg viewBox="0 0 24 24" aria-hidden="true">${S.mute?ico.off:ico.on}</svg></button>`;
+const mins=(a,b)=>Math.max(0,Math.round((b-a)/6e4));
+const gotIn=n=>G().got.length>=n;
+
+const block=([k,a,b],i,first)=>({p:()=>`<p>${a}</p>`,q:()=>`<div class="who">${face(PEOPLE[a])}<span>${PEOPLE[a].n}</span></div><p class="q">“${b}”</p>`,
+ log:()=>`<div class="log">${a.map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>`,
+ chat:()=>a.map(([w,t,m],n)=>`<div class="msg" ${first?`style="animation-delay:${n*.8+.3}s"`:''}><small>${w}, ${t}</small>${m}</div>`).join(''),
+ cam:()=>`<div class="cam"><video muted playsinline poster="img/v3/cctv.jpg" aria-label="Nikos walks away from the gate, his right hand wrapped"></video><p><span>25.10 03:35:12</span><span>Marina, gate</span></p><button data-a="replay">Replay</button></div>`,
+ photo:()=>`<div class="loupe"><img src="img/v3/dinner.jpg" alt="Dinner photo: five people at the table raise their glasses"><i></i></div><p class="tip">Move your finger over the photo to look closer.</p>`,
+ wipe:()=>`<div class="scr" data-g="dust">${ART.watch()}<canvas></canvas></div>`,
+ rub:()=>`<div class="scr" data-g="paper"><div class="pad">“${a}”</div><canvas></canvas></div>`,
+ slip:()=>`<button class="slip" data-a="flip" aria-label="Turn the receipt over"><span class="f"><b>Taverna Limoni</b><br>table 4<hr>24.10.2026, 23:40<hr>Two coffees, one zivania</span><span class="bk" hidden>${a}</span></button>`,
+ dna:()=>`<div class="dna"><span>Shards</span><div></div><span>Andreas</span><div></div></div>`,
+ seal:()=>''}[k]());
+
+const GATE={wipe:['Wipe off the dust with your finger.','Wipe it clean now'],rub:['Shade the page with your finger.','Shade it now'],slip:['Tap the receipt to turn it over.','Turn over'],dna:['','Hold to run the analysis'],seal:['The envelope is sealed.','Break the seal']};
+const body=(c,first)=>{const n=c.b.findIndex(b=>GATE[b[0]]),h=b=>b.map((x,i)=>block(x,i,first)).join('');
+ if(n<0||G().done[c.id])return h(c.b).replace(/<canvas><\/canvas>/,'');
+ const k=c.b[n][0],[t,l]=GATE[k];
+ return h(c.b.slice(0,n+1))+`<div class="gate">${t?`<p class="tip">${t}</p>`:''}<button class="alt ${k=='dna'?'hold':''}" data-a="${k=='slip'?'flip':k=='dna'?'held':'solve'}" data-v="${c.id}"><span>${l}</span></button></div><div class="later" hidden>${h(c.b.slice(n+1))}</div>`};
+
+
+const head=a=>`<div class="top"><h2>Act ${a}. ${ACTS[a][0]}</h2>${snd()}</div><div class="acts">${[1,2,3].map(n=>`<button data-a="tab" data-v="${n}" aria-pressed="${n==a}" ${n>G().act?'class="lock"':''}>Act ${n}</button>`).join('')}</div><p class="time small" id="clock"></p>`;
+const V={
+ start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="The taverna courtyard at night, leftovers of dinner on the table, one chair knocked over">${snd()}<div class="in stack"><h1>The Last Dinner at Limoni</h1><p>${INTRO}</p>
+ <p><b>A game for two, about an hour and a half.</b> Each of you opens it on your own phone and takes a role. You have different clues.</p>
+ <p>If you’re playing alone, choose “Open without a partner” at the end of the act.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Continue the game':r.short}</span></button>`).join('')}</div><button class="txt" data-a="test">Test the sound</button><button class="txt" data-a="lang">Language: English</button></div></div>`,
+ role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack">
+ <div class="box"><p>${g.act?'':INTRO}</p><p>${r.task}</p></div>
+ <div class="box"><h3>Your secret</h3>${secret?`<p style="margin-top:10px">${r.secret}</p><p><b>Personal mission.</b> ${r.mission}</p><button class="alt" data-a="secret">Hide</button>`:`<p style="margin:8px 0 12px">Make sure your partner can’t see the screen.</p><button class="alt" data-a="secret">Show me</button>`}</div>
+ ${g.act?'':`<div class="box"><h3 style="margin-bottom:10px">Rules</h3><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></div><p>When you’ve both read your role and secret, start at the same time.</p><button class="go" data-a="open" data-v="1">Open Act 1</button>`}
+ ${r.walk?`<div class="box"><h3 style="margin-bottom:10px">Walking times from the taverna</h3><div class="log">${r.walk.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>`:''}
+ ${g.act?`<div class="box"><details><summary>What happened</summary><p>${INTRO}</p></details><details><summary>Rules</summary><ol>${RULES.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>`:''}
+ <button class="txt" data-a="test">Test the sound</button><br><button class="txt" data-a="lang">Language: English</button><br><button class="txt" data-a="exit">Back to role selection</button></div>`},
+ map:()=>{const g=G(),a=Math.min(tab,g.act),ids=mine(a).map(c=>c.id),ks=[...new Set(ids.map(placeOf))],n=left(a);
+ return head(a)+`<div class="stack"><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'All found':`Clues: ${f} of ${my.length}`}</i></span></button>`}).join('')}</div>
+ ${n?`<p class="left">Explore all the places. Clues left: ${n}.</p>`:`<p class="left">You have all the clues of this act.</p>${a<3&&a==g.act?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">View clues</button>`}</div>`},
+ scene:()=>{const g=G(),p=PLACES[place],mineAt=s=>s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),all=p.s.flatMap(mineAt);
+ return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Back to places">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} of ${all.length}</span></div>${snd()}</div>
+ <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v3/${place}-s.jpg)"><img src="img/v3/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Examine: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
+ <div class="sfoot"><p class="say glass" id="say" role="status">${all.every(has)?'Everything here has been found.':'Tap anything suspicious.'}</p><div class="row">${all.every(has)?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?'To other places':'View clues'}</button>`:`<button data-a="light">Highlight</button>`}</div></div></div>`},
+ clues:()=>{const g=G(),a=Math.min(tab,g.act),given=g.given[a],n=left(a);
+ const item=(c,own)=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}${g.given[c.act]==c.id&&own?'<i>given to your partner</i>':''}</span></button>`;
+ const got=g.got.map(card);
+ return head(a)+`<div class="stack"><div class="clues">${mine(a).filter(c=>has(c.id)).map(c=>item(c,1)).join('')}</div>
+ ${n?`<p>Clues not found yet: ${n}.</p><button class="go" data-a="go" data-v="map">Explore the places</button>`:''}
+ ${ACTS[a][1][S.role]?`<p><b>Discuss:</b> ${ACTS[a][1][S.role]}</p>`:''}
+ ${g.solo?(a<3?(g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:''):`<p>You’re playing without a partner, so you already have all their cards.</p><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>Name the killer</button>`):a<3?`<div class="box stack"><h3>Card exchange</h3>
+  ${given?`<p>You are giving away card ${did(given)}.</p><button class="alt" data-a="code" data-v="${given}">Show its code</button>`:n?'<p>First find all the clues of this act, then you’ll choose one for your partner.</p>':`<p>Choose one of your cards for your partner. You can’t change it later.</p><button class="alt" data-a="give" data-v="${a}">Choose a card</button>`}
+  ${gotIn(a)?`<p>You have received your partner’s card.</p>`:`<button class="alt" data-a="enter">Enter your partner’s code</button>`}
+  ${g.act==a?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:''}</div>`
+ :`<div class="box stack"><h3>Requests by number</h3><p>Ask your partner for any card from ${P().l}1 to ${P().l}${C.filter(c=>c.role!=S.role).length}. They can ask you for any of yours too: open it and show the code.</p><button class="alt" data-a="enter">Enter your partner’s code</button><button class="go" data-a="go" data-v="end" ${n?'disabled':''}>We’re ready to name the killer</button></div>`}
+ ${got.length?`<h3 style="margin-top:26px">From your partner</h3><div class="clues">${got.map(c=>item(c,0)).join('')}</div>`:''}
+ <button class="txt" data-a="hints">We’re stuck, we need a hint</button></div>`},
+ people:()=>{const g=G();return `<div class="top"><h2>Suspects</h2></div><div class="stack"><p>Only you can see these notes.</p>${Object.entries(PEOPLE).map(([k,p])=>`<div class="box per">${face(p)}<div><h3>${p.n}</h3>${p.r}</div><div class="seg">${[['sus','Suspect'],['ok','Clear'],['lie','Lying']].map(([v,t])=>`<button data-a="sus" data-k="${k}" data-v="${v}" aria-pressed="${g.sus[k]==v}">${k=='maria'||k=='sofia'||k=='eleni'?t.replace('Clear','Clear'):t}</button>`).join('')}</div><textarea id="n-${k}" data-f="note.${k}" rows="2" aria-label="Note: ${p.n}" placeholder="Note"></textarea></div>`).join('')}
+ <div><label for="memo">General notes</label><textarea id="memo" data-f="memo" rows="6"></textarea></div></div>`},
+ end:()=>{const g=G(),f=g.fin;if(f.done)return V.result();
+ if(g.act<3)return `<div class="top"><h2>Finale</h2></div><div class="box"><p>The accusation opens in Act 3.</p></div>`;
+ const known=id=>card(id).role==S.role||g.got.includes(id);
+ return `<div class="top"><h2>Who killed Andreas?</h2></div><div class="stack"><p>Take one phone and answer together. You have one attempt.</p>
+ <div class="pick">${Object.entries(PEOPLE).map(([k,p])=>`<button data-a="kill" data-v="${k}" aria-pressed="${f.who==k}">${face(p)}${p.n}</button>`).join('')}</div>
+ <div><label for="why">Why?</label><textarea id="why" data-f="fin.why" rows="3"></textarea></div>
+ <div><label>Which clues point to them?</label><p class="small">Mark at least two. Your partner’s cards count too.</p><div class="chips">${C.map(c=>`<button data-a="proof" data-v="${c.id}" aria-pressed="${f.proof.includes(c.id)}" ${known(c.id)?`title="${c.t}"`:''}>${did(c.id)}</button>`).join('')}</div></div>
+ <div><label for="how">How was the killer in the taverna at 3:40 if everyone has an alibi?</label><textarea id="how" data-f="fin.how" rows="4"></textarea></div>
+ <button class="go" data-a="accuse" ${f.who?'':'disabled'}>Accuse</button></div>`},
+ result:()=>{const g=G(),f=g.fin,m=g.marks,win=f.who==END.killer,good=f.proof.filter(x=>END.proof.includes(x)).length>=2;
+ const tick=(k,t)=>`<button class="tick" data-a="mark" data-v="${k}" aria-pressed="${!!m[k]}">${t}</button>`;
+ const team=win?1+!!m.why+good+!!m.how:0,pt=r=>win?(!m['known_'+r])+(!!m['known_'+(r=='d'?'s':'d')]):0;
+ return `<div class="stack"><div class="verdict ${win?'':'bad'}">${face(PEOPLE[f.who])}<h2>${win?'Case solved':'You accused the wrong person'}</h2><p>${win?'It really was Nikos.':`${PEOPLE[f.who].n} had nothing to do with it. You both lose, and the killer walks free.`}</p></div>
+ <div class="box"><h3 style="margin-bottom:12px">The solution</h3>${END.text.map(([a,b])=>`<p><b>${a}</b> ${b}</p>`).join('')}
+ <details><summary>How it all happened, step by step</summary><p>Before the clocks changed:</p><ol>${END.before.map(x=>`<li>${x}</li>`).join('')}</ol><p style="margin-top:12px">After the change, 4:00 becomes 3:00 again:</p><ol>${END.after.map(x=>`<li>${x}</li>`).join('')}</ol></details></div>${TWICE}
+ <div class="box stack"><h3>The players’ secrets</h3>${Object.values(ROLES).map(r=>`<p><b>${r.n}.</b> ${r.truth}</p>`).join('')}</div>
+ ${win?`<div class="box stack"><h3>Score yourselves honestly</h3><p>Your motive: ${f.why?esc(f.why):'not written down'}</p>${tick('why','We got the motive right')}<p>Your explanation of the time: ${f.how?esc(f.how):'not written down'}</p>${tick('how','We explained the time correctly')}${tick('known_d','The detective’s secret was guessed')}${tick('known_s','The medical examiner’s secret was guessed')}
+ <div class="pts"><div><span class="num">${team}/4</span>together</div><div><span class="num">${pt('d')}/2</span>detective</div><div><span class="num">${pt('s')}/2</span>examiner</div></div><p class="small">Clues: ${good?'counted, at least two are correct':'not counted, fewer than two are correct'}.</p></div>`:''}
+ <div class="box stack"><h3>Help us make the game better</h3><div><label for="tz">At what minute did you first think of the clock change?</label><input id="tz" inputmode="numeric" data-f="marks.tz"></div><div><label for="fb">Where did you argue, where were you bored, did you lie to each other?</label><textarea id="fb" rows="4" data-f="marks.fb"></textarea></div><button class="go" data-a="copy">Copy the game report</button><p class="small" id="copied">The report contains the time of each act, hints and your answers. Send it to the author.</p></div>
+ <button class="txt" data-a="reset">Start over</button></div>`}};
+
+
+let live;
+function liven(){
+ const pic=app.querySelector('.pic3'),k=pic&&PLACES[place].v&&!still?place:null;
+ if(!k){live?.pause();return}
+ if(live?.dataset.k!=k){live?.pause();const v=live=document.createElement('video');v.dataset.k=k;v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
+ pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
+
+function render(top){
+ const y=app.scrollTop,x=top?null:$('.stage')&&[$('.stage').scrollLeft,$('.stage').scrollTop];
+ const g=S.role&&G();
+ if(!g)app.innerHTML=V.start();
+ else if(view=='scene')app.innerHTML=V.scene();
+ else{
+  const tabs=g.act?[['map','Places'],['clues','Clues'],['people','People'],['role','Role'],['end','Finale']]:[];
+  app.innerHTML=`<main>${V[view]()}</main>${g.act?`<nav>${tabs.map(([k,t])=>`<button data-a="go" data-v="${k}" ${k==view?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>${t}</button>`).join('')}</nav>`:''}`;
+  app.querySelectorAll('[data-f]').forEach(e=>{const[a,b]=e.dataset.f.split('.');e.value=(b?g[a][b]:g[a])??''});
+  clock();
+ }
+ haptics(app);amb(g&&view=='scene'?PLACES[place].amb:null);
+ app.scrollTop=top?0:y;
+ liven();
+ const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('You can drag the picture with your finger.')}
+}
+function clock(){const e=$('#clock'),g=G();if(e&&g){const a=Math.min(tab,g.act);e.textContent='Time in this act: '+mins(g.at[a],g.at[a+1]||g.at.end||Date.now())+' min'}}
+setInterval(()=>S.role&&clock(),2e4);
+const sheet=(t,h)=>{dlg.innerHTML=`<div class="d"><div class="dh"><h2>${t}</h2><button class="x" data-a="close" aria-label="Close">×</button></div>${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;haptics(dlg)};
+const ask=(t,p,yes,a,v='')=>sheet(t,`<div class="stack"><p>${p}</p><button class="go" data-a="${a}" data-v="${v}">${yes}</button><button class="alt" data-a="close">Cancel</button></div>`);
+const show=(id,first)=>{const c=card(id),own=c.role==S.role,g=G();
+ sheet(`${did(id)}. ${c.t}`,body(c,first)+(own&&(g.act==3||g.given[c.act]==id)?`<button class="alt" style="margin-top:18px" data-a="code" data-v="${id}">Show the code to your partner</button>`:''));wire(c,first)};
+const showCode=id=>sheet(`${did(id)}. ${card(id).t}`,`<div class="stack"><p>Read the code out to your partner or show them this screen.</p><div class="code">${card(id).code}</div></div>`);
+
+function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a+1]||g.at.end)+' min':'-';
+ return ['The Last Dinner at Limoni, game report','Role on this phone: '+R().n,...[1,2,3].map(a=>`Act ${a}: ${d(a)}`),'Total: '+mins(g.at[1],g.at.end)+' min','Accused: '+PEOPLE[f.who].n,'Motive: '+(f.why||'-'),'Clues: '+(f.proof.map(did).join(', ')||'-'),'Time: '+(f.how||'-'),'Hints on this phone: '+(g.hints.map(i=>HINTS[i][1]).join('; ')||'none opened'),'First thought of the clock change, minute: '+(m.tz||'-'),'Impressions: '+(m.fb||'-')].join('\n')}
+
+const A={
+ role(v){S.role=v;S.saves[v]??=fresh();const g=G();secret=false;tab=g.act||1;view=g.fin.done?'end':g.act?'map':'role';render(1);vurl(BG[Math.min(3,g.act+1)])},
+ exit(){S.role=null;render(1)},
+ secret(){secret=!secret;render()},
+ go(v){play('tap');view=v;secret=false;render(1)},
+ tab(v){if(+v>G().act)return A.next(v);tab=+v;render()},
+ next(v){const g=G(),a=g.act,n=left(a),y=!!g.given[a],k=gotIn(a);v=+v;if(v>a+1)return sheet(`Act ${v}`,`<p>First open Act ${a+1}.</p>`);
+  if(!n&&(g.solo||y&&k))return A.open(v);
+  sheet(`How to open Act ${v}`,`<div class="stack"><ul class="todo3"><li class="${n?'':'y'}">${n?`Find all the clues. Left: ${n}.`:'All clues found.'}</li>${g.solo?'':`<li class="${y?'y':''}">${y?`Card ${did(g.given[a])} given away.`:'Give your partner one of your cards.'}</li><li class="${k?'y':''}">${k?'You have received your partner’s card.':'Enter the code of the card your partner gives you.'}</li>`}</ul>
+  ${n?`<button class="go" data-a="find">Look for clues</button>`:y?`<button class="go" data-a="enter">Enter your partner’s code</button>`:`<button class="go" data-a="give" data-v="${a}">Choose a card</button>`}
+  <p>${g.solo?'Or open the act now, the remaining clues will be added automatically.':'No partner around? Open the act now: missing clues and your partner’s cards will be added automatically.'}</p><button class="alt" data-a="alone" data-v="${v}">${g.solo?'Open now':'Open without a partner'}</button></div>`)},
+ find(){dlg.close();tab=G().act;view='map';render(1)},
+ alone(v){const g=G();g.solo=true;for(const c of mine(g.act))if(!has(c.id))g.found.push(c.id);dlg.close();A.open(v)},
+ open(v){const g=G();v=+v;if(v!=g.act+1)return;g.act=v;g.at[v]=Date.now();tab=v;if(g.solo)for(const c of C)if(c.role!=S.role&&(c.act<v||v==3)&&!g.got.includes(c.id))g.got.push(c.id);view='map';render(1);intro(v)},
+ card(v){play('paper');show(v)},
+ scene(v){place=v;view='scene';play('door',.5);render(1)},
+ miss(v,k,e){ripple(e);play('miss');buzz(15);say(['Nothing here.','Empty.','Just stones and dust.','Not it.'][Math.random()*4|0])},
+ light(){const p=app.querySelector('.pic3');p.classList.remove('hint');void p.offsetWidth;p.classList.add('hint');play('tap');const q=p.querySelector('.todo'),st=p.parentNode;if(q){const a=q.offsetLeft-st.scrollLeft;const b=q.offsetTop-st.scrollTop;if(a<40||a>st.clientWidth-40||b<90||b>st.clientHeight-90)st.scrollTo({left:q.offsetLeft-st.clientWidth/2,top:q.offsetTop-st.clientHeight/2,behavior:'smooth'})}},
+ spot(v,k,e){const s=PLACES[place].s[v],g=G(),m=s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),id=m.find(x=>!has(x));
+  if(id){ripple(e,1);g.found.push(id);play('found');buzz([30,50,60]);render();setTimeout(()=>{if(view=='scene'&&!dlg.open)show(id,1)},650)}
+  else if(m.length){play('paper');show(m.at(-1))}
+  else{ripple(e);play('tap');buzz(15);say(typeof s[6]=='string'?s[6]:s[6][S.role])}},
+ flip(){const b=dlg.querySelector('.slip'),bk=b.querySelector('.bk');play('paper');buzz(20);b.classList.add('turn');setTimeout(()=>{b.querySelector('.f').hidden=bk.hidden;bk.hidden=!bk.hidden;b.classList.toggle('back',!bk.hidden);b.classList.remove('turn')},180);solved()},
+ held(v,k,e){if(e.detail==0)solved()},
+ solve(v){const c=card(v).b.find(b=>GATE[b[0]])[0];play(c=='seal'?'crack':'paper');buzz(40);solved()},
+ replay(){camPlay()},
+ mute(){S.mute=!S.mute;if(ctx)master.gain.value=S.mute?0:1;S.mute?hush?.pause():wake();render();if(!S.mute)play('found')},
+ test(){if(S.mute)A.mute();const t0=ctx?.currentTime;play('win');sheet('Sound test',`<div class="stack"><p>A melody should be playing now.</p><p><b>Silent?</b> Turn up the volume with the side button while the melody is playing, and check that silent mode is off.</p><button class="go" data-a="test">Play again</button><p class="small" id="diag"></p></div>`);
+  setTimeout(()=>{const e=$('#diag');if(e)e.textContent=`If it’s still silent, send us this line: ${ctx?ctx.state:'no audio'}, ${ctx&&ctx.currentTime>t0?'running':'stopped'}, files ${Object.keys(buf).length} of ${SND.length}, mode ${navigator.audioSession?.type||'none'}, background ${hush?hush.paused?'stopped':'running':'none'}.`},900)},
+ lang(){save();NA.ask()},
+ code(v){showCode(v)},
+ give(v){sheet('Which card will you give?',`<div class="clues">${C.filter(c=>c.role==S.role&&has(c.id)&&c.act<=+v&&!Object.values(G().given).includes(c.id)).map(c=>`<button class="clue" style="background:var(--soft)" data-a="give1" data-k="${v}" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}</span></button>`).join('')}</div>`)},
+ give1(v,k){ask(`Give away ${did(v)}?`,`${card(v).t}. Your partner will see the whole card, and you can’t change your choice.`,'Give and show the code','give2',k+'|'+v)},
+ give2(v){const[a,id]=v.split('|');G().given[a]=id;play('found');buzz(40);render();showCode(id)},
+ enter(){sheet('Partner’s code',`<form id="cf"><label for="code">Four digits from their screen</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" id="err" role="alert"></p><button class="go">Get the card</button></form>`);$('#code').focus()},
+ hints(){const g=G();sheet('Hints',`<p>Open them one at a time, and only together.</p><div class="stack">${HINTS.map(([a,t,x],i)=>a>g.act?'':g.hints.includes(i)?`<div><b>${t}</b><p>${x}</p></div>`:i&&HINTS[i-1][0]==a&&!g.hints.includes(i-1)?'':`<button class="alt" data-a="hint" data-v="${i}">${t}</button>`).join('')}</div>`)},
+ hint(v){G().hints.push(+v);A.hints()},
+ sus(v,k){const s=G().sus;s[k]=s[k]==v?null:v;render()},
+ kill(v){G().fin.who=v;render()},
+ proof(v){const p=G().fin.proof,i=p.indexOf(v);i<0?p.push(v):p.splice(i,1);render()},
+ accuse(){ask(`Accuse: ${PEOPLE[G().fin.who].n}?`,'You can’t change your answer, and the solution opens right away. First, each of you says out loud what you think your partner was hiding.','Accuse and open the solution','accuse2')},
+ accuse2(){const g=G();g.fin.done=true;g.at.end=Date.now();dlg.close();render(1);rewind(g.fin.who==END.killer)},
+ mark(v){const m=G().marks;m[v]=!m[v];render()},
+ async copy(){let ok=1;try{await navigator.clipboard.writeText(report())}catch{ok=0}
+  if(ok)$('#copied').textContent='Copied. Paste it into a message to the author.';else{sheet('Game report','<textarea id="rep" rows="14" readonly></textarea>');$('#rep').value=report();$('#rep').select()}},
+ reset(){ask('Start over?','The answers and notes for this role on this phone will be erased.','Erase and start','reset2')},
+ reset2(){delete S.saves[S.role];S.role=null;dlg.close();render(1)},
+ close(){dlg.close()}};
+const act=e=>{if(e.target==dlg)return dlg.close();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const at=b.dataset;A[at.a](at.v,at.k,e);save();
+ if(!dlg.open&&at.v&&at.a!='spot')app.querySelector(`[data-a="${at.a}"][data-v="${at.v}"]${at.k?`[data-k="${at.k}"]`:''}`)?.focus({preventScroll:true})};
+document.addEventListener('click',e=>{wake();if(live?.isConnected&&live.paused&&live.src)live.play().catch(()=>{});IOS?setTimeout(act,0,e):act(e)}); 
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[a,b]=f.split('.'),g=G();b?g[a][b]=e.target.value:g[a]=e.target.value;save()});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim(),c=C.find(c=>c.code==v),g=G(),err=t=>{$('#err').textContent=t;play('miss');buzz([40,60,40]);shake($('#cf'))};
+ if(!c)return err('No such code. Check the digits.');
+ if(c.role==S.role)return err('That’s the code of your own card. You need your partner’s code.');
+ if(c.act>g.act)return err(`This card is from Act ${c.act}. Open that act together first.`);
+ if(g.got.includes(c.id))return err('You already have this card.');
+ g.got.push(c.id);save();render();play('found');buzz([30,50,60]);show(c.id,1)});
+dlg.addEventListener('close',()=>{timers.forEach(clearTimeout);timers=[];dlg.innerHTML=''});
+if(S.role&&G()){const r=S.role;A.role(r)}else{S.role=null;render()}
+}
+</script>
+<script>
+// Общий вход No Alibi: язык и 18+. Вставляется сборкой во все страницы. Ключи общие для всех игр домена:
+// noalibi-lang = uk | ru | en, noalibi-18 = 1. Страница зовёт NA.start(lang=>...), смена языка: NA.ask()
+const NA=(()=>{
+ const T={uk:['Українська','Гра про вбивство, тільки для дорослих.','Мені є 18','Мені немає 18','Тоді повертайся пізніше: ця гра тільки для дорослих.','Мова','Готово'],
+  ru:['Русский','Игра про убийство, только для взрослых.','Мне есть 18','Мне нет 18','Тогда возвращайся позже: эта игра только для взрослых.','Язык','Готово'],
+  en:['English','A game about a murder, for adults only.','I’m 18 or older','I’m under 18','Then come back later: this game is for adults only.','Language','Done']};
+ const get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+ const ok=l=>T[l]?l:null,guess=()=>{for(const l of navigator.languages||[navigator.language]){const k=ok(String(l).slice(0,2).toLowerCase());if(k)return k}return 'en'};
+ let lang=ok(get('noalibi-lang')),adult=get('noalibi-18')=='1',cb;
+ const go=()=>{document.documentElement.lang=lang;cb(lang)};
+ function open(done,change){let l=lang||guess(),no=false;const o=document.createElement('div');o.id='na-gate';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','No Alibi');
+  const rest=[...document.body.children].filter(e=>!/SCRIPT|STYLE/.test(e.tagName)&&!e.inert);rest.forEach(e=>e.inert=true);
+  const end=()=>{rest.forEach(e=>e.inert=false);o.remove()};
+  const draw=f=>{const t=T[l];o.lang=l;o.innerHTML=`<div><b class="na-b">No Alibi</b><div class="na-l" role="group" aria-label="${t[5]}">${Object.keys(T).map(k=>`<button data-l="${k}" lang="${k}" aria-pressed="${k==l}">${T[k][0]}</button>`).join('')}</div>${adult?`<button class="na-y">${t[6]}</button>`:`<p role="status">${no?t[4]:t[1]}</p><button class="na-y">${t[2]}</button>${no?'':`<button class="na-n">${t[3]}</button>`}`}</div>`;
+   if(f)o.querySelector(f).focus({preventScroll:true})};
+  o.onclick=e=>{const b=e.target.closest('button');e.stopPropagation();if(!b)return;if(b.dataset.l){l=b.dataset.l;return draw(`[data-l=${l}]`)}if(b.className=='na-n'){no=true;return draw('.na-y')}
+   const same=l==lang;lang=l;adult=true;set('noalibi-lang',l);set('noalibi-18','1');if(change&&!same)return location.reload();end();if(!change)done()};
+  draw();document.body.append(o);o.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+ return{start(f){cb=f;lang&&adult?go():open(go)},ask(){open(null,true)},name:l=>T[l][0],get lang(){return lang}}})();
+
+NA.start(l=>{window.IDL=l=='en'?['D','S']:['Д','С'];document.title={"ru": "Последний ужин в «Лимони»", "uk": "Остання вечеря в «Лімоні»", "en": "The Last Dinner at Limoni"}[l];
+const s=document.createElement('script');s.textContent=document.getElementById('g-'+l).textContent;document.body.append(s)});
 </script></body></html>

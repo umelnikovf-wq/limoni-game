@@ -27,11 +27,52 @@ h2{font-size:clamp(40px,11.5vw,64px);margin-bottom:12px}.in p{margin-bottom:20px
 .play{display:block;background:#ffd93b;color:#0f1d47;text-decoration:none;text-align:center;font-weight:700;border-radius:14px;padding:16px 24px}
 .play:hover{background:#ffe569}.play:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(min-width:860px){.game{align-items:center}.game>video{left:auto;width:min(56.25vh,50vw);right:8vw}.game::after{display:none}.in{margin-left:8vw;max-width:min(520px,36vw)}header{padding-left:calc(8vw + 22px);background:none}h1{font-size:38px}.play{display:inline-block;min-width:240px}}
-</style></head><body>
-<header><h1>No Alibi</h1><p>Детективные игры для компании</p></header>
+#na-gate{position:fixed;inset:0;z-index:99;display:flex;align-items:flex-end;justify-content:center;overflow:auto;background:#07102a;isolation:isolate;color:#fff6d6;font:18px/1.45 Onest,system-ui,sans-serif}
+#na-gate::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#07102a33,#07102af2 64%),var(--na-bg) 50% 30%/cover}
+#na-gate>div{width:100%;max-width:440px;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+#na-gate .na-b{display:block;font:400 clamp(52px,16vw,72px)/1 "Yeseva One",Georgia,serif;color:#ffd93b;margin-bottom:26px}
+#na-gate p{margin:0 0 18px}
+#na-gate button{display:block;text-align:center;width:100%;min-height:54px;margin:0;padding:12px 16px;border:0;border-radius:14px;font:inherit;color:inherit;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#na-gate .na-l{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
+#na-gate .na-l button{padding:12px 2px;font-size:clamp(14px,4.1vw,16px);background:#10265ccc;box-shadow:inset 0 0 0 1.5px #fff6d64d}
+#na-gate .na-l button[aria-pressed=true]{background:#fff6d6;color:#0f1d47;font-weight:700}
+#na-gate .na-y{background:#ffd93b;color:#0f1d47;font-weight:700}
+#na-gate .na-n{margin-top:6px;text-decoration:underline;text-underline-offset:3px}
+#na-gate button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(min-width:860px){#na-gate{align-items:center}}
+
+.lg{position:absolute;right:14px;top:calc(16px + env(safe-area-inset-top,0px));min-height:44px;padding:0 10px;background:none;border:0;color:inherit;font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+</style></head><body style="--na-bg:url(limoni/img/v3/cover.jpg)">
+<header><h1>No Alibi</h1><button class="lg" lang="ru">Русский</button><p data-t="0">Детективные игры для компании</p></header>
 <main>
 <section class="game"><video muted loop playsinline poster="limoni/img/v3/cover.jpg" src="limoni/video/cover.mp4" aria-hidden="true"></video>
-<div class="in"><h2>Последний ужин в «Лимони»</h2><p>Хозяина таверны нашли мёртвым в запертой кладовке. Игра на двоих, около полутора часов, с двух телефонов.</p><a class="play" href="limoni/">Играть</a></div></section>
+<div class="in"><h2 data-t="1">Последний ужин в «Лимони»</h2><p data-t="2">Хозяина таверны нашли мёртвым в запертой кладовке. Игра на двоих, около полутора часов, с двух телефонов.</p><a class="play" href="limoni/" data-t="3">Играть</a></div></section>
 </main>
-<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('video').forEach(v=>v.play().catch(()=>{}))</script>
+<script>
+// Общий вход No Alibi: язык и 18+. Вставляется сборкой во все страницы. Ключи общие для всех игр домена:
+// noalibi-lang = uk | ru | en, noalibi-18 = 1. Страница зовёт NA.start(lang=>...), смена языка: NA.ask()
+const NA=(()=>{
+ const T={uk:['Українська','Гра про вбивство, тільки для дорослих.','Мені є 18','Мені немає 18','Тоді повертайся пізніше: ця гра тільки для дорослих.','Мова','Готово'],
+  ru:['Русский','Игра про убийство, только для взрослых.','Мне есть 18','Мне нет 18','Тогда возвращайся позже: эта игра только для взрослых.','Язык','Готово'],
+  en:['English','A game about a murder, for adults only.','I’m 18 or older','I’m under 18','Then come back later: this game is for adults only.','Language','Done']};
+ const get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+ const ok=l=>T[l]?l:null,guess=()=>{for(const l of navigator.languages||[navigator.language]){const k=ok(String(l).slice(0,2).toLowerCase());if(k)return k}return 'en'};
+ let lang=ok(get('noalibi-lang')),adult=get('noalibi-18')=='1',cb;
+ const go=()=>{document.documentElement.lang=lang;cb(lang)};
+ function open(done,change){let l=lang||guess(),no=false;const o=document.createElement('div');o.id='na-gate';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','No Alibi');
+  const rest=[...document.body.children].filter(e=>!/SCRIPT|STYLE/.test(e.tagName)&&!e.inert);rest.forEach(e=>e.inert=true);
+  const end=()=>{rest.forEach(e=>e.inert=false);o.remove()};
+  const draw=f=>{const t=T[l];o.lang=l;o.innerHTML=`<div><b class="na-b">No Alibi</b><div class="na-l" role="group" aria-label="${t[5]}">${Object.keys(T).map(k=>`<button data-l="${k}" lang="${k}" aria-pressed="${k==l}">${T[k][0]}</button>`).join('')}</div>${adult?`<button class="na-y">${t[6]}</button>`:`<p role="status">${no?t[4]:t[1]}</p><button class="na-y">${t[2]}</button>${no?'':`<button class="na-n">${t[3]}</button>`}`}</div>`;
+   if(f)o.querySelector(f).focus({preventScroll:true})};
+  o.onclick=e=>{const b=e.target.closest('button');e.stopPropagation();if(!b)return;if(b.dataset.l){l=b.dataset.l;return draw(`[data-l=${l}]`)}if(b.className=='na-n'){no=true;return draw('.na-y')}
+   const same=l==lang;lang=l;adult=true;set('noalibi-lang',l);set('noalibi-18','1');if(change&&!same)return location.reload();end();if(!change)done()};
+  draw();document.body.append(o);o.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+ return{start(f){cb=f;lang&&adult?go():open(go)},ask(){open(null,true)},name:l=>T[l][0],get lang(){return lang}}})();
+
+const L={uk:['Детективні ігри для компанії','Остання вечеря в «Лімоні»','Господаря таверни знайшли мертвим у замкненій коморі. Гра на двох, близько півтори години, з двох телефонів.','Грати'],
+en:['Detective games to play together','The Last Dinner at Limoni','The owner of a taverna was found dead in a locked pantry. A game for two, about an hour and a half, on two phones.','Play']};
+NA.start(l=>{if(L[l]){document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L[l][e.dataset.t]);document.title='No Alibi. '+L[l][0]}
+const b=document.querySelector('.lg');b.textContent=NA.name(l);b.lang=l;b.onclick=()=>NA.ask();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('video').forEach(v=>v.play().catch(()=>{}))});
+</script>
 </body></html>
