@@ -4,6 +4,6 @@
 
 Каждый открывает игру на своём телефоне и берёт свою роль. Улики у игроков разные.
 
-Играть: https://umelnikovf-wq.github.io/limoni-game/
+Играть: https://umelnikovf-wq.github.io/limoni-game/limoni/
 
 Осторожно, спойлеры: в коде игры есть разгадка.
