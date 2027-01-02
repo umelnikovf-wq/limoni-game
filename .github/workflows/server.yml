@@ -19,3 +19,10 @@ jobs:
           call na_sync "{\"p_token\":\"$T1\",\"p_after\":0,\"p_out\":[{\"k\":\"give1\",\"kind\":\"give\",\"d\":{\"a\":1,\"ids\":[\"Д1\"]}}],\"p_st\":{\"act\":1,\"found\":[\"Д1\"]}}" >/dev/null
           call na_sync "{\"p_token\":\"$T2\",\"p_after\":0,\"p_out\":[],\"p_st\":null}" | jq -e '.ev[0].d.ids[0]=="Д1"'
           code=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $K" -H 'Accept-Profile: na' "${A%/rpc}/rooms"); echo "таблицы напрямую: $code"; test "$code" -ge 400
+          # Остальные игры: комната, второй телефон, событие доходит до напарника
+          try(){ R=$(call na_create "{\"p_game\":\"$1\",\"p_n\":2,\"p_role\":\"left\"}"); M=$(jq -er .room <<<"$R"); X=$(jq -er .token <<<"$R")
+            Y=$(call na_join "{\"p_room\":\"$M\",\"p_role\":\"right\"}" | jq -er .token)
+            call na_sync "{\"p_token\":\"$X\",\"p_after\":0,\"p_out\":[{\"k\":\"t1\",\"kind\":\"$2\",\"d\":{\"t\":\"ok\"}}],\"p_st\":null}" >/dev/null
+            call na_sync "{\"p_token\":\"$Y\",\"p_after\":0,\"p_out\":[],\"p_st\":null}" | jq -e '.ev[0].d.t=="ok"' && echo "$1 $2: работает"; }
+          try cat give; try zone give; try north mark
+          for p in '' limoni/ cat/ zona/ north/; do echo "страница /$p: $(curl -sS --retry 3 -o /tmp/p -w '%{http_code}' --fail-with-body "https://noalibigames.com/$p") $(grep -o 'ONE=[a-z]*' /tmp/p | head -1)"; done
