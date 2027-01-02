@@ -328,7 +328,7 @@ button[disabled]{opacity:.5}
 aside.side{display:none}
 /* ---------- компьютер ---------- */
 @media(min-width:1000px) and (min-height:560px){
- #app>main{max-width:1240px;margin-left:max(132px,calc(50vw - 560px));margin-right:24px;padding:28px 0 40px;width:auto}
+ #app>main{max-width:none;margin:0;padding:26px clamp(24px,2.4vw,56px) 40px 136px;width:auto}
  #app>nav{inset:0 auto 0 0!important;width:104px;height:100vh!important;max-width:none!important;margin:0!important;display:flex!important;flex-direction:column;justify-content:center;gap:6px;border-radius:0!important;padding:16px 8px!important;transform:none!important}
  #app>nav button{flex:none!important;width:100%;min-height:78px;font-size:14px;border-radius:14px}#app>nav svg{width:30px;height:30px}
  .mapv{display:grid!important;grid-template-columns:minmax(0,1fr) 290px;gap:28px;align-items:start}.maps{position:sticky;top:20px}.rooms .place .th{height:clamp(112px,16.2vh,220px)}.rooms .place>span:not(.dots){font-size:18px;padding:26px 12px 9px}.rooms .place>span i{font-size:14px}.roof{height:44px}.whoat,.whoat .face{width:64px;height:64px}.whoat .dt{width:18px;height:18px}.rooms .dots .dt{width:17px;height:17px}
@@ -347,6 +347,46 @@ aside.side{display:none}
 }
 @media(hover:hover){.place:hover .th{filter:brightness(1.12)}.clue:hover,.alt:hover,.role:hover,.opts button:hover{filter:brightness(1.07)}.go:hover{filter:brightness(1.1)}button{cursor:pointer}.pic3 .spot .obj{transition:scale .2s}.pic3 .spot:hover .obj{scale:1.08}}
 @media(min-width:860px){.cover{column-gap:clamp(24px,3vw,56px);padding-right:24px}}
+
+.mid{position:absolute;inset:0}
+.act video.bg{object-position:50% 72%}
+/* ---------- на весь экран ---------- */
+@media(min-width:1000px) and (min-height:560px){
+ .mapv{grid-template-columns:minmax(0,1fr) clamp(260px,18vw,340px)!important}.rooms .place .th{height:max(112px,calc((100vh - 352px)/4))}
+ .clues{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.pers{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+ .wallb .np-f{width:min(170px,100%)}
+ .rolev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+ .scene.wide .stage,.scene.wide .sbar,.scene.wide .sfoot{right:0!important}.scene.wide .blur{display:none}.scene.wide .pic3{width:max(100cqw,var(--r)*100cqh)}
+ .scene.wide .air{background:linear-gradient(#06191799,#06191700 22% 78%,#06191799)}
+ .scene.wide .sbar{max-width:none;margin:0;padding:20px 24px}.scene.wide .sbar .ttl{flex:0 1 340px}.scene.wide .sbar .tools{margin-left:auto}
+ .scene.wide aside.side{inset:92px 24px auto auto;width:clamp(230px,18vw,320px);max-height:calc(100vh - 190px);border:1px solid #ffffff40;border-radius:22px;background:#0a2421a6;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);padding:16px;gap:10px}
+ .scene.wide .sfoot{left:0;max-width:none;margin:0;padding:0 24px 22px}
+ /* обложка и вход */
+ .cover{position:relative;display:block!important;min-height:100vh;padding:0!important;background:#0a2421;color:#f6ecd6;--card:#ffffff1c;--mute:#d9d2bb;--ink:#f6ecd6;--soft:#ffffff1c;--line:#ffffff2e}
+ .cover .art{position:fixed!important;inset:0;margin:0!important;border-radius:0!important;aspect-ratio:auto!important;height:100vh!important;width:100%}
+ .cover .art>*{inset:auto 0 0 auto;width:min(133.4vh,78vw);height:auto;aspect-ratio:4/3;-webkit-mask:linear-gradient(90deg,#0000,#000 16%);mask:linear-gradient(90deg,#0000,#000 16%)}
+ .cover.wide .art>*{inset:0;width:100%;height:100%;aspect-ratio:auto;object-position:100% 70%;-webkit-mask:none;mask:none}
+ .cover .art::after{content:"";position:absolute;inset:0;width:100%!important;height:100%!important;-webkit-mask:none!important;mask:none!important;aspect-ratio:auto!important;background:linear-gradient(90deg,#0a2421f2 0,#0a2421d9 24%,#0a242100 46%)}
+ .cover .in{position:relative;margin:0!important;max-width:none!important;width:clamp(360px,31vw,560px);min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:32px 0 32px clamp(28px,3.4vw,72px)!important;text-shadow:0 1px 10px #0a2421}.cover h1{font-size:clamp(38px,3.6vw,66px)!important}
+ .cover .tools{position:fixed;z-index:2}
+ #na-gate{justify-content:flex-start;padding:0 0 0 clamp(28px,3.4vw,72px)}#na-gate>div{max-width:clamp(360px,27vw,480px)}
+ #na-gate::before{background:linear-gradient(90deg,#071a18 calc(100vw - min(133.4vh,78vw)),#071a1800 calc(100vw - min(133.4vh,78vw)*.8)),var(--na-bg) 100% 100%/min(133.4vh,78vw) auto no-repeat,#071a18}
+ /* правила */
+ #na-rules{background:linear-gradient(#0a2421db,#0a2421db),var(--na-bg) 50% 60%/cover}.nr{max-width:min(1500px,88vw);column-gap:5vw}.nr-p{height:min(66vh,760px)}#na-rules h2{font-size:clamp(38px,3.6vw,62px)}#na-rules p{font-size:clamp(18px,1.35vw,24px)}
+ /* заставка акта */
+ .act .in{margin:0;max-width:680px;padding:0 0 7vh clamp(28px,4.4vw,90px)}.act h2{font-size:clamp(56px,6vw,110px)}.act::after{inset:0;background:linear-gradient(20deg,#0a2421f2,#0a242100 52%)}.act .go{width:auto;padding-inline:48px}
+ /* допрос */
+ dialog:has(.itv){width:100vw!important;height:100vh;max-height:none!important;margin:0;border-radius:0;inset:0;padding:0;background:linear-gradient(90deg,#0c2a2600 min(70vh,40vw),#0c2a26e0 68%,#0c2a26),linear-gradient(#374f4d,#445d5b 33% 64%,#374f4e);color:#f6ecd6;--card:#ffffff1a;--soft:#ffffff1f;--ink:#f6ecd6;--mute:#cfd6c6;--line:#ffffff2e;--blue:#a53242;--onblue:#fff}
+ dialog:has(.itv) .d{min-height:100vh;padding:0 clamp(24px,3vw,60px) 32px calc(min(100vh,56vw) + 2vw)}dialog:has(.itv) .dh{background:none;position:static;padding-top:28px}dialog:has(.itv) .dh h2{font-size:clamp(36px,3.2vw,58px)}dialog:has(.itv) .x{position:fixed;right:24px;top:20px;z-index:3}
+ .itv{display:block!important}.itv .tv{position:fixed!important;inset:0 auto 0 0;width:min(100vh,56vw)!important;height:100vh;aspect-ratio:auto;border-radius:0;-webkit-mask:linear-gradient(90deg,#000 72%,#0000);mask:linear-gradient(90deg,#000 72%,#0000)}.itv .tv>span:last-child{display:none}
+ .nr-b0{width:100%}
+ .verdict.wide{position:relative;overflow:hidden;min-height:min(74vh,42vw);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:40px clamp(28px,3vw,64px)}.verdict.wide>*{position:relative;z-index:1;margin-left:0;margin-right:0}.verdict.wide>.vd{position:absolute;inset:0;z-index:0}.verdict.wide>.vd::after{content:"";position:absolute;inset:0;background:linear-gradient(20deg,#0a2421f2,#0a242100 55%)}.verdict.wide h2{font-size:clamp(40px,4vw,76px)}.verdict.wide .face{width:96px;height:96px}
+ .verdict:not(.wide) p{margin-inline:auto!important}
+ .rolev>*+*,.resv>*+*{margin-top:0}#app:not(:has(>nav))>main{padding-left:clamp(24px,2.4vw,56px)}
+ .nr-b0 .np-wall{grid-template-columns:repeat(3,1fr)}.nr-b0 .np-f{width:min(110px,100%);height:auto;aspect-ratio:1}
+ .scene.wide aside.side{min-width:256px}.scene.wide .oth button{flex-wrap:nowrap}.scene.wide .oth img{width:48px;height:40px}.scene.wide .oth .dt{width:12px;height:12px}
+}
+@media(min-width:1000px) and (min-height:560px) and (max-height:820px){.cover h1{font-size:clamp(30px,2.9vw,44px)!important}.cover .in{font-size:15px;line-height:1.35;padding-block:16px!important;gap:10px}.cover .in>*{margin-block:0!important}.cover .in .na-pl{font-size:15px;padding:5px 12px}}
 
 body{--na-bg:url(img/v1/cover.jpg)}@media(min-width:700px) and (min-height:501px){body{--na-bg:url(img/v1/hd/cover.jpg)}}</style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
@@ -791,7 +831,10 @@ const END={q1:'major',q2:'am',q3:'show',q4:'cane',
  ['При чём тут поддельная картина и пожар?','Ни при чём, но Августа знала про всё. Картину продал Орест, выплату за сгоревший театр подписал Леон. Она собиралась простить обоих, но только вслух и при всех.','О4, Л6'],
  ['Почему пригласили именно вас?','Августа ставила спектакль. Ей были нужны антиквар, чтобы опознать вещи, страховщик, судья, репортёр и писательница, чей роман вырос из её пьесы. А Нине она просто хотела помочь.','Н8']],
  night:['3, 5 и 7 января, майор крадёт кольцо, часы и жемчуг.','8 января, Августа придумывает мистера Норта, пишет шесть приглашений и рассказывает план майору.','12 января, майор продаёт кольцо в долине под именем Норт.','Понедельник, 20:40, Августа в костюме записывается в книгу гостей.','Понедельник, 21:00, она же стоит в дверях столовой.','Вторник, 18:00, Норта на балконе играет майор, Августа машет ему из вестибюля.','Ночь на среду, майор крадёт портсигар из пятого номера. В шестой не заходит.','Среда, 20:10, майор в костюме заходит с террасы и взбегает по лестнице.','Среда, 20:20, Тео снимает его в вестибюле, уже без костюма.','21:00, Тео перерезает телефонный провод.','22:00, снег перестаёт идти.','22:50, Августа говорит с майором в костюмерной. Нина слышит её голос.','23:00, майор убивает Августу.','23:10, майор распахивает окно шестого номера, бросает шляпу и запирает дверь.','23:30, Филипп находит тело.','23:45, судья Грей роется в столе.']};
+// широкий кадр: [сколько срезано сверху, левый край и ширина вертикального кадра в долях широкого]
+const WIDE={all:[.3,.274,.452]};
 
+const WD=new Set([]);
 const VID=new Set(["aristide", "cleo", "costume", "cover", "dining", "doctor", "finale", "hall", "irma", "kitchen", "library", "major", "office", "philippe", "room", "stairs", "terrace"]);
 INTRO=_(INTRO);tr([PEOPLE,ROLES,ACTS,C,TALK,SHOW,MISS,RANK,PLACES,HINTS,Q1,Q2,Q3,Q4,END]);document.title=_('Гость из шестого номера');
 const HD=Math.min(innerWidth,innerHeight)>=501&&Math.max(innerWidth,innerHeight)>=700&&!navigator.connection?.saveData?'hd/':'',im=n=>`img/v1/${n=='stone'?'':HD}${n}.jpg`;
@@ -903,9 +946,9 @@ const body=(c,first)=>{const B=c.b,n=B.findIndex(b=>GATE[b[0]]),h=b=>own(b.map((
 
 const BG={1:'terrace',2:'costume',3:'office',4:'dining'}; // заставка акта = живая петля места
 async function intro(a){const bg=BG[a];play('door');buzz([60,80,120]);
- const[o,end]=overlay('act',`<video class="bg" muted loop playsinline poster="${im(bg)}"></video><div class="in"><b>${_('Акт {0}. {1}',a,['23:45','0:30','1:15','2:00'][a-1])}</b><h2>${ACTS[a][0]}</h2>${a==3?`<p>${_('У тебя появилась вторая тайна. Она во вкладке «Роль».')}</p>`:''}<button class="go">${_('Искать улики')}</button></div>`);
+ const[o,end]=overlay('act',`<video class="bg" muted loop playsinline poster="${im(wk(bg))}"></video><div class="in"><b>${_('Акт {0}. {1}',a,['23:45','0:30','1:15','2:00'][a-1])}</b><h2>${ACTS[a][0]}</h2>${a==3?`<p>${_('У тебя появилась вторая тайна. Она во вкладке «Роль».')}</p>`:''}<button class="go">${_('Искать улики')}</button></div>`);
  o.querySelector('button').focus();amb('hall');o.querySelector('button').onclick=()=>{amb(null);end();play('tap')};
- if(!still&&VID.has(bg)){const e=o.querySelector('video');e.src=await vurl(bg);e.play().catch(()=>{})}}
+ if(!still&&VID.has(bg)){const e=o.querySelector('video');e.src=await vurl(wk(bg));e.play().catch(()=>{})}}
 // Финал: с пустого пальто снимают цилиндр
 function tape(then){const[o,end]=overlay('wind hat',`<div class="in"><img class="face big" src="img/v1/north.jpg" alt=""><p>${_('Четверг, 2:30. Гостиная')}</p><h2 aria-live="polite">&nbsp;</h2><button class="go" hidden>${_('Снять цилиндр')}</button></div>`),h=o.querySelector('h2'),b=o.querySelector('button'),f=o.querySelector('.big'),k=still?.1:1;let st=0;
  play('door');amb('clock',.5);setTimeout(()=>h.textContent=_('Мистер Норт, вы среди нас.'),900*k);setTimeout(()=>{h.textContent=_('Покажите лицо.');buzz([60,60,200]);b.hidden=false;b.focus()},3200*k);
@@ -931,7 +974,10 @@ const HOW=()=>{const f=n=>`img/v1/${n}.jpg`,p=NA.pic,byNet=S.role?S.on:!codes;re
  {pic:p.photo(f('dining')),t:_('Как закончить'),p:_('В игре четыре акта, всего около двух часов. В конце каждый тайно выбирает убийцу, а потом вы вместе отвечаете с одного телефона. Выиграете или проиграете все сразу.')}]};
 function tips(){const g=S.role&&G();if(!g||!g.act||g.fin.done||document.querySelector('#na-rules,#na-gate'))return;
  if(view=='scene')NA.tip('scene','[data-a=light]',_('Нажимай на предметы на картинке. Не видно, где улика? Нажми сюда.'));}
-const pics=(k,f)=>`<img src="${im(k+(f?'':'-s'))}" alt="" draggable="false">`;
+// широкие кадры для компьютера: WD = места, где есть и <имя>-w.jpg, и <имя>-w.mp4; в WIDE где в широком кадре лежит вертикальный
+const desk=matchMedia('(min-width:1000px) and (min-height:560px)'),wd=k=>HD&&desk.matches&&WD.has(k),wk=k=>wd(k)?k+'-w':k;
+desk.addEventListener('change',()=>render());
+const pics=(k,f)=>`<img src="${im(f?wk(k):k+'-s')}" alt="" draggable="false">`;
 // Телефоны связаны: карточки уходят кнопкой, коды спрятаны на случай без интернета
 const swapNet=a=>net.live('swap',()=>{const g=G(),gv=g.given[a],q=quota();
  return `<div class="box stack swap"><h3>${_('Обмен карточками')}</h3><b>${_('1. Твои карточки')}</b>
@@ -974,11 +1020,11 @@ const houseIn=a=>{const g=G();return `<div class="house"><div class="roof" aria-
  return `<div class="rm" style="--w:${w}"><button class="place ${l?'':'done'} ${my.length?'':'none'}" data-a="scene" data-v="${k}"><div class="th">${l?vd(k,k+'-s'):`<img src="${im(k+'-s')}" alt="">`}</div><span>${PLACES[k].n}<i>${my.length?l?_('Улики: {0} из {1}',my.length-l,my.length):_('Всё найдено'):_('Можно заглянуть')}</i></span><span class="dots" aria-hidden="true">${'<i class="dt"></i>'.repeat(l)}${'<i class="dt o"></i>'.repeat(o)}</span></button>${who&&g.act>1?`<button class="whoat ${outW(who)?'off':''}" data-a="talk" data-v="${who}" aria-label="${_('Допросить')}: ${PEOPLE[who].n}">${face({img:who})}${g.act<4&&!g.talk.some(x=>x[0]==who)&&!g.shown.some(x=>x[0]==who)?'<i class="dt r"></i>':''}</button>`:''}</div>`}).join('')}</div></div>`};
 const V={
  board:()=>`<div class="top"><h2>${_('Доска')}</h2>${snd()}</div><div class="stack boardv"><p>${S.on?_('Доска общая: все отметки сразу видны на всех телефонах.'):_('Без интернета доска живёт только на этом телефоне.')}</p>${S.on?net.live('board',boardIn):boardIn()}</div>`,
- start:()=>`<div class="cover"><div class="art"><img src="${im('cover')}" alt="${_('Вестибюль старого отеля. Шестеро смотрят на пустое пальто и цилиндр на вешалке')}"></div>${snd()}<div class="in stack"><h1>${_('Гость из шестого номера')}</h1><p class="na-pl">${_('От 2 до 6 игроков')}</p><p>${INTRO}</p>
+ start:()=>`<div class="cover ${wd('cover')?'wide':''}"><div class="art"><img src="${im(wk('cover'))}" alt="${_('Вестибюль старого отеля. Шестеро смотрят на пустое пальто и цилиндр на вешалке')}"></div>${snd()}<div class="in stack"><h1>${_('Гость из шестого номера')}</h1><p class="na-pl">${_('От 2 до 6 игроков')}</p><p>${INTRO}</p>
  <p><b>${_('Классический детектив, сложный, около двух часов.')}</b> ${_('У каждого своя тайна, а убийца не среди вас.')}</p>
  <p class="small">${_('Выберите один язык на всю компанию: имена и номера карточек в переводах немного отличаются.')}</p>${codes?`<h3>${_('Сколько вас?')}</h3><p class="small">${_('У каждого свой телефон. Поставьте на всех телефонах одно и то же число.')}</p><div class="num5">${[2,3,4,5,6].map(n=>`<button data-a="count" data-v="${n}" aria-pressed="${S.n==n}">${n}</button>`).join('')}</div>
  <h3>${_('Кем ты будешь?')}</h3><p class="small">${_('Роли должны быть разными. Договоритесь вслух, кто кого берёт.')}</p><div class="roles">${ORDER.slice(0,S.n).map(k=>{const r=ROLES[k],g=S.saves[k];return `<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${g?`${_('Продолжить, игра на {0}',g.n)}`:r.r}</span></button>`}).join('')}</div><button class="alt" data-a="share">${_('Отправить ссылку остальным')}</button><p class="small" id="shared" role="status"></p><button class="txt" data-a="codes">${net.text.back}</button>`:net.start({top:()=>`<h3>${_('Сколько вас?')}</h3><div class="num5">${[2,3,4,5,6].map(n=>`<button data-a="count" data-v="${n}" aria-pressed="${S.n==n}">${n}</button>`).join('')}</div>`,foot:`<button class="txt" data-a="codes">${net.text.codes}</button>`})}<br><button class="txt" data-a="test">${_('Проверить звук')}</button><br><button class="txt" data-a="lang">${_('Язык')}: ${NA.name(LANG)}</button></div></div>`,
- role:()=>{const g=G(),r=R();return `<div class="top"><div class="me">${face(r)}<div><h2>${r.n}</h2>${r.r}</div></div>${snd()}</div><div class="stack">
+ role:()=>{const g=G(),r=R();return `<div class="top"><div class="me">${face(r)}<div><h2>${r.n}</h2>${r.r}</div></div>${snd()}</div><div class="stack rolev">
  <div class="box">${g.act?'':`<p>${INTRO}</p>`}<p>${r.who}</p></div>
  <div class="box"><h3>${_('Твоя тайна и миссия')}</h3>${secret?`<p style="margin-top:10px">${r.secret}</p><p><b>${_('Личная миссия.')}</b> ${r.mission}</p>${g.act>2?`<h3>${_('Вторая тайна')}</h3><p style="margin-top:10px">${r.secret2}</p><p><b>${_('Вторая миссия.')}</b> ${r.mission2}</p>`:''}<button class="alt" data-a="secret">${_('Спрятать')}</button>`:`<p style="margin:8px 0 12px">${_('Убедись, что никто не подглядывает.')}</p><button class="alt" data-a="secret">${_('Показать мне')}</button>`}</div>
  ${S.on&&!g.act?net.lobby():''}<div class="box"><h3 style="margin-bottom:12px">${_('За столом')}</h3><div class="table">${team().map(k=>`<span>${face(ROLES[k])}${ROLES[k].n}</span>`).join('')}</div>${g.n<6?`<p class="small" style="margin-top:12px">${_('Без игрока сегодня: {0}. Улики этих ролей поделены между вами.',list(ORDER.slice(g.n).map(k=>ROLES[k].n)))}</p>`:''}</div>
@@ -990,8 +1036,8 @@ const V={
  <div class="stack maps">${n?`<p class="left">${_('Осмотри места с жёлтыми точками. Осталось улик: {0}.',n)}</p>`:`<p class="left">${_('Все твои улики этого акта найдены.')}</p><button class="go" data-a="go" data-v="clues">${_('Посмотреть улики')}</button>`}
  <ul class="leg small"><li><i class="dt"></i>${_('твоя улика ещё не найдена')}</li>${S.on?`<li><i class="dt o"></i>${_('улика другого игрока ещё не найдена')}</li>`:''}${g.act>1&&g.act<4?`<li><i class="dt r"></i>${_('ты ещё не допросил этого человека')}</li>`:''}</ul></div></div>`},
  scene:()=>{const g=G(),p=PLACES[place],at=s=>s[5].map(card).filter(c=>hold(c)==S.role&&c.act<=g.act),all=p.s.flatMap(at),ok=all.every(c=>has(c.id));
- return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="${_('Назад к местам')}">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${_('{0} из {1}',all.filter(c=>has(c.id)).length,all.length)}</span></div>${snd()}</div>
- <div class="blur" style="background-image:url(img/v1/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:.5625">${pics(place,1)}${p.s.map((s,i)=>{const m=at(s);if(s[7]&&!m.length)return'';const todo=m.some(c=>!has(c.id));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="${_('Осмотреть: {0}',s[4])}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%">${s[7]&&m.length?obj(s[5][0]):''}</button>`}).join('')}</div></div>
+ return `<div class="scene ${wd(place)?'wide':''}"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="${_('Назад к местам')}">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${_('{0} из {1}',all.filter(c=>has(c.id)).length,all.length)}</span></div>${snd()}</div>
+ <div class="blur" style="background-image:url(img/v1/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${wd(place)?16/9:.5625}">${pics(place,1)}<div class="mid" ${wd(place)?(([t,l,w])=>`style="left:${l*100}%;width:${w*100}%;top:${-t/(1-t)*100}%;height:${100/(1-t)}%"`)(WIDE[place]||WIDE.all):''}>${p.s.map((s,i)=>{const m=at(s);if(s[7]&&!m.length)return'';const todo=m.some(c=>!has(c.id));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="${_('Осмотреть: {0}',s[4])}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%">${s[7]&&m.length?obj(s[5][0]):''}</button>`}).join('')}</div></div></div>
  <aside class="side"><h3>${_('Найдено здесь')}</h3>${all.some(c=>has(c.id))?`<div class="clues">${all.filter(c=>has(c.id)).map(c=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${no(c.id)}</span>${obj(c.id)}<span>${c.t}</span></button>`).join('')}</div>`:`<p>${_('Пока ничего. Води мышкой по комнате: вещи откликаются.')}</p>`}<h3>${_('Где ещё искать')}</h3>${(L=>L.length?`<div class="oth">${L.map(([k,n])=>`<button data-a="scene" data-v="${k}"><img src="${im(k+'-s')}" alt=""><span>${PLACES[k].n}</span>${'<i class="dt"></i>'.repeat(n)}</button>`).join('')}</div>`:`<p>${_('Во всём отеле для тебя больше ничего нет.')}</p>`)(HOUSE.map(([k])=>[k,mine(g.act).filter(c=>placeOf(c.id)==k&&!has(c.id)).length]).filter(x=>x[1]&&x[0]!=place))}</aside>
  <div class="sfoot"><p class="say glass" id="say" role="status">${ok?_('Здесь всё найдено.'):_('Нажимай на подозрительное.')}</p><div class="row">${ok?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?_('К другим местам'):_('Посмотреть улики')}</button>`:`<button data-a="light">${_('Подсветить')}</button>`}</div></div></div>`},
  clues:()=>{const g=G(),a=Math.min(tab,g.act),gv=g.given[a],n=left(a),q=quota();
@@ -1020,10 +1066,10 @@ const V={
  :`<div class="top"><h2>${_('Гостиная')}</h2></div><div class="stack">${S.on?net.live('who',whoIn):whoIn()}<p>${_('Пусть каждый объяснит свой выбор вслух.')} ${_('Возьмите один телефон и отвечайте вместе. Попытка одна.')}</p>${q('q1',_('Кто убил Августу Вейл?'),Q1)}${q('q2',_('Кто был мистером Нортом?'),Q2)}${q('q4',_('Где спрятано украденное?'),Q4)}<div><label for="why">${_('Как вы это поняли?')}</label><textarea id="why" data-f="fin.why" rows="3"></textarea></div><button class="go" data-a="fin2" ${f.q1&&f.q2&&f.q4?'':'disabled'}>${_('Ответить')}</button></div>`},
  result:()=>{const g=G(),f=g.fin,m=g.marks,a1=f.q1==END.q1,a2=f.q2==END.q2,a3=f.q3==END.q3,a4=f.q4==END.q4,win=a1&&a2;
  const say=(o,v)=>o.find(x=>x[0]==v)[1],row=(t,o,k,ok)=>`<div><span>${t}<br><b class="l">${say(o,f[k])}</b>${ok?'':`<br>${_('На самом деле: {0}',say(o,END[k]))}`}</span><b>${ok?_('Верно'):_('Мимо')}</b></div>`;
- return `<div class="stack resv"><div class="verdict ${win?'':'bad'}"><img class="face" src="img/v1/${win?'major':'north'}.jpg" alt=""><h2>${win?a3&&a4?_('Дело раскрыто полностью'):_('Убийца пойман!'):a1?_('Убийца пойман, но чудом'):_('Убийца уехал первым автобусом')}</h2><p>${win?a3&&a4?_('Вы ответили на все четыре вопроса. Августа аплодировала бы стоя.'):_('Главное вы поняли: и кто убил, и кем был гость. Остальное расскажет разгадка.'):a1?_('Вы назвали верное имя, но не поняли, кем был мистер Норт. Майор едва не выкрутился.'):END.lose}</p></div>
+ return `<div class="stack resv"><div class="verdict ${win?'':'bad'} ${wd('finale')?'wide':''}">${wd('finale')?`<span class="vd" ${still?'':'data-vd="finale-w"'}><img src="${im('finale-w')}" alt=""></span>`:''}<img class="face" src="img/v1/${win?'major':'north'}.jpg" alt=""><h2>${win?a3&&a4?_('Дело раскрыто полностью'):_('Убийца пойман!'):a1?_('Убийца пойман, но чудом'):_('Убийца уехал первым автобусом')}</h2><p>${win?a3&&a4?_('Вы ответили на все четыре вопроса. Августа аплодировала бы стоя.'):_('Главное вы поняли: и кто убил, и кем был гость. Остальное расскажет разгадка.'):a1?_('Вы назвали верное имя, но не поняли, кем был мистер Норт. Майор едва не выкрутился.'):END.lose}</p></div>
  <div class="box ansb"><h3 style="margin-bottom:12px">${_('Ваши ответы')}</h3><div class="log">${row(_('Кто убил?'),Q1,'q1',a1)}${row(_('Кто был Нортом?'),Q2,'q2',a2)}${row(_('Где краденое?'),Q4,'q4',a4)}${row(_('Зачем позвали вас?'),Q3,'q3',a3)}</div></div>
  <div class="box stack stb"><h3>${_('Твоя карточка детектива')}</h3><p>${votes()[S.role]?votes()[S.role].v==END.q1?_('Твой тайный выбор был верным.'):_('Твой тайный выбор был ошибкой: {0}.',suspect(votes()[S.role].v).n):''} ${_('Разгадки на карточке нет, её можно смело выложить в сторис.')}</p>${NA.storyBox(storyOf())}</div>
- <div class="box nextb"><h3 style="margin-bottom:12px">${_('Что было дальше')}</h3><div class="finv">${vd('finale')}</div>${END.story.map(x=>`<p>${x}</p>`).join('')}</div>
+ <div class="box nextb"><h3 style="margin-bottom:12px">${_('Что было дальше')}</h3>${wd('finale')?'':`<div class="finv">${vd('finale')}</div>`}${END.story.map(x=>`<p>${x}</p>`).join('')}</div>
  <div class="box"><h3 style="margin-bottom:6px">${_('Все странности, по одной')}</h3><p class="small">${_('В скобках номера карточек, где это было.')}</p>${END.odd.map(([q,x,c])=>`<div class="odd"><b>${q}</b><p>${x} <span class="small">(${no(c)})</span></p></div>`).join('')}<details><summary>${_('Как всё было, по порядку')}</summary>${ol(END.night)}</details></div>
  <div class="box stack"><h3>${_('Тайны и миссии')}</h3><p class="small">${_('Отметьте, кто справился со своей миссией.')}</p>${team().map(k=>{const r=ROLES[k];return `<div class="mis">${face(r)}<div><b>${r.n}.</b> ${r.truth} ${r.truth2}<br><span class="small">${_('Миссия: {0}',r.mission)} ${r.mission2}</span></div></div><button class="tick" data-a="mark" data-v="${k}" aria-pressed="${!!m[k]}">${_('Обе миссии выполнены')}</button>`}).join('')}</div>
  <div class="box stack"><h3>${_('Помогите сделать игру лучше')}</h3><div><label for="tz">${_('Когда вы впервые подумали, что Норта играли двое?')}</label><input id="tz" data-f="marks.tz"></div><div><label for="fb">${_('Где было интересно, где скучно, что показалось нестыковкой?')}</label><textarea id="fb" rows="4" data-f="marks.fb"></textarea></div><button class="go" data-a="copy">${_('Скопировать отчёт об игре')}</button><p class="small" id="copied">${_('В отчёте время каждого акта, подсказки и ваши ответы. Отправьте его автору.')}</p></div>
@@ -1034,14 +1080,14 @@ const points=()=>{const g=G(),f=g.fin,ok=k=>f[k]==END[k];return(ok('q1')?30:0)+(
 const storyOf=()=>{const p=points(),r=R();return{game:_('Гость из шестого номера'),name:r.n,role:r.r,img:r.img,pts:p,rank:RANK.find(x=>p>=x[0])[1],note:_('Игроков: ')+G().n,cover:'cover',c:{bg:'#0c2a26',ink:'#f6ecd6',gold:'#e3b75a'}}};
 // Ролики в карточках: картинка лежит под ними и видна, пока ролик грузится
 const vd=(k,img,st='')=>`<span class="vd" ${VID.has(k)&&!still?`data-vd="${k}"`:''}><img src="${im(img||k)}" alt="" ${st?`style="${st}"`:''}></span>`;
-function clips(root){root.querySelectorAll('[data-vd]').forEach(b=>{if(b.querySelector('video'))return;const e=document.createElement('video'),i=b.querySelector('img');e.muted=e.loop=e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('aria-hidden','true');e.style.cssText=i.style.cssText;e.onplaying=()=>e.classList.add('on');i.after(e);const go=()=>vurl(b.dataset.vd).then(u=>{if(e.isConnected){e.src=u;e.play().catch(()=>{})}});if(b.dataset.vd=='finale'){e.loop=false;new IntersectionObserver((x,o)=>{if(x[0].isIntersecting){o.disconnect();go()}},{threshold:.5}).observe(b)}else go()})}
+function clips(root){root.querySelectorAll('[data-vd]').forEach(b=>{if(b.querySelector('video'))return;const e=document.createElement('video'),i=b.querySelector('img');e.muted=e.loop=e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('aria-hidden','true');e.style.cssText=i.style.cssText;e.onplaying=()=>e.classList.add('on');i.after(e);const go=()=>vurl(b.dataset.vd).then(u=>{if(e.isConnected){e.src=u;e.play().catch(()=>{})}});if(b.dataset.vd.startsWith('finale')){e.loop=false;new IntersectionObserver((x,o)=>{if(x[0].isIntersecting){o.disconnect();go()}},{threshold:.5}).observe(b)}else go()})}
 new MutationObserver(()=>{clips(app);clips(dlg)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.querySelectorAll('.vd video').forEach(e=>e.ended||!e.src||e.play().catch(()=>{}))});
 // Полоса с местом наверху улики: кадр наведён на предмет, где она лежала
 const obj=id=>`<img class="obj" src="img/v1/o${String(C.findIndex(c=>c.id==id)).padStart(2,'0')}.webp" alt="">`;
 const strip=id=>{const k=placeOf(id);return card(id).b.some(b=>b[0]=='photo')?'':`<div class="cv">${vd(k,k)}${obj(id)}<b>${PLACES[k].n}</b></div>`};
 let live; // один и тот же <video> переживает перерисовку, картинка под ним равна первому кадру
-function liven(){const pic=app.querySelector('.pic3,.cover .art'),k0=pic&&!still?pic.className=='art'?'cover':place:null,k=VID.has(k0)?k0:null;if(!k){live?.pause();return}
+function liven(){const pic=app.querySelector('.pic3,.cover .art'),k0=pic&&!still?pic.className=='art'?'cover':place:null,k=VID.has(k0)?wk(k0):null;if(!k){live?.pause();return}
  if(live?.dataset.k!=k){live?.pause();const e=live=document.createElement('video');e.dataset.k=k;e.muted=e.loop=e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('aria-hidden','true');e.onplaying=()=>e.classList.add('on');vurl(k).then(u=>{e.src=u;if(live==e)e.play().catch(()=>{})}).catch(()=>{})}
  pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
@@ -1057,7 +1103,7 @@ function render(top){
   clock();
  }
  liven();haptics(app);setTimeout(reveal,0);amb(g&&view=='scene'?PLACES[place].amb:null);app.scrollTop=top?0:y;
- const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say(_('Картинку можно двигать пальцем.'))}
+ const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&!$('.scene.wide')&&(w>40||h>40)&&app.querySelector('.todo'))say(_('Картинку можно двигать пальцем.'))}
 }
 // ---------- связь телефонов, сам обмен в noalibi-site/net.js ----------
 let cb;
@@ -1138,7 +1184,7 @@ const A={
  card(v){play('paper');show(v)},
  scene(v){place=v;view='scene';play('door',.5);render(1)},
  miss(v,k,e){ripple(e);play('miss');buzz(15);say([_('Здесь ничего.'),_('Только пыль и тишина.'),_('Не то.'),_('Мистер Норт тут был, но ушёл.')][Math.random()*4|0])},
- light(){const p=app.querySelector('.pic3');p.classList.remove('hint');void p.offsetWidth;p.classList.add('hint');play('tap');const q=p.querySelector('.todo'),st=p.parentNode;if(q){const a=q.offsetLeft-st.scrollLeft,b=q.offsetTop-st.scrollTop;if(a<40||a>st.clientWidth-40||b<90||b>st.clientHeight-90)st.scrollTo({left:q.offsetLeft-st.clientWidth/2,top:q.offsetTop-st.clientHeight/2,behavior:'smooth'})}},
+ light(){const p=app.querySelector('.pic3');p.classList.remove('hint');void p.offsetWidth;p.classList.add('hint');play('tap');const q=p.querySelector('.todo'),st=p.parentNode;if(q){if(st.scrollWidth<=st.clientWidth+1&&st.scrollHeight<=st.clientHeight+1)return;const a=q.offsetLeft-st.scrollLeft,b=q.offsetTop-st.scrollTop;if(a<40||a>st.clientWidth-40||b<90||b>st.clientHeight-90)st.scrollTo({left:q.offsetLeft-st.clientWidth/2,top:q.offsetTop-st.clientHeight/2,behavior:'smooth'})}},
  spot(v,k,e){const s=PLACES[place].s[v],g=G(),m=s[5].filter(x=>hold(card(x))==S.role&&card(x).act<=g.act),id=m.find(x=>!has(x));
   if(id){ripple(e,1);g.found.push(id);play('found');buzz([30,50,60]);render();setTimeout(()=>{if(view=='scene'&&!dlg.open)show(id,1)},650)}
   else if(m.length){play('paper');m.length==1?show(m[0]):sheet(_('Что здесь нашлось'),`<div class="clues">${m.map(x=>`<button class="clue" style="background:var(--soft)" data-a="card" data-v="${x}"><span class="num">${no(x)}</span><span>${card(x).t}</span></button>`).join('')}</div>`)}
