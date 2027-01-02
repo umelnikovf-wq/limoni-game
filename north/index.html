@@ -347,7 +347,8 @@ aside.side{display:none}
 }
 @media(hover:hover){.place:hover .th{filter:brightness(1.12)}.clue:hover,.alt:hover,.role:hover,.opts button:hover{filter:brightness(1.07)}.go:hover{filter:brightness(1.1)}button{cursor:pointer}.pic3 .spot .obj{transition:scale .2s}.pic3 .spot:hover .obj{scale:1.08}}
 @media(min-width:860px){.cover{column-gap:clamp(24px,3vw,56px);padding-right:24px}}
-</style></head><body style="--na-bg:url(img/v1/cover.jpg)">
+
+body{--na-bg:url(img/v1/cover.jpg)}@media(min-width:700px) and (min-height:501px){body{--na-bg:url(img/v1/hd/cover.jpg)}}</style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <script>
 // Общий вход No Alibi: язык и 18+. Вставляется сборкой во все страницы. Ключи общие для всех игр домена:
@@ -793,6 +794,7 @@ const END={q1:'major',q2:'am',q3:'show',q4:'cane',
 
 const VID=new Set(["aristide", "cleo", "costume", "cover", "dining", "doctor", "finale", "hall", "irma", "kitchen", "library", "major", "office", "philippe", "room", "stairs", "terrace"]);
 INTRO=_(INTRO);tr([PEOPLE,ROLES,ACTS,C,TALK,SHOW,MISS,RANK,PLACES,HINTS,Q1,Q2,Q3,Q4,END]);document.title=_('Гость из шестого номера');
+const HD=Math.min(innerWidth,innerHeight)>=501&&Math.max(innerWidth,innerHeight)>=700&&!navigator.connection?.saveData?'hd/':'',im=n=>`img/v1/${n=='stone'?'':HD}${n}.jpg`;
 const face=p=>`<img class="face" src="img/v1/${p.img}.jpg" alt="" width="260" height="260">`;
 const ico={map:'<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/>',on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9c1.500 2 1.500 4 0 6M19 6c3 4 3 8 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',role:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',clues:'<path d="M4 5h11v15H4zM8 2h12v15"/><path d="M7 10h5M7 14h5"/>',people:'<circle cx="8" cy="9" r="3.500"/><circle cx="17" cy="10" r="2.500"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M15 15c4-1 7 1 7 5"/>',end:'<path d="M5 22V3M5 4h13l-3 4.500 3 4.500H5"/>'};
 
@@ -831,7 +833,7 @@ function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;cons
 const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
 
 // ---------- видео и заставки ----------
-const vids={},vurl=n=>vids[n]??=fetch(`video/v1/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v1/${n}.mp4`);
+const vids={},vurl=n=>vids[n]??=fetch(`video/v1/${HD}${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v1/${HD}${n}.mp4`);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
  return[o,()=>{app.inert=false;o.remove()}]}
@@ -887,7 +889,7 @@ const own=(s,c)=>s.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,a,b)=>c.own==S.role?a:b
 const block=([k,a,b],i,first)=>({p:()=>`<p>${a}</p>`,q:()=>`<div class="who">${face({img:a})}<span>${PEOPLE[a].n}</span></div><p class="q">${qt(b)}</p>`,
  log:()=>`<div class="log">${a.map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>`,
  chat:()=>a.map(([w,t,m],n)=>`<div class="msg" ${first?`style="animation-delay:${n*.7+.3}s"`:''}><small>${w}, ${t}</small>${m}</div>`).join(''),
- photo:()=>`<button class="shot" data-a="zoom" data-v="${a}"><img class="pic" src="img/v1/${a}.jpg" alt="${ALT[a]}"><small>${_('Нажми, чтобы рассмотреть')}</small></button>`,
+ photo:()=>`<button class="shot" data-a="zoom" data-v="${a}"><img class="pic" src="${im(a)}" alt="${ALT[a]}"><small>${_('Нажми, чтобы рассмотреть')}</small></button>`,
  wipe:()=>`<div class="scr" data-g="dust">${PIC[a]()}<canvas></canvas></div>`,
  rub:()=>`<div class="scr" data-g="paper"><div class="pad">${qt(a)}</div><canvas></canvas></div>`,
  slip:()=>`<button class="slip" data-a="flip" aria-label="${_('Перевернуть')}"><span class="f">${b}</span><span class="bk" hidden>${a}</span></button>`,
@@ -901,7 +903,7 @@ const body=(c,first)=>{const B=c.b,n=B.findIndex(b=>GATE[b[0]]),h=b=>own(b.map((
 
 const BG={1:'terrace',2:'costume',3:'office',4:'dining'}; // заставка акта = живая петля места
 async function intro(a){const bg=BG[a];play('door');buzz([60,80,120]);
- const[o,end]=overlay('act',`<video class="bg" muted loop playsinline poster="img/v1/${bg}.jpg"></video><div class="in"><b>${_('Акт {0}. {1}',a,['23:45','0:30','1:15','2:00'][a-1])}</b><h2>${ACTS[a][0]}</h2>${a==3?`<p>${_('У тебя появилась вторая тайна. Она во вкладке «Роль».')}</p>`:''}<button class="go">${_('Искать улики')}</button></div>`);
+ const[o,end]=overlay('act',`<video class="bg" muted loop playsinline poster="${im(bg)}"></video><div class="in"><b>${_('Акт {0}. {1}',a,['23:45','0:30','1:15','2:00'][a-1])}</b><h2>${ACTS[a][0]}</h2>${a==3?`<p>${_('У тебя появилась вторая тайна. Она во вкладке «Роль».')}</p>`:''}<button class="go">${_('Искать улики')}</button></div>`);
  o.querySelector('button').focus();amb('hall');o.querySelector('button').onclick=()=>{amb(null);end();play('tap')};
  if(!still&&VID.has(bg)){const e=o.querySelector('video');e.src=await vurl(bg);e.play().catch(()=>{})}}
 // Финал: с пустого пальто снимают цилиндр
@@ -919,7 +921,7 @@ const now=a=>{const g=G();if(a!=g.act||g.fin.done)return '';const w=others().som
 const rules=n=>[_('В игре четыре акта примерно по 25 минут. Следующий акт открывайте одновременно.'),_('Осматривай места и нажимай на всё подозрительное: так находятся улики. Не получается найти, нажми «Подсветить».'),_('Рассказывай об уликах своими словами. Врать можно, но только на словах: сами карточки всегда настоящие.'),S.on?_('В конце каждого акта выложи на стол {0} на выбор. Они сразу появятся в телефонах у остальных.',cards(GIVE[n])):`${_('В конце каждого акта выложи на стол {0} на выбор. Телефон покажет код, остальные введут его у себя.',cards(GIVE[n]))}`,S.on?_('В четвёртом акте можно открыть любую чужую карточку, и отказать нельзя. Свою тайну показывать не нужно никогда.'):_('В четвёртом акте можно попросить любую чужую карточку, и отказать нельзя. Свою тайну показывать не нужно никогда.'),_('Среди вас убийцы нет. Ищете вместе: выиграете или проиграете все сразу. А личная миссия у каждого своя, и в третьем акте появится ещё одна тайна.'),_('Вещи и документы не врут. А обитатели отеля на допросах врать могут.')];
 const ol=a=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 NA.game='north';
-const HOW=()=>{const f=n=>`img/v1/${n}.jpg`,p=NA.pic,byNet=S.role?S.on:!codes;return[{pic:'<img class="nr-wide" src="img/v1/cover.jpg" alt="">',t:_('Что случилось'),p:_('Отель в Альпах, 1935 год, дорогу занесло. Хозяйка убита, а гость из шестого номера исчез, и следов на снегу нет. Вместе выясните, кто убил и куда делся гость.')},
+const HOW=()=>{const f=n=>`img/v1/${n}.jpg`,p=NA.pic,byNet=S.role?S.on:!codes;return[{pic:'<img class="nr-wide" src="'+im('cover')+'" alt="">',t:_('Что случилось'),p:_('Отель в Альпах, 1935 год, дорогу занесло. Хозяйка убита, а гость из шестого номера исчез, и следов на снегу нет. Вместе выясните, кто убил и куда делся гость.')},
  {pic:p.faces(ORDER.map(k=>f(ROLES[k].img))),t:_('Кто играет'),p:byNet?_('От 2 до 6 человек в одной комнате, у каждого свой телефон. Один создаёт игру и отправляет ссылку, остальные её открывают и берут разные роли. Убийцы среди вас нет.'):_('От 2 до 6 человек в одной комнате, у каждого свой телефон. Все открывают эту игру, ставят одно и то же число игроков и берут разные роли. Убийцы среди вас нет.')},
  {pic:p.photo(f('hall'),PLACES.hall.s.slice(0,4).map(s=>[s[0],s[1]])),t:_('Ищите улики'),p:_('Открывай места и нажимай на предметы. У каждого свои улики, поэтому рассказывайте друг другу вслух, что нашли.')},
  byNet?{pic:p.send(f('leon'),f('beatrice'),ROLES.le.n,ROLES.be.n),t:_('Меняйтесь карточками'),p:_('Твои улики видит только твой телефон. Чтобы показать их другим, выбери карточки и нажми кнопку: они сразу появятся у остальных. А их карточки появятся у тебя.')}:{pic:p.code(f('leon'),f('beatrice'),'4271'),t:_('Меняйтесь карточками'),p:_('Твои улики видит только твой телефон. Чтобы показать их другим, выбери карточки и назови вслух код со своего экрана. Остальные введут эти цифры у себя, и твои карточки откроются у них. Потом назовут свой код тебе.')},
@@ -929,7 +931,7 @@ const HOW=()=>{const f=n=>`img/v1/${n}.jpg`,p=NA.pic,byNet=S.role?S.on:!codes;re
  {pic:p.photo(f('dining')),t:_('Как закончить'),p:_('В игре четыре акта, всего около двух часов. В конце каждый тайно выбирает убийцу, а потом вы вместе отвечаете с одного телефона. Выиграете или проиграете все сразу.')}]};
 function tips(){const g=S.role&&G();if(!g||!g.act||g.fin.done||document.querySelector('#na-rules,#na-gate'))return;
  if(view=='scene')NA.tip('scene','[data-a=light]',_('Нажимай на предметы на картинке. Не видно, где улика? Нажми сюда.'));}
-const pics=(k,f)=>`<img src="img/v1/${k}${f?'':'-s'}.jpg" alt="" draggable="false">`;
+const pics=(k,f)=>`<img src="${im(k+(f?'':'-s'))}" alt="" draggable="false">`;
 // Телефоны связаны: карточки уходят кнопкой, коды спрятаны на случай без интернета
 const swapNet=a=>net.live('swap',()=>{const g=G(),gv=g.given[a],q=quota();
  return `<div class="box stack swap"><h3>${_('Обмен карточками')}</h3><b>${_('1. Твои карточки')}</b>
@@ -969,10 +971,10 @@ const whoIn=()=>{const L=voters().filter(k=>votes()[k]);return L.length?`<div cl
 let lk=[];
 // Отель в разрезе. Жёлтая точка: твоя улика, пустая: чужая, красная у лица: не допрошен
 const houseIn=a=>{const g=G();return `<div class="house"><div class="roof" aria-hidden="true"></div><div class="rooms">${HOUSE.map(([k,w])=>{const my=mine(a).filter(c=>placeOf(c.id)==k),l=my.filter(c=>!has(c.id)).length,o=S.on?C.filter(c=>c.act==a&&hold(c)!=S.role&&placeOf(c.id)==k&&net.seat(hold(c))&&!net.seat(hold(c)).f.includes(c.id)).length:0,who=Object.keys(AT).find(x=>AT[x]==k);
- return `<div class="rm" style="--w:${w}"><button class="place ${l?'':'done'} ${my.length?'':'none'}" data-a="scene" data-v="${k}"><div class="th">${l?vd(k,k+'-s'):`<img src="img/v1/${k}-s.jpg" alt="">`}</div><span>${PLACES[k].n}<i>${my.length?l?_('Улики: {0} из {1}',my.length-l,my.length):_('Всё найдено'):_('Можно заглянуть')}</i></span><span class="dots" aria-hidden="true">${'<i class="dt"></i>'.repeat(l)}${'<i class="dt o"></i>'.repeat(o)}</span></button>${who&&g.act>1?`<button class="whoat ${outW(who)?'off':''}" data-a="talk" data-v="${who}" aria-label="${_('Допросить')}: ${PEOPLE[who].n}">${face({img:who})}${g.act<4&&!g.talk.some(x=>x[0]==who)&&!g.shown.some(x=>x[0]==who)?'<i class="dt r"></i>':''}</button>`:''}</div>`}).join('')}</div></div>`};
+ return `<div class="rm" style="--w:${w}"><button class="place ${l?'':'done'} ${my.length?'':'none'}" data-a="scene" data-v="${k}"><div class="th">${l?vd(k,k+'-s'):`<img src="${im(k+'-s')}" alt="">`}</div><span>${PLACES[k].n}<i>${my.length?l?_('Улики: {0} из {1}',my.length-l,my.length):_('Всё найдено'):_('Можно заглянуть')}</i></span><span class="dots" aria-hidden="true">${'<i class="dt"></i>'.repeat(l)}${'<i class="dt o"></i>'.repeat(o)}</span></button>${who&&g.act>1?`<button class="whoat ${outW(who)?'off':''}" data-a="talk" data-v="${who}" aria-label="${_('Допросить')}: ${PEOPLE[who].n}">${face({img:who})}${g.act<4&&!g.talk.some(x=>x[0]==who)&&!g.shown.some(x=>x[0]==who)?'<i class="dt r"></i>':''}</button>`:''}</div>`}).join('')}</div></div>`};
 const V={
  board:()=>`<div class="top"><h2>${_('Доска')}</h2>${snd()}</div><div class="stack boardv"><p>${S.on?_('Доска общая: все отметки сразу видны на всех телефонах.'):_('Без интернета доска живёт только на этом телефоне.')}</p>${S.on?net.live('board',boardIn):boardIn()}</div>`,
- start:()=>`<div class="cover"><div class="art"><img src="img/v1/cover.jpg" alt="${_('Вестибюль старого отеля. Шестеро смотрят на пустое пальто и цилиндр на вешалке')}"></div>${snd()}<div class="in stack"><h1>${_('Гость из шестого номера')}</h1><p class="na-pl">${_('От 2 до 6 игроков')}</p><p>${INTRO}</p>
+ start:()=>`<div class="cover"><div class="art"><img src="${im('cover')}" alt="${_('Вестибюль старого отеля. Шестеро смотрят на пустое пальто и цилиндр на вешалке')}"></div>${snd()}<div class="in stack"><h1>${_('Гость из шестого номера')}</h1><p class="na-pl">${_('От 2 до 6 игроков')}</p><p>${INTRO}</p>
  <p><b>${_('Классический детектив, сложный, около двух часов.')}</b> ${_('У каждого своя тайна, а убийца не среди вас.')}</p>
  <p class="small">${_('Выберите один язык на всю компанию: имена и номера карточек в переводах немного отличаются.')}</p>${codes?`<h3>${_('Сколько вас?')}</h3><p class="small">${_('У каждого свой телефон. Поставьте на всех телефонах одно и то же число.')}</p><div class="num5">${[2,3,4,5,6].map(n=>`<button data-a="count" data-v="${n}" aria-pressed="${S.n==n}">${n}</button>`).join('')}</div>
  <h3>${_('Кем ты будешь?')}</h3><p class="small">${_('Роли должны быть разными. Договоритесь вслух, кто кого берёт.')}</p><div class="roles">${ORDER.slice(0,S.n).map(k=>{const r=ROLES[k],g=S.saves[k];return `<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${g?`${_('Продолжить, игра на {0}',g.n)}`:r.r}</span></button>`}).join('')}</div><button class="alt" data-a="share">${_('Отправить ссылку остальным')}</button><p class="small" id="shared" role="status"></p><button class="txt" data-a="codes">${net.text.back}</button>`:net.start({top:()=>`<h3>${_('Сколько вас?')}</h3><div class="num5">${[2,3,4,5,6].map(n=>`<button data-a="count" data-v="${n}" aria-pressed="${S.n==n}">${n}</button>`).join('')}</div>`,foot:`<button class="txt" data-a="codes">${net.text.codes}</button>`})}<br><button class="txt" data-a="test">${_('Проверить звук')}</button><br><button class="txt" data-a="lang">${_('Язык')}: ${NA.name(LANG)}</button></div></div>`,
@@ -990,7 +992,7 @@ const V={
  scene:()=>{const g=G(),p=PLACES[place],at=s=>s[5].map(card).filter(c=>hold(c)==S.role&&c.act<=g.act),all=p.s.flatMap(at),ok=all.every(c=>has(c.id));
  return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="${_('Назад к местам')}">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${_('{0} из {1}',all.filter(c=>has(c.id)).length,all.length)}</span></div>${snd()}</div>
  <div class="blur" style="background-image:url(img/v1/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:.5625">${pics(place,1)}${p.s.map((s,i)=>{const m=at(s);if(s[7]&&!m.length)return'';const todo=m.some(c=>!has(c.id));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="${_('Осмотреть: {0}',s[4])}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%">${s[7]&&m.length?obj(s[5][0]):''}</button>`}).join('')}</div></div>
- <aside class="side"><h3>${_('Найдено здесь')}</h3>${all.some(c=>has(c.id))?`<div class="clues">${all.filter(c=>has(c.id)).map(c=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${no(c.id)}</span>${obj(c.id)}<span>${c.t}</span></button>`).join('')}</div>`:`<p>${_('Пока ничего. Води мышкой по комнате: вещи откликаются.')}</p>`}<h3>${_('Где ещё искать')}</h3>${(L=>L.length?`<div class="oth">${L.map(([k,n])=>`<button data-a="scene" data-v="${k}"><img src="img/v1/${k}-s.jpg" alt=""><span>${PLACES[k].n}</span>${'<i class="dt"></i>'.repeat(n)}</button>`).join('')}</div>`:`<p>${_('Во всём отеле для тебя больше ничего нет.')}</p>`)(HOUSE.map(([k])=>[k,mine(g.act).filter(c=>placeOf(c.id)==k&&!has(c.id)).length]).filter(x=>x[1]&&x[0]!=place))}</aside>
+ <aside class="side"><h3>${_('Найдено здесь')}</h3>${all.some(c=>has(c.id))?`<div class="clues">${all.filter(c=>has(c.id)).map(c=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${no(c.id)}</span>${obj(c.id)}<span>${c.t}</span></button>`).join('')}</div>`:`<p>${_('Пока ничего. Води мышкой по комнате: вещи откликаются.')}</p>`}<h3>${_('Где ещё искать')}</h3>${(L=>L.length?`<div class="oth">${L.map(([k,n])=>`<button data-a="scene" data-v="${k}"><img src="${im(k+'-s')}" alt=""><span>${PLACES[k].n}</span>${'<i class="dt"></i>'.repeat(n)}</button>`).join('')}</div>`:`<p>${_('Во всём отеле для тебя больше ничего нет.')}</p>`)(HOUSE.map(([k])=>[k,mine(g.act).filter(c=>placeOf(c.id)==k&&!has(c.id)).length]).filter(x=>x[1]&&x[0]!=place))}</aside>
  <div class="sfoot"><p class="say glass" id="say" role="status">${ok?_('Здесь всё найдено.'):_('Нажимай на подозрительное.')}</p><div class="row">${ok?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?_('К другим местам'):_('Посмотреть улики')}</button>`:`<button data-a="light">${_('Подсветить')}</button>`}</div></div></div>`},
  clues:()=>{const g=G(),a=Math.min(tab,g.act),gv=g.given[a],n=left(a),q=quota();
  const item=(c,o)=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${no(c.id)}</span>${obj(c.id)}<span>${c.t}${o&&g.given[c.act]?.includes(c.id)?_('<i>на столе</i>'):''}</span></button>`;
@@ -1031,7 +1033,7 @@ const V={
 const points=()=>{const g=G(),f=g.fin,ok=k=>f[k]==END[k];return(ok('q1')?30:0)+(ok('q2')?25:0)+(ok('q4')?15:0)+(ok('q3')?10:0)+(votes()[S.role]?.v==END.q1?10:0)+Math.max(0,10-5*g.hints.length)};
 const storyOf=()=>{const p=points(),r=R();return{game:_('Гость из шестого номера'),name:r.n,role:r.r,img:r.img,pts:p,rank:RANK.find(x=>p>=x[0])[1],note:_('Игроков: ')+G().n,cover:'cover',c:{bg:'#0c2a26',ink:'#f6ecd6',gold:'#e3b75a'}}};
 // Ролики в карточках: картинка лежит под ними и видна, пока ролик грузится
-const vd=(k,img,st='')=>`<span class="vd" ${VID.has(k)&&!still?`data-vd="${k}"`:''}><img src="img/v1/${img||k}.jpg" alt="" ${st?`style="${st}"`:''}></span>`;
+const vd=(k,img,st='')=>`<span class="vd" ${VID.has(k)&&!still?`data-vd="${k}"`:''}><img src="${im(img||k)}" alt="" ${st?`style="${st}"`:''}></span>`;
 function clips(root){root.querySelectorAll('[data-vd]').forEach(b=>{if(b.querySelector('video'))return;const e=document.createElement('video'),i=b.querySelector('img');e.muted=e.loop=e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('aria-hidden','true');e.style.cssText=i.style.cssText;e.onplaying=()=>e.classList.add('on');i.after(e);const go=()=>vurl(b.dataset.vd).then(u=>{if(e.isConnected){e.src=u;e.play().catch(()=>{})}});if(b.dataset.vd=='finale'){e.loop=false;new IntersectionObserver((x,o)=>{if(x[0].isIntersecting){o.disconnect();go()}},{threshold:.5}).observe(b)}else go()})}
 new MutationObserver(()=>{clips(app);clips(dlg)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.querySelectorAll('.vd video').forEach(e=>e.ended||!e.src||e.play().catch(()=>{}))});
@@ -1089,7 +1091,7 @@ function report(){const g=G(),f=g.fin,m=g.marks,d=a=>g.at[a]?mins(g.at[a],g.at[a
 const addRest=a=>{const g=G();for(const c of C)if(hold(c)!=S.role&&c.act<=a&&!g.got.includes(c.id))g.got.push(c.id)};
 
 const A={
- zoom(v){const d=document.createElement('div');d.className='zoom';d.innerHTML=`<img src="img/v1/${v}.jpg" alt="${ALT[v]}"><button aria-label="${_('Закрыть')}">×</button>`;d.onclick=e=>{e.stopPropagation();if(e.target.tagName!='IMG')d.remove()};dlg.append(d);const i=d.querySelector('img');i.onload=()=>{d.scrollLeft=(d.scrollWidth-d.clientWidth)/2};play('paper')},
+ zoom(v){const d=document.createElement('div');d.className='zoom';d.innerHTML=`<img src="${im(v)}" alt="${ALT[v]}"><button aria-label="${_('Закрыть')}">×</button>`;d.onclick=e=>{e.stopPropagation();if(e.target.tagName!='IMG')d.remove()};dlg.append(d);const i=d.querySelector('img');i.onload=()=>{d.scrollLeft=(d.scrollWidth-d.clientWidth)/2};play('paper')},
  cell(v){const c=G().board.g[v]?.v||0;put({c:v,v:(c+1)%3});play('pencil',.5);buzz(15);S.on?net.refresh():render();},
  peekc(v){if(has(v)||G().got.includes(v))return A.card(v);sheet(`${no(v)}. ${card(v).t}`,`<p>${_('У тебя нет этой карточки. Она на руках у роли: {0}.',ROLES[hold(card(v))].n)}</p>`)},
  unlink(v){put({l:v,x:1});S.on?net.refresh():render()},
