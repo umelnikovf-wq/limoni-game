@@ -701,7 +701,7 @@ function wire(c,first){cur=c.id;const q=s=>dlg.querySelector(s);
 // ---------- состояние: только в этом телефоне ----------
 const KEY='north-v1',$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
 const fresh=n=>({n,act:0,at:{},found:[],done:{},given:{},in:{},got:[],hints:[],sus:{},note:{},memo:'',fin:{},marks:{},talk:[],board:{g:{},l:{}}});
-let codes=!/localhost/.test(location.hostname),S={role:null,n:2,saves:{}},view='role',tab=1,secret=false,place='hall',pick=[];
+let codes=!/noalibigames|localhost/.test(location.hostname),S={role:null,n:2,saves:{}},view='role',tab=1,secret=false,place='hall',pick=[];
 try{S=JSON.parse(localStorage.getItem(KEY))||S}catch{}
 if(self.claude?.hot?.data?.S)S=claude.hot.data.S;
 S.mute??=false;S.n??=2;
@@ -800,7 +800,7 @@ const V={
  start:()=>`<div class="cover"><div class="art"><img src="img/v1/cover.jpg" alt="${_('Вестибюль старого отеля. Шестеро смотрят на пустое пальто и цилиндр на вешалке')}"></div>${snd()}<div class="in stack"><h1>${_('Гость из шестого номера')}</h1><p class="na-pl">${_('От 2 до 6 игроков')}</p><p>${INTRO}</p>
  <p><b>${_('Классический детектив, сложный, около двух часов.')}</b> ${_('У каждого своя тайна, а убийца не среди вас.')}</p>
  <p class="small">${_('Выберите один язык на всю компанию: имена и номера карточек в переводах немного отличаются.')}</p>${codes?`<h3>${_('Сколько вас?')}</h3><p class="small">${_('У каждого свой телефон. Поставьте на всех телефонах одно и то же число.')}</p><div class="num5">${[2,3,4,5,6].map(n=>`<button data-a="count" data-v="${n}" aria-pressed="${S.n==n}">${n}</button>`).join('')}</div>
- <h3>${_('Кем ты будешь?')}</h3><p class="small">${_('Роли должны быть разными. Договоритесь вслух, кто кого берёт.')}</p><div class="roles">${ORDER.slice(0,S.n).map(k=>{const r=ROLES[k],g=S.saves[k];return `<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${g?`${_('Продолжить, игра на {0}',g.n)}`:r.r}</span></button>`}).join('')}</div><button class="alt" data-a="share">${_('Отправить ссылку остальным')}</button><p class="small" id="shared" role="status"></p>`:net.start({top:()=>`<h3>${_('Сколько вас?')}</h3><div class="num5">${[2,3,4,5,6].map(n=>`<button data-a="count" data-v="${n}" aria-pressed="${S.n==n}">${n}</button>`).join('')}</div>`,foot:`<button class="txt" data-a="codes">${net.text.codes}</button>`})}<br><button class="txt" data-a="test">${_('Проверить звук')}</button><br><button class="txt" data-a="lang">${_('Язык')}: ${NA.name(LANG)}</button></div></div>`,
+ <h3>${_('Кем ты будешь?')}</h3><p class="small">${_('Роли должны быть разными. Договоритесь вслух, кто кого берёт.')}</p><div class="roles">${ORDER.slice(0,S.n).map(k=>{const r=ROLES[k],g=S.saves[k];return `<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${g?`${_('Продолжить, игра на {0}',g.n)}`:r.r}</span></button>`}).join('')}</div><button class="alt" data-a="share">${_('Отправить ссылку остальным')}</button><p class="small" id="shared" role="status"></p><button class="txt" data-a="codes">${net.text.back}</button>`:net.start({top:()=>`<h3>${_('Сколько вас?')}</h3><div class="num5">${[2,3,4,5,6].map(n=>`<button data-a="count" data-v="${n}" aria-pressed="${S.n==n}">${n}</button>`).join('')}</div>`,foot:`<button class="txt" data-a="codes">${net.text.codes}</button>`})}<br><button class="txt" data-a="test">${_('Проверить звук')}</button><br><button class="txt" data-a="lang">${_('Язык')}: ${NA.name(LANG)}</button></div></div>`,
  role:()=>{const g=G(),r=R();return `<div class="top"><div class="me">${face(r)}<div><h2>${r.n}</h2>${r.r}</div></div>${snd()}</div><div class="stack">
  <div class="box">${g.act?'':`<p>${INTRO}</p>`}<p>${r.who}</p></div>
  <div class="box"><h3>${_('Твоя тайна и миссия')}</h3>${secret?`<p style="margin-top:10px">${r.secret}</p><p><b>${_('Личная миссия.')}</b> ${r.mission}</p>${g.act>2?`<h3>${_('Вторая тайна')}</h3><p style="margin-top:10px">${r.secret2}</p><p><b>${_('Вторая миссия.')}</b> ${r.mission2}</p>`:''}<button class="alt" data-a="secret">${_('Спрятать')}</button>`:`<p style="margin:8px 0 12px">${_('Убедись, что никто не подглядывает.')}</p><button class="alt" data-a="secret">${_('Показать мне')}</button>`}</div>
@@ -967,7 +967,7 @@ const A={
  async copy(){let ok=1;try{await navigator.clipboard.writeText(report())}catch{ok=0}
   if(ok)$('#copied').textContent=_('Скопировано. Вставьте в сообщение автору.');else{sheet(_('Отчёт об игре'),'<textarea id="rep" rows="14" readonly></textarea>');$('#rep').value=report();$('#rep').select()}},
  reset(){ask(_('Начать заново?'),_('Ответы и заметки этой роли на этом телефоне сотрутся.'),_('Стереть и начать'),'reset2')},
- reset2(){if(S.on){S.net=null;S.on=0;net.drop(1)}else delete S.saves[S.role];S.role=null;codes=!/localhost/.test(location.hostname);dlg.close();render(1)},
+ reset2(){if(S.on){S.net=null;S.on=0;net.drop(1)}else delete S.saves[S.role];S.role=null;codes=!/noalibigames|localhost/.test(location.hostname);dlg.close();render(1)},
  close(){dlg.close()}};
 const act=e=>{if(e.target==dlg)return dlg.close();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
  const at=b.dataset;A[at.a](at.v,at.k,e);save();
