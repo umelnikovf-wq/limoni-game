@@ -24,10 +24,10 @@ h1,h2,p{margin:0}h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;li
 #lt{position:absolute;left:-150vmax;top:-150vmax;width:300vmax;height:300vmax;will-change:transform;background:radial-gradient(circle,#ffe9a81f 0,#ffdf9a14 clamp(90px,17vmin,190px),#0a0f2466 clamp(150px,27vmin,290px),#0a0f24d9 clamp(220px,42vmin,460px))}
 header::before{content:"";position:absolute;z-index:-1;left:50%;top:0;width:min(100%,640px);height:100%;translate:-50%;background:radial-gradient(closest-side,#0a0f24e0 45%,#0a0f2400)}
 header{position:relative;z-index:0;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 8px;text-align:center;text-shadow:0 1px 10px #0a0f24,0 0 24px #0a0f24}
-.lg{display:flex;justify-content:center;gap:4px;width:max-content;margin:0 auto 20px;padding:4px;border-radius:14px;background:#0a0f24d9;text-shadow:none}
+.lg{display:flex;justify-content:center;gap:4px;width:max-content;margin:0 auto 12px;padding:4px;border-radius:14px;background:#0a0f24d9;text-shadow:none}
 .lg button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer}
 .lg button[aria-pressed=true]{background:#fff6d6;color:#0f1d47;font-weight:700}
-h1{font-size:clamp(50px,15vw,84px);color:#ffd93b}header p{max-width:36ch;margin:8px auto 0}
+h1{font-size:clamp(50px,15vw,84px);color:#ffd93b}header p{max-width:36ch;margin:8px auto 0;text-wrap:balance}
 main{flex:1;display:flex;flex-direction:column;justify-content:center}
 /* Игры в ряд. Новая игра: скопировать <article> перед последней карточкой */
 .row{display:flex;justify-content:safe center;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:26px max(20px,calc(50vw - 590px)) calc(28px + env(safe-area-inset-bottom,0px))}
@@ -38,6 +38,13 @@ article::before{content:"";position:absolute;z-index:1;left:50%;top:-11px;width:
 article img,.no{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .no{display:grid;place-items:center;background:#15265a;color:#ffd93b;font:130px/1 "Yeseva One",Georgia,serif}
 h2{font-size:27px;margin:16px 4px 6px}article p{margin:0 4px 12px}.f{font-weight:700}
+/* Сложность: data-n = 1, 2 или 3 лупы */
+.lv{display:flex;align-items:center;gap:4px}.lv span{margin-left:6px}.lv i{width:20px;height:20px;background:#0f1d4740;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='5.500'/%3E%3Cpath d='M12.500 12.500 18 18'/%3E%3C/svg%3E");-webkit-mask:var(--m);mask:var(--m)}
+.lv i:first-child,.lv:not([data-n="1"]) i:nth-child(2),.lv[data-n="3"] i{background:#b3201c}
+#try{margin:14px auto 0;min-height:50px;padding:12px clamp(10px,4vw,24px);font-size:clamp(15px,4.3vw,17px)!important;border:0;border-radius:12px;background:#ffd93b;color:#0f1d47;font:inherit;font-weight:700;cursor:pointer}#try:hover{background:#ffe569}#try:focus-visible{outline-color:#fff}
+/* Компьютер: пять карточек видны сразу */
+@media(min-width:1100px){.row{gap:18px;padding-inline:20px}article{flex-basis:min(370px,max(252px,calc((100vw - 112px)/5)))}h2{font-size:clamp(23px,1.75vw,28px)}article p{font-size:16px}.lg{margin-bottom:14px}header p{max-width:60ch}.lv{gap:2px;font-size:15px!important;white-space:nowrap}.lv i{width:17px;height:17px}.f{margin-bottom:6px!important}}
+article .f{margin-bottom:6px}
 article .na-pl{margin:-22px 4px 0;position:relative;box-shadow:0 0 0 4px #fbf4e4}article .na-pl+h2{margin-top:12px}
 .play{margin:auto 4px 0;display:block;background:#b3201c;color:#fff;text-decoration:none;text-align:center;font-weight:700;border-radius:12px;padding:15px 20px}
 .play:hover{background:#cb2a25}:focus-visible{outline:3px solid #ffd93b;outline-offset:3px}
@@ -68,12 +75,12 @@ article .na-pl{margin:-22px 4px 0;position:relative;box-shadow:0 0 0 4px #fbf4e4
 <div id="bd" aria-hidden="true"><picture><source media="(max-aspect-ratio:4/5)" srcset="board-tall.jpg"><img src="board-wide.jpg" alt=""></picture>
 <svg class="t" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice"></svg><svg class="w" viewBox="0 0 2200 1375" preserveAspectRatio="xMidYMid slice"></svg><div id="lt"></div></div>
 <header><div class="lg" role="group" aria-label="Language"><button lang="uk">Українська</button><button lang="ru">Русский</button><button lang="en">English</button></div>
-<h1>No Alibi</h1><p data-t="0">Детективные игры для компании. У каждого свой телефон и свои улики, врать можно.</p></header>
+<h1>No Alibi</h1><p data-t="0">Детективные игры для компании. У каждого свой телефон и свои улики, врать можно.</p><button id="try" data-t="20">Попробовать: дело на 3 минуты</button></header>
 <main><div class="row">
-<article><img src="row-limoni.jpg" alt=""><p class="na-pl" data-t="2">2 игрока</p><h2 data-t="1">Последний ужин в «Лимони»</h2><p class="f" data-t="11">Около 1,5 часа</p><p data-t="3">Хозяина таверны нашли мёртвым в запертой кладовке.</p><a class="play" href="limoni/" data-t="4">Играть</a></article>
-<article><img src="row-cat.jpg" alt=""><p class="na-pl" data-t="6">От 2 до 6 игроков</p><h2 data-t="5">Кот, кольца и чей-то муж</h2><p class="f" data-t="12">Около 2 часов</p><p data-t="7">Утро после девичника. Пропал кот, который должен был нести кольца на свадьбе.</p><a class="play" href="cat/" data-t="4">Играть</a></article>
-<article><img src="row-zona.jpg" alt=""><p class="na-pl" data-t="2">2 игрока</p><h2 data-t="13">Слепая зона</h2><p class="f" data-t="12">Около 2 часов</p><p data-t="14">Для пары. Вас развели по разным комнатам, и каждый знает только половину правды.</p><a class="play" href="zona/" data-t="4">Играть</a></article>
-<article><img src="row-north.jpg" alt=""><p class="na-pl" data-t="6">От 2 до 6 игроков</p><h2 data-t="15">Гость из шестого номера</h2><p class="f" data-t="12">Около 2 часов</p><p data-t="16">Альпы, 1935 год. Хозяйка отеля убита, а гость исчез и не оставил следов на снегу.</p><a class="play" href="north/" data-t="4">Играть</a></article>
+<article><img src="row-limoni.jpg" alt=""><p class="na-pl" data-t="2">2 игрока</p><h2 data-t="1">Последний ужин в «Лимони»</h2><p class="f" data-t="11">Около 1,5 часа</p><p class="lv" data-n="2"><i></i><i></i><i></i><span data-t="18">Сложность: средняя</span></p><p data-t="3">Хозяина таверны нашли мёртвым в запертой кладовке.</p><a class="play" href="limoni/" data-t="4">Играть</a></article>
+<article><img src="row-cat.jpg" alt=""><p class="na-pl" data-t="6">От 2 до 6 игроков</p><h2 data-t="5">Кот, кольца и чей-то муж</h2><p class="f" data-t="12">Около 2 часов</p><p class="lv" data-n="1"><i></i><i></i><i></i><span data-t="17">Сложность: лёгкая</span></p><p data-t="7">Утро после девичника. Пропал кот, который должен был нести кольца на свадьбе.</p><a class="play" href="cat/" data-t="4">Играть</a></article>
+<article><img src="row-zona.jpg" alt=""><p class="na-pl" data-t="2">2 игрока</p><h2 data-t="13">Слепая зона</h2><p class="f" data-t="12">Около 2 часов</p><p class="lv" data-n="2"><i></i><i></i><i></i><span data-t="18">Сложность: средняя</span></p><p data-t="14">Для пары. Вас развели по разным комнатам, и каждый знает только половину правды.</p><a class="play" href="zona/" data-t="4">Играть</a></article>
+<article><img src="row-north.jpg" alt=""><p class="na-pl" data-t="6">От 2 до 6 игроков</p><h2 data-t="15">Гость из шестого номера</h2><p class="f" data-t="12">Около 2 часов</p><p class="lv" data-n="3"><i></i><i></i><i></i><span data-t="19">Сложность: высокая</span></p><p data-t="16">Альпы, 1935 год. Хозяйка отеля убита, а гость исчез и не оставил следов на снегу.</p><a class="play" href="north/" data-t="4">Играть</a></article>
 <article><div class="no" aria-hidden="true">?</div><h2 data-t="8">Следующее дело</h2><p class="f" data-t="9">Скоро</p><p data-t="10">Ещё собираем улики. Новая игра появится здесь.</p></article>
 </div><div class="ar"><button aria-label="←">←</button><button aria-label="→">→</button></div></main>
 <script>
@@ -100,8 +107,8 @@ const NA=(()=>{
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const L={ru:$$('[data-t]').reduce((a,e)=>(a[e.dataset.t]=e.textContent,a),[]),
-uk:['Детективні ігри для компанії. У кожного свій телефон і свої докази, брехати можна.','Остання вечеря в «Лімоні»','2 гравці','Господаря таверни знайшли мертвим у замкненій коморі.','Грати','Кіт, каблучки і чийсь чоловік','Від 2 до 6 гравців','Ранок після дівич-вечора. Зник кіт, який мав нести каблучки на весіллі.','Наступна справа','Незабаром','Ще збираємо докази. Нова гра з’явиться тут.','Близько 1,5 години','Близько 2 годин','Сліпа зона','Для пари. Вас розвели по різних кімнатах, і кожен знає лише половину правди.','Гість із шостого номера','Альпи, 1935 рік. Господиню готелю вбито, а гість зник і не лишив слідів на снігу.'],
-en:['Detective games to play together. Everyone has their own phone and their own clues, and lying is allowed.','The Last Dinner at Limoni','2 players','The owner of a taverna was found dead in a locked pantry.','Play','The Cat, the Rings and Somebody’s Husband','2 to 6 players','The morning after a hen party. The cat who was meant to carry the wedding rings is gone.','The next case','Coming soon','We’re still gathering clues. The new game will appear here.','About 1.5 hours','About 2 hours','Blind Spot','For couples. You are kept in separate rooms, and each of you knows only half the truth.','The Guest in Room Six','The Alps, 1935. The hotel’s owner has been murdered, and a guest has vanished without leaving a footprint in the snow.']};
+uk:['Детективні ігри для компанії. У кожного свій телефон і свої докази, брехати можна.','Остання вечеря в «Лімоні»','2 гравці','Господаря таверни знайшли мертвим у замкненій коморі.','Грати','Кіт, каблучки і чийсь чоловік','Від 2 до 6 гравців','Ранок після дівич-вечора. Зник кіт, який мав нести каблучки на весіллі.','Наступна справа','Незабаром','Ще збираємо докази. Нова гра з’явиться тут.','Близько 1,5 години','Близько 2 годин','Сліпа зона','Для пари. Вас розвели по різних кімнатах, і кожен знає лише половину правди.','Гість із шостого номера','Альпи, 1935 рік. Господиню готелю вбито, а гість зник і не лишив слідів на снігу.','Складність: легка','Складність: середня','Складність: висока','Спробувати: справа на 3 хвилини'],
+en:['Detective games to play together. Everyone has their own phone and their own clues, and lying is allowed.','The Last Dinner at Limoni','2 players','The owner of a taverna was found dead in a locked pantry.','Play','The Cat, the Rings and Somebody’s Husband','2 to 6 players','The morning after a hen party. The cat who was meant to carry the wedding rings is gone.','The next case','Coming soon','We’re still gathering clues. The new game will appear here.','About 1.5 hours','About 2 hours','Blind Spot','For couples. You are kept in separate rooms, and each of you knows only half the truth.','The Guest in Room Six','The Alps, 1935. The hotel’s owner has been murdered, and a guest has vanished without leaving a footprint in the snow.','Difficulty: easy','Difficulty: medium','Difficulty: hard','Try it: a 3-minute case']};
 const TT={ru:'Детективные игры для компании',uk:'Детективні ігри для компанії',en:'Detective games to play together'};
 function say(l){$$('[data-t]').forEach(e=>e.textContent=L[l][e.dataset.t]);document.title='No Alibi. '+TT[l];document.documentElement.lang=l;$$('.lg button').forEach(b=>b.setAttribute('aria-pressed',b.lang==l))}
 $$('.lg button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('noalibi-lang',b.lang)}catch{}say(b.lang)});
@@ -118,6 +125,8 @@ const row=$('.row'),ar=$('.ar'),fit=()=>ar.classList.toggle('on',row.scrollWidth
 ar.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>row.scrollBy({left:(i?1:-1)*($('article').offsetWidth+18),behavior:calm?'auto':'smooth'}));
 // GitHub Pages держит страницы в кэше 10 минут: заранее обновляем страницы игр, чтобы по кнопке не открылась старая
 $$('a.play').forEach(a=>fetch(a.href,{cache:'reload'}).catch(()=>{}));
+// Мини-дело лежит отдельно (mini.js, папка mini) и грузится по нажатию. При правках поднять v
+$('#try').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{(await import('./mini.js?v=1')).open(document.documentElement.lang,()=>row.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'}))}catch(x){console.error(x);location.reload()}b.disabled=false};
 NA.start(say);
 </script>
 </body></html>
