@@ -204,7 +204,17 @@ h2{font-size:38px}.acts button{max-width:210px}.top{margin-bottom:18px}
 .res{max-width:860px!important}
 dialog{max-width:720px}dialog .d{padding:28px 32px 34px}dialog .pic{max-height:420px}
 .cover .snd{background:var(--soft);color:var(--ink)}
-.cover .in{max-width:640px}main:not(:has(+nav)){max-width:1080px;padding-top:40px}
+/* весь экран: картинка от края до края, текст и кнопки поверх */
+main:has(+nav)>*{max-width:1680px}
+.cover{display:flex;min-height:100vh;align-items:center;justify-content:flex-end;padding:32px clamp(32px,5vw,96px)}.cover .art{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-position:50% 66%}
+.cover .in{position:relative;margin:0;max-width:560px;padding:36px 40px;border-radius:28px;background:var(--bg);box-shadow:0 24px 70px #040a1f99}.cover .snd,.cover .tools{z-index:1}.cover .tools{right:auto;left:24px;top:24px}.cover h1{padding-right:0;font-size:clamp(34px,3vw,54px)}
+@media(max-height:820px){.cover{padding-block:16px}.cover .in{padding:22px 32px}.cover h1{font-size:34px}.cover .in.stack>*+*{margin-top:8px}}
+.fin .pick{max-width:none}
+.act .bg{inset:0;width:100%;height:100%;object-position:50% 55%}
+.act::before{display:block;inset:0;height:auto;background:radial-gradient(ellipse 75% 85% at 0 100%,#0b1a40eb,#0b1a40a6 45%,#0b1a4000)}
+.act .in{inset:auto auto clamp(48px,11vh,130px) clamp(40px,6vw,120px);width:min(46vw,760px);max-width:none;transform:none}.act b{font-size:24px}.act h2{font-size:clamp(52px,6.2vw,116px);line-height:1.02;margin-bottom:28px;text-shadow:0 4px 30px #0b1a4099}.act .go{width:auto;min-width:300px}
+.w .stage{inset:0;width:auto}.w .stage .pic3{width:max(100cqw,var(--r)*100cqh)}.w .sbar,.w .sfoot,.w .finds{right:clamp(20px,2vw,40px);width:clamp(290px,22vw,400px)}.w .sbar{top:10px}.w .sfoot{flex-direction:column;align-items:stretch}.w .sfoot .row,.w .sfoot .row button{width:100%}.w .finds{bottom:150px}.w .finds{pointer-events:none}.w .finds>*{pointer-events:auto}
+main:not(:has(+nav)){max-width:1080px;padding-top:40px}
 }
 @media(orientation:landscape) and (max-height:500px){
 :root{--side:calc(84px + env(safe-area-inset-left,0px))}
@@ -510,13 +520,15 @@ function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;cons
 const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
 
 
-const big=n=>n+(wide.matches?'-l':''),vids={},vurl=n=>vids[n]??=fetch(`video/v4/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v4/${n}.mp4`);
+
+const WIDE=[],isW=n=>wide.matches&&WIDE.includes(n),pic=n=>n+(isW(n)?'-w':''),wx=(p,i)=>p.ws?.[i]||[50+(p.s[i][0]-50)*.3164,p.s[i][1],p.s[i][2]*.3164,p.s[i][3]];
+const big=n=>n+(isW(n)?'-w':wide.matches?'-l':''),vids={},vurl=n=>vids[n]??=fetch(`video/v4/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v4/${n}.mp4`);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
  return[o,()=>{app.inert=false;o.remove()}]}
 const BG={1:'cover',2:'hall',3:'pantry'}; 
 async function intro(a){const bg=BG[a];play('door');buzz([60,80,120]);
- const[o,end]=overlay('act',`<div class="blur" style="background-image:url(img/v3/${bg}-s.jpg)"></div><video class="bg" muted loop playsinline poster="img/v3/${bg}.jpg"></video><div class="in"><b>Акт ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">К расследованию</button></div>`);
+ const[o,end]=overlay('act',`<div class="blur" style="background-image:url(img/v3/${bg}-s.jpg)"></div><video class="bg" muted loop playsinline poster="img/v3/${pic(bg)}.jpg"></video><div class="in"><b>Акт ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">К расследованию</button></div>`);
  o.querySelector('button').focus();amb({1:'street',2:'hall',3:'cellar'}[a]);o.querySelector('button').onclick=()=>{amb(null);end();play('tap')};
  if(!still){const v=o.querySelector('video');v.src=await vurl(big(bg));v.play().catch(()=>{})}if(a<3)vurl(big(BG[a+1]))}
 async function camPlay(){const v=dlg.querySelector('.cam video');if(!v)return;if(!v.src){v.src=await vurl('cctv');v.onended=()=>v.load()}v.currentTime=0;v.play().catch(()=>{})}
@@ -624,7 +636,7 @@ const swapBox=(a,n)=>{const g=G(),y=g.given[a],k=g.got[a-1],L=P().n.toLowerCase(
  <div class="step ${k?'ok':''}"><b>2</b><div><h4>Получи его карточку</h4>${k?`<p>Получена: ${did(k)}. ${card(k).t}</p>`:`<p>Напарник (${L}) прочитает тебе свой код. Введи его сюда:</p>${codeForm()}`}</div></div>
  ${g.act==a?y&&k&&!n?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:`<button class="txt" data-a="next" data-v="${a+1}">Напарника нет рядом</button>`:''}</div>`};
 const V={
- start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="Двор таверны ночью, на столе остатки ужина, один стул опрокинут">${snd()}<div class="in stack"><h1>Последний ужин в «Лимони»</h1><p class="na-pl">2 игрока</p><p>${INTRO}</p>
+ start:()=>`<div class="cover"><img class="art" src="img/v3/${pic('cover')}.jpg" alt="Двор таверны ночью, на столе остатки ужина, один стул опрокинут">${snd()}<div class="in stack"><h1>Последний ужин в «Лимони»</h1><p class="na-pl">2 игрока</p><p>${INTRO}</p>
  <p><b>Около полутора часов.</b></p>${codes?`<h3 class="pickh">Выбери свою роль</h3><p class="under">Напарник возьмёт вторую на своём телефоне. Карточками будете меняться с помощью кодов.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продолжить игру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="codes">${net.text.back}</button>`:`${net.start({foot:`<button class="txt" data-a="codes">${net.text.codes}</button>`})}`}<br><button class="txt" data-a="test">Проверить звук</button><br><button class="txt" data-a="lang">Язык: русский</button></div></div>`,
  role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack cols">
  <div class="box"><p>${r.task}</p></div>
@@ -637,8 +649,8 @@ const V={
  return head(a)+`<div class="stack mapv"><div class="mapbox">${S.on?net.live('map',()=>mapIn(Math.min(tab,G().act))):mapIn(a)}</div><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Всё найдено':`Улики: ${f} из ${my.length}`}</i></span></button>`}).join('')}</div>
  ${n?`<p class="left">Осмотри все места. Осталось улик: ${n}.</p>`:`<p class="left">Все улики этого акта у тебя.</p>${a<3&&a==g.act?g.solo||g.given[a]&&gotIn(a)?`<button class="go" data-a="next" data-v="${a+1}">Перейти в акт ${a+1}</button>`:`<button class="go" data-a="swap">К обмену карточками</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">Посмотреть улики</button>`}</div>`},
  scene:()=>{const g=G(),p=PLACES[place],mineAt=s=>s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),all=p.s.flatMap(mineAt);
- return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Назад к местам">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} из ${all.length}</span></div>${snd()}</div>
- <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v3/${place}-s.jpg)"><img src="img/v3/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Осмотреть: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
+ const w=isW(place);return `<div class="scene ${w?'w':''}"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Назад к местам">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} из ${all.length}</span></div>${snd()}</div>
+ <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${w?1.7778:p.r||.75};${w?'':`background-image:url(img/v3/${place}-s.jpg)`}"><img src="img/v3/${pic(place)}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x)),c=w?wx(p,i):s;return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Осмотреть: ${s[4]}" style="left:${c[0]}%;top:${c[1]}%;width:${c[2]}%;height:${c[3]}%"></button>`}).join('')}</div></div>
  <div class="finds"><h3>Найдено здесь</h3>${all.map(x=>has(x)?`<button class="clue" data-a="card" data-v="${x}"><span class="num">${did(x)}</span><span>${card(x).t}</span></button>`:'<p class="clue no"><span class="num">?</span><span>Ещё не найдено</span></p>').join('')||'<p>В этом акте твоих улик здесь нет.</p>'}</div><div class="sfoot"><p class="say glass" id="say" role="status">${all.every(has)?'Здесь всё найдено.':'Нажимай на подозрительное.'}</p><div class="row">${all.every(has)?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?'К другим местам':'Посмотреть улики'}</button>`:`<button data-a="light">Подсветить</button>`}</div></div></div>`},
  clues:()=>{const g=G(),a=Math.min(tab,g.act),given=g.given[a],n=left(a);
  const item=(c,own)=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}${g.given[c.act]==c.id&&own?'<i>отдана напарнику</i>':''}</span></button>`;
@@ -683,7 +695,7 @@ let live;
 function liven(){
  const pic=app.querySelector('.pic3'),k=pic&&PLACES[place].v&&!still?place:null;
  if(!k){live?.pause();return}
- if(live?.dataset.k!=k){live?.pause();const v=live=document.createElement('video');v.dataset.k=k;v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(big(k)).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
+ if(live?.dataset.k!=big(k)){live?.pause();const v=live=document.createElement('video');v.dataset.k=big(k);v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(big(k)).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
  pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})
 }
 
@@ -694,7 +706,7 @@ function tiles(){
   if(!v){v=thumbs[k]=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k).then(u=>{v.src=u;if(v.isConnected)v.play().catch(()=>{})});eye.observe(v)}
   b.querySelector('img').after(v);if(v.src)v.play().catch(()=>{})})
 }
-wide.onchange=()=>{app.querySelectorAll('.place video').forEach(v=>v.remove());tiles()};
+wide.onchange=()=>{app.querySelectorAll('.place video').forEach(v=>v.remove());if(!S.role||view=='scene')render();else tiles()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&view=='scene'&&S.role&&!dlg.open&&!document.querySelector('.intro,#na-rules,#na-gate'))$('.back')?.click()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)app.querySelectorAll('.place video').forEach(v=>v.play().catch(()=>{}));if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
 
@@ -713,7 +725,7 @@ function render(top){
  haptics(app);amb(g&&view=='scene'?PLACES[place].amb:null);
  app.scrollTop=top?0:y;
  liven();tiles();
- const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('Картинку можно двигать.')}
+ const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&!$('.scene.w')&&app.querySelector('.todo'))say('Картинку можно двигать.')}
  setTimeout(tips,300);setTimeout(reveal,350)
 }
 
@@ -1040,13 +1052,15 @@ function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;cons
 const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
 
 
-const big=n=>n+(wide.matches?'-l':''),vids={},vurl=n=>vids[n]??=fetch(`video/v4/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v4/${n}.mp4`);
+
+const WIDE=[],isW=n=>wide.matches&&WIDE.includes(n),pic=n=>n+(isW(n)?'-w':''),wx=(p,i)=>p.ws?.[i]||[50+(p.s[i][0]-50)*.3164,p.s[i][1],p.s[i][2]*.3164,p.s[i][3]];
+const big=n=>n+(isW(n)?'-w':wide.matches?'-l':''),vids={},vurl=n=>vids[n]??=fetch(`video/v4/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v4/${n}.mp4`);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
  return[o,()=>{app.inert=false;o.remove()}]}
 const BG={1:'cover',2:'hall',3:'pantry'}; 
 async function intro(a){const bg=BG[a];play('door');buzz([60,80,120]);
- const[o,end]=overlay('act',`<div class="blur" style="background-image:url(img/v3/${bg}-s.jpg)"></div><video class="bg" muted loop playsinline poster="img/v3/${bg}.jpg"></video><div class="in"><b>Акт ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">До розслідування</button></div>`);
+ const[o,end]=overlay('act',`<div class="blur" style="background-image:url(img/v3/${bg}-s.jpg)"></div><video class="bg" muted loop playsinline poster="img/v3/${pic(bg)}.jpg"></video><div class="in"><b>Акт ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">До розслідування</button></div>`);
  o.querySelector('button').focus();amb({1:'street',2:'hall',3:'cellar'}[a]);o.querySelector('button').onclick=()=>{amb(null);end();play('tap')};
  if(!still){const v=o.querySelector('video');v.src=await vurl(big(bg));v.play().catch(()=>{})}if(a<3)vurl(big(BG[a+1]))}
 async function camPlay(){const v=dlg.querySelector('.cam video');if(!v)return;if(!v.src){v.src=await vurl('cctv');v.onended=()=>v.load()}v.currentTime=0;v.play().catch(()=>{})}
@@ -1154,7 +1168,7 @@ const swapBox=(a,n)=>{const g=G(),y=g.given[a],k=g.got[a-1],L=P().n.toLowerCase(
  <div class="step ${k?'ok':''}"><b>2</b><div><h4>Отримай його картку</h4>${k?`<p>Отримано: ${did(k)}. ${card(k).t}</p>`:`<p>Напарник (${L}) прочитає тобі свій код. Введи його сюди:</p>${codeForm()}`}</div></div>
  ${g.act==a?y&&k&&!n?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:`<button class="txt" data-a="next" data-v="${a+1}">Напарника немає поруч</button>`:''}</div>`};
 const V={
- start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="Двір таверни вночі, на столі залишки вечері, один стілець перекинутий">${snd()}<div class="in stack"><h1>Остання вечеря в «Лімоні»</h1><p class="na-pl">2 гравці</p><p>${INTRO}</p>
+ start:()=>`<div class="cover"><img class="art" src="img/v3/${pic('cover')}.jpg" alt="Двір таверни вночі, на столі залишки вечері, один стілець перекинутий">${snd()}<div class="in stack"><h1>Остання вечеря в «Лімоні»</h1><p class="na-pl">2 гравці</p><p>${INTRO}</p>
  <p><b>Близько півтори години.</b></p>${codes?`<h3 class="pickh">Вибери свою роль</h3><p class="under">Напарник візьме другу на своєму телефоні. Картками будете мінятися за допомогою кодів.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Продовжити гру':r.short}</span></button>`).join('')}</div><button class="txt" data-a="codes">${net.text.back}</button>`:`${net.start({foot:`<button class="txt" data-a="codes">${net.text.codes}</button>`})}`}<br><button class="txt" data-a="test">Перевірити звук</button><br><button class="txt" data-a="lang">Мова: українська</button></div></div>`,
  role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack cols">
  <div class="box"><p>${r.task}</p></div>
@@ -1167,8 +1181,8 @@ const V={
  return head(a)+`<div class="stack mapv"><div class="mapbox">${S.on?net.live('map',()=>mapIn(Math.min(tab,G().act))):mapIn(a)}</div><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'Усе знайдено':`Докази: ${f} з ${my.length}`}</i></span></button>`}).join('')}</div>
  ${n?`<p class="left">Оглянь усі місця. Залишилося доказів: ${n}.</p>`:`<p class="left">Усі докази цього акту в тебе.</p>${a<3&&a==g.act?g.solo||g.given[a]&&gotIn(a)?`<button class="go" data-a="next" data-v="${a+1}">Перейти до акту ${a+1}</button>`:`<button class="go" data-a="swap">До обміну картками</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">Переглянути докази</button>`}</div>`},
  scene:()=>{const g=G(),p=PLACES[place],mineAt=s=>s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),all=p.s.flatMap(mineAt);
- return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Назад до місць">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} з ${all.length}</span></div>${snd()}</div>
- <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v3/${place}-s.jpg)"><img src="img/v3/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Оглянути: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
+ const w=isW(place);return `<div class="scene ${w?'w':''}"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Назад до місць">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} з ${all.length}</span></div>${snd()}</div>
+ <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${w?1.7778:p.r||.75};${w?'':`background-image:url(img/v3/${place}-s.jpg)`}"><img src="img/v3/${pic(place)}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x)),c=w?wx(p,i):s;return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Оглянути: ${s[4]}" style="left:${c[0]}%;top:${c[1]}%;width:${c[2]}%;height:${c[3]}%"></button>`}).join('')}</div></div>
  <div class="finds"><h3>Знайдено тут</h3>${all.map(x=>has(x)?`<button class="clue" data-a="card" data-v="${x}"><span class="num">${did(x)}</span><span>${card(x).t}</span></button>`:'<p class="clue no"><span class="num">?</span><span>Ще не знайдено</span></p>').join('')||'<p>У цьому акті твоїх доказів тут немає.</p>'}</div><div class="sfoot"><p class="say glass" id="say" role="status">${all.every(has)?'Тут усе знайдено.':'Натискай на підозріле.'}</p><div class="row">${all.every(has)?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?'До інших місць':'Переглянути докази'}</button>`:`<button data-a="light">Підсвітити</button>`}</div></div></div>`},
  clues:()=>{const g=G(),a=Math.min(tab,g.act),given=g.given[a],n=left(a);
  const item=(c,own)=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}${g.given[c.act]==c.id&&own?'<i>віддана напарнику</i>':''}</span></button>`;
@@ -1213,7 +1227,7 @@ let live;
 function liven(){
  const pic=app.querySelector('.pic3'),k=pic&&PLACES[place].v&&!still?place:null;
  if(!k){live?.pause();return}
- if(live?.dataset.k!=k){live?.pause();const v=live=document.createElement('video');v.dataset.k=k;v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(big(k)).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
+ if(live?.dataset.k!=big(k)){live?.pause();const v=live=document.createElement('video');v.dataset.k=big(k);v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(big(k)).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
  pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})
 }
 
@@ -1224,7 +1238,7 @@ function tiles(){
   if(!v){v=thumbs[k]=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k).then(u=>{v.src=u;if(v.isConnected)v.play().catch(()=>{})});eye.observe(v)}
   b.querySelector('img').after(v);if(v.src)v.play().catch(()=>{})})
 }
-wide.onchange=()=>{app.querySelectorAll('.place video').forEach(v=>v.remove());tiles()};
+wide.onchange=()=>{app.querySelectorAll('.place video').forEach(v=>v.remove());if(!S.role||view=='scene')render();else tiles()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&view=='scene'&&S.role&&!dlg.open&&!document.querySelector('.intro,#na-rules,#na-gate'))$('.back')?.click()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)app.querySelectorAll('.place video').forEach(v=>v.play().catch(()=>{}));if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
 
@@ -1243,7 +1257,7 @@ function render(top){
  haptics(app);amb(g&&view=='scene'?PLACES[place].amb:null);
  app.scrollTop=top?0:y;
  liven();tiles();
- const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('Картинку можна рухати.')}
+ const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&!$('.scene.w')&&app.querySelector('.todo'))say('Картинку можна рухати.')}
  setTimeout(tips,300);setTimeout(reveal,350)
 }
 
@@ -1570,13 +1584,15 @@ function ripple(e,hit){const p=document.querySelector('.pic3');if(!p)return;cons
 const say=t=>{const e=document.querySelector('#say');if(!e)return;e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
 
 
-const big=n=>n+(wide.matches?'-l':''),vids={},vurl=n=>vids[n]??=fetch(`video/v4/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v4/${n}.mp4`);
+
+const WIDE=[],isW=n=>wide.matches&&WIDE.includes(n),pic=n=>n+(isW(n)?'-w':''),wx=(p,i)=>p.ws?.[i]||[50+(p.s[i][0]-50)*.3164,p.s[i][1],p.s[i][2]*.3164,p.s[i][3]];
+const big=n=>n+(isW(n)?'-w':wide.matches?'-l':''),vids={},vurl=n=>vids[n]??=fetch(`video/v4/${n}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>`video/v4/${n}.mp4`);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function overlay(cls,html){const o=document.createElement('div');o.className='intro '+cls;o.innerHTML=html;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.append(o);haptics(o);app.inert=true;
  return[o,()=>{app.inert=false;o.remove()}]}
 const BG={1:'cover',2:'hall',3:'pantry'}; 
 async function intro(a){const bg=BG[a];play('door');buzz([60,80,120]);
- const[o,end]=overlay('act',`<div class="blur" style="background-image:url(img/v3/${bg}-s.jpg)"></div><video class="bg" muted loop playsinline poster="img/v3/${bg}.jpg"></video><div class="in"><b>Act ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">Start investigating</button></div>`);
+ const[o,end]=overlay('act',`<div class="blur" style="background-image:url(img/v3/${bg}-s.jpg)"></div><video class="bg" muted loop playsinline poster="img/v3/${pic(bg)}.jpg"></video><div class="in"><b>Act ${a}</b><h2>${ACTS[a][0]}</h2><button class="go">Start investigating</button></div>`);
  o.querySelector('button').focus();amb({1:'street',2:'hall',3:'cellar'}[a]);o.querySelector('button').onclick=()=>{amb(null);end();play('tap')};
  if(!still){const v=o.querySelector('video');v.src=await vurl(big(bg));v.play().catch(()=>{})}if(a<3)vurl(big(BG[a+1]))}
 async function camPlay(){const v=dlg.querySelector('.cam video');if(!v)return;if(!v.src){v.src=await vurl('cctv');v.onended=()=>v.load()}v.currentTime=0;v.play().catch(()=>{})}
@@ -1684,7 +1700,7 @@ const swapBox=(a,n)=>{const g=G(),y=g.given[a],k=g.got[a-1],L=P().n.toLowerCase(
  <div class="step ${k?'ok':''}"><b>2</b><div><h4>Get your partner’s card</h4>${k?`<p>Received: ${did(k)}. ${card(k).t}</p>`:`<p>Your partner (${L}) will read you their code. Enter it here:</p>${codeForm()}`}</div></div>
  ${g.act==a?y&&k&&!n?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:`<button class="txt" data-a="next" data-v="${a+1}">My partner isn’t here</button>`:''}</div>`};
 const V={
- start:()=>`<div class="cover"><img class="art" src="img/v3/cover.jpg" alt="The taverna courtyard at night, leftovers of dinner on the table, one chair knocked over">${snd()}<div class="in stack"><h1>The Last Dinner at Limoni</h1><p class="na-pl">2 players</p><p>${INTRO}</p>
+ start:()=>`<div class="cover"><img class="art" src="img/v3/${pic('cover')}.jpg" alt="The taverna courtyard at night, leftovers of dinner on the table, one chair knocked over">${snd()}<div class="in stack"><h1>The Last Dinner at Limoni</h1><p class="na-pl">2 players</p><p>${INTRO}</p>
  <p><b>About an hour and a half.</b></p>${codes?`<h3 class="pickh">Choose your role</h3><p class="under">Your partner takes the other one on their phone. You’ll swap cards using codes.</p><div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role" data-a="role" data-v="${k}">${face(r)}<span><b>${r.n}</b>${S.saves[k]?'Continue the game':r.short}</span></button>`).join('')}</div><button class="txt" data-a="codes">${net.text.back}</button>`:`${net.start({foot:`<button class="txt" data-a="codes">${net.text.codes}</button>`})}`}<br><button class="txt" data-a="test">Test the sound</button><br><button class="txt" data-a="lang">Language: English</button></div></div>`,
  role:()=>{const g=G(),r=R();return `<div class="top"><div><h2>${r.who}</h2>${r.n.toLowerCase()}</div>${snd()}</div><div class="stack cols">
  <div class="box"><p>${r.task}</p></div>
@@ -1697,8 +1713,8 @@ const V={
  return head(a)+`<div class="stack mapv"><div class="mapbox">${S.on?net.live('map',()=>mapIn(Math.min(tab,G().act))):mapIn(a)}</div><div class="places">${ks.map(k=>{const my=ids.filter(x=>placeOf(x)==k),f=my.filter(has).length;return `<button class="place ${f==my.length?'done':''}" data-a="scene" data-v="${k}"><img src="img/v3/${k}-s.jpg" alt=""><span>${PLACES[k].n}<i>${f==my.length?'All found':`Clues: ${f} of ${my.length}`}</i></span></button>`}).join('')}</div>
  ${n?`<p class="left">Explore all the places. Clues left: ${n}.</p>`:`<p class="left">You have all the clues of this act.</p>${a<3&&a==g.act?g.solo||g.given[a]&&gotIn(a)?`<button class="go" data-a="next" data-v="${a+1}">Go to Act ${a+1}</button>`:`<button class="go" data-a="swap">Go to the card swap</button>`:''}<button class="${a<3&&a==g.act?'alt':'go'}" data-a="go" data-v="clues">View clues</button>`}</div>`},
  scene:()=>{const g=G(),p=PLACES[place],mineAt=s=>s[5].filter(x=>card(x).role==S.role&&card(x).act<=g.act),all=p.s.flatMap(mineAt);
- return `<div class="scene"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Back to places">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} of ${all.length}</span></div>${snd()}</div>
- <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${p.r||.75};background-image:url(img/v3/${place}-s.jpg)"><img src="img/v3/${place}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x));return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Examine: ${s[4]}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%"></button>`}).join('')}</div></div>
+ const w=isW(place);return `<div class="scene ${w?'w':''}"><div class="air" aria-hidden="true"><i></i><i></i><b></b></div><div class="sbar"><button class="back" data-a="go" data-v="map" aria-label="Back to places">‹</button><div class="ttl glass"><h2>${p.n}</h2><span id="cnt">${all.filter(has).length} of ${all.length}</span></div>${snd()}</div>
+ <div class="blur" style="background-image:url(img/v3/${place}-s.jpg)"></div><div class="stage"><div class="pic3" data-a="miss" style="--r:${w?1.7778:p.r||.75};${w?'':`background-image:url(img/v3/${place}-s.jpg)`}"><img src="img/v3/${pic(place)}.jpg" alt="${p.n}" draggable="false">${p.s.map((s,i)=>{const m=mineAt(s),todo=m.some(x=>!has(x)),c=w?wx(p,i):s;return `<button class="spot ${todo?'todo':m.length?'ok':''}" data-a="spot" data-v="${i}" aria-label="Examine: ${s[4]}" style="left:${c[0]}%;top:${c[1]}%;width:${c[2]}%;height:${c[3]}%"></button>`}).join('')}</div></div>
  <div class="finds"><h3>Found here</h3>${all.map(x=>has(x)?`<button class="clue" data-a="card" data-v="${x}"><span class="num">${did(x)}</span><span>${card(x).t}</span></button>`:'<p class="clue no"><span class="num">?</span><span>Not found yet</span></p>').join('')||'<p>No clues for you here in this act.</p>'}</div><div class="sfoot"><p class="say glass" id="say" role="status">${all.every(has)?'Everything here has been found.':'Tap anything suspicious.'}</p><div class="row">${all.every(has)?`<button class="go" data-a="go" data-v="${left(g.act)?'map':'clues'}">${left(g.act)?'To other places':'View clues'}</button>`:`<button data-a="light">Highlight</button>`}</div></div></div>`},
  clues:()=>{const g=G(),a=Math.min(tab,g.act),given=g.given[a],n=left(a);
  const item=(c,own)=>`<button class="clue" data-a="card" data-v="${c.id}"><span class="num">${did(c.id)}</span><span>${c.t}${g.given[c.act]==c.id&&own?'<i>given to your partner</i>':''}</span></button>`;
@@ -1743,7 +1759,7 @@ let live;
 function liven(){
  const pic=app.querySelector('.pic3'),k=pic&&PLACES[place].v&&!still?place:null;
  if(!k){live?.pause();return}
- if(live?.dataset.k!=k){live?.pause();const v=live=document.createElement('video');v.dataset.k=k;v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(big(k)).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
+ if(live?.dataset.k!=big(k)){live?.pause();const v=live=document.createElement('video');v.dataset.k=big(k);v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(big(k)).then(u=>{v.src=u;if(live==v)v.play().catch(()=>{})})}
  pic.querySelector('img').after(live);if(live.src)live.play().catch(()=>{})
 }
 
@@ -1754,7 +1770,7 @@ function tiles(){
   if(!v){v=thumbs[k]=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.onplaying=()=>v.classList.add('on');vurl(k).then(u=>{v.src=u;if(v.isConnected)v.play().catch(()=>{})});eye.observe(v)}
   b.querySelector('img').after(v);if(v.src)v.play().catch(()=>{})})
 }
-wide.onchange=()=>{app.querySelectorAll('.place video').forEach(v=>v.remove());tiles()};
+wide.onchange=()=>{app.querySelectorAll('.place video').forEach(v=>v.remove());if(!S.role||view=='scene')render();else tiles()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&view=='scene'&&S.role&&!dlg.open&&!document.querySelector('.intro,#na-rules,#na-gate'))$('.back')?.click()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)app.querySelectorAll('.place video').forEach(v=>v.play().catch(()=>{}));if(!document.hidden&&live?.isConnected)live.play().catch(()=>{})});
 
@@ -1773,7 +1789,7 @@ function render(top){
  haptics(app);amb(g&&view=='scene'?PLACES[place].amb:null);
  app.scrollTop=top?0:y;
  liven();tiles();
- const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&app.querySelector('.todo'))say('You can move the picture.')}
+ const st=$('.stage');if(st){const w=st.scrollWidth-st.clientWidth,h=st.scrollHeight-st.clientHeight;st.scrollTo(x?x[0]:w/2,x?x[1]:h/2);if(top&&(w>40||h>40)&&!$('.scene.w')&&app.querySelector('.todo'))say('You can move the picture.')}
  setTimeout(tips,300);setTimeout(reveal,350)
 }
 
